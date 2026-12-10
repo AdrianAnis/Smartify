@@ -1,0 +1,50 @@
+import { findActiveNavItem } from "@/lib/dashboard/nav-items";
+
+export interface Crumb {
+  label: string;
+  href: string;
+}
+
+const QUIZ_SUBPAGES: Record<string, string> = {
+  preview: "Pratinjau soal",
+  "waiting-room": "Ruang tunggu",
+  monitor: "Pantau kelas",
+  result: "Hasil kuis",
+};
+
+const FEATURE_STEP_LABELS: Record<string, string> = {
+  "kisi-kisi": "Buat kisi-kisi",
+  remedial: "Buat remedial",
+  "pemeriksaan-kertas": "Periksa lembar",
+};
+
+const PAYMENT_SUBPAGES: Record<string, string> = {
+  checkout: "Pembayaran",
+};
+
+export function buildBreadcrumbs(pathname: string | null): Crumb[] {
+  if (!pathname) return [];
+  const root = findActiveNavItem(pathname);
+  if (!root) return [];
+
+  const crumbs: Crumb[] = [{ label: root.name, href: root.href }];
+  const [section, id, subpage] = pathname.split("/").filter(Boolean);
+
+  if (section === "quiz" && id) {
+    const detailHref = `/quiz/${id}`;
+    crumbs.push({ label: "Detail kuis", href: detailHref });
+    if (subpage && QUIZ_SUBPAGES[subpage]) {
+      crumbs.push({ label: QUIZ_SUBPAGES[subpage], href: `${detailHref}/${subpage}` });
+    }
+  }
+
+  if (section === "dashboard" && id && subpage && FEATURE_STEP_LABELS[id]) {
+    crumbs.push({ label: FEATURE_STEP_LABELS[id], href: pathname });
+  }
+
+  if (section === "payment" && id && PAYMENT_SUBPAGES[id]) {
+    crumbs.push({ label: PAYMENT_SUBPAGES[id], href: `/payment/${id}` });
+  }
+
+  return crumbs;
+}
