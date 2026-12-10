@@ -22,6 +22,7 @@ export const RATE_LIMITS = {
   aiFeature: { ip: [30, HOUR], email: [20, HOUR] },
   paperUpload: { ip: [200, HOUR], email: [150, HOUR] },
   paperProcess: { ip: [30, HOUR], email: [20, HOUR] },
+  asisten: { ip: [90, HOUR], email: [60, HOUR] },
 } as const;
 
 export function getClientIp(request: NextRequest): string {

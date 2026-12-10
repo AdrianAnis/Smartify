@@ -107,17 +107,19 @@ export function getPeriodEnd(periodStartedAt: Date): Date {
   return new Date(periodStartedAt.getTime() + PLAN_PERIOD_DAYS * 24 * 60 * 60 * 1000);
 }
 
-export type ProFeature = "kisiKisi" | "remedial" | "paperCheck";
+export type ProFeature = "kisiKisi" | "remedial" | "paperCheck" | "asisten";
 
 export const PRO_FEATURE_NAMES: Record<ProFeature, string> = {
   kisiKisi: "Kisi-kisi",
   remedial: "Remedial",
   paperCheck: "Pemeriksaan kertas",
+  asisten: "Asisten AI",
 };
 
 export function planHasFeature(plan: PlanDefinition, feature: ProFeature) {
   if (feature === "kisiKisi") return plan.kisiKisi;
   if (feature === "remedial") return plan.remedial;
+  if (feature === "asisten") return plan.chatbotMessagesPerPeriod !== 0;
   return plan.paperChecksPerPeriod !== 0;
 }
 

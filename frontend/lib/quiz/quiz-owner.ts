@@ -59,6 +59,11 @@ async function fetchDashboardV2Fields(kuisId: number): Promise<Pick<Kuis, "mode_
   };
 }
 
+export async function findOwnedQuiz(userId: number, publicId: string): Promise<Kuis | null> {
+  const kuis = await fetchKuis(publicId);
+  return kuis && kuis.guru_id === userId ? kuis : null;
+}
+
 export async function requireQuizOwner(
   request: NextRequest,
   rawQuizId: string,
