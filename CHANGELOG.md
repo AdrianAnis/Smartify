@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Dashboard v2, tahap 4 (sebagian)
+
+- Invoice PDF untuk pembayaran yang sudah lunas: logo, nomor invoice, tanggal, nama dan email guru, paket, periode, harga, biaya layanan (jika ada), total, status LUNAS, dan metode QRIS. Diunduh dari halaman Tagihan lewat endpoint `GET /api/payment/transactions/{id}/invoice` yang memeriksa kepemilikan. Invoice dibuat saat diminta, tidak disimpan.
+- Data penerbit invoice dari env `COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_NPWP`. Jika kosong, invoice menampilkan "[Belum diisi]".
+- Rate limit auth gagal tertutup: jika penyimpanan limit error, request ditolak. Login 20 per IP dan 5 per email per 15 menit, registrasi 3 per IP dan 3 per email per jam. IP hanya dari header `cf-connecting-ip`.
+- Belum dikerjakan: QRIS di domain Smartify (menunggu konfirmasi Mayar), Turnstile (butuh key Cloudflare).
+
 ### Dashboard v2, tahap 3
 
 - Tombol "Asisten" melayang di kanan bawah semua halaman guru. Di desktop membuka panel kanan 400px tanpa menutupi halaman, di HP membuka sheet hampir layar penuh.
