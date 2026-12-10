@@ -16,7 +16,7 @@
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/-TYPESCRIPT-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"></a>
   <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/TAILWIND-V4-0EA5E9?style=for-the-badge&logo=tailwindcss&logoColor=white&labelColor=555555" alt="Tailwind CSS v4"></a>
   <a href="https://supabase.com"><img src="https://img.shields.io/badge/-SUPABASE-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase"></a>
-  <a href="https://ai.google.dev"><img src="https://img.shields.io/badge/GEMINI-2.5_FLASH-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white&labelColor=555555" alt="Google Gemini 2.5 Flash"></a>
+  <a href="https://www.deepseek.com"><img src="https://img.shields.io/badge/DEEPSEEK-CHAT-4D6BFE?style=for-the-badge&logoColor=white&labelColor=555555" alt="DeepSeek"></a>
 </p>
 
 <p>
@@ -48,7 +48,7 @@ Cara Kerja
 
 | Langkah | Yang dilakukan pengguna | Yang dikerjakan sistem |
 |---|---|---|
-| 1. Generate | Guru mengunggah PDF materi dan mengatur jenis soal, tingkat kesulitan, jumlah soal, durasi, dan KKM | Gemini mengekstrak soal terstruktur lengkap dengan topik, `concept_tags`, kunci jawaban, dan penjelasan |
+| 1. Generate | Guru mengunggah PDF materi dan mengatur jenis soal, tingkat kesulitan, jumlah soal, durasi, dan KKM | Server mengekstrak teks PDF, lalu DeepSeek menyusun soal terstruktur dengan topik, `concept_tags`, kunci jawaban, dan penjelasan. Hasil divalidasi dengan zod |
 | 2. Edit dan publikasi | Guru memeriksa, mengedit soal, lalu mempublikasikan kuis | Sistem memvalidasi kepemilikan kuis sebelum status berubah dari `draft` ke `published` |
 | 3. Ruang tunggu | Guru membuka ruang tunggu dan menampilkan QR code | Sistem membuat token sesi unik dan tautan join |
 | 4. Bergabung | Siswa memindai QR code dan mengisi nama | Nama divalidasi (2–50 karakter, unik per sesi) dan siswa mendapat token peserta di cookie HTTP-only |
@@ -65,16 +65,18 @@ Cara Kerja
 Paket
 -----
 
-| | Free | Premium |
-|---|---|---|
-| Harga | Rp 0 | Rp 79.000 / 30 hari |
-| Batas soal | 20 nomor per hari | 50 nomor per hari |
-| Pilihan Ganda | Ya | Ya |
-| Isian Singkat dan Campuran | Tidak | Ya |
-| Soal tingkat sulit | Tidak | Ya |
-| AI Insight analisis kelas | Tidak | Ya |
+| | Starter | Pro | Enterprise |
+|---|---|---|---|
+| Harga | Rp 49.000 / 30 hari | Rp 149.000 / 30 hari | Custom, minimal Rp 1.500.000 / bulan |
+| Generate per periode | 15 | 60 | Sesuai kesepakatan |
+| Nomor soal per generate | maks 20 | maks 30 | Sesuai kesepakatan |
+| Pilihan ganda dan isian singkat | Ya | Ya | Ya |
+| Soal campuran dan tingkat Sulit | Tidak | Ya | Ya |
+| Remedial dan kisi-kisi | Tidak | Ya | Ya |
+| AI Insight | Ya | Ya | Ya |
+| AI Chatbot dan pemeriksa kertas | Tidak | Ya | Sesuai kesepakatan |
 
-Batas harian dan fitur per paket didefinisikan di `lib/subscription/plan.ts`. Pembayaran Premium memakai [Mayar](https://mayar.id).
+Periode kuota 30 hari dihitung sejak aktivasi atau perpanjangan terakhir. Batas per paket didefinisikan di `lib/subscription/plans.ts`. Pembayaran Starter dan Pro memakai [Mayar](https://mayar.id) (QRIS). Enterprise tidak memiliki checkout dan diaktifkan secara manual.
 
 Arsitektur
 ----------
@@ -86,7 +88,7 @@ flowchart LR
     App --> Proxy[proxy.ts: validasi JWT]
     App --> API[Route Handlers]
     API --> DB[(Supabase PostgreSQL)]
-    API --> Gemini[Gemini API]
+    API --> DeepSeek[DeepSeek API]
     API --> Resend[Resend: email OTP]
     API --> Mayar[Mayar: pembayaran]
     DB -- Realtime --> App
@@ -96,11 +98,11 @@ flowchart LR
 |---|---|
 | `proxy.ts` | Menjaga rute `/dashboard`, `/generate`, `/quiz`, dan `/payment`; mengarahkan ke login bila JWT tidak valid |
 | `app/api/auth/*` | Registrasi dengan OTP, login, Google OAuth, logout, lupa dan reset password |
-| `app/api/generate` | Unggah PDF dan ekstraksi soal lewat Gemini |
+| `app/api/generate` | Unggah PDF, ekstraksi teks, dan generate soal lewat DeepSeek |
 | `app/api/quiz/[id]/*` | Pengelolaan kuis, ruang tunggu, monitor, akhir sesi, hasil, dan ekspor CSV |
 | `app/api/join/[token]/*` | Alur siswa: bergabung, soal, jawaban, pelanggaran, submit, hasil |
-| `app/api/ai/classroom-analysis` | AI Insight analisis kelas (Premium) |
-| `app/api/payment/*` | Pembuatan invoice Mayar dan simulasi pembayaran untuk development |
+| `app/api/ai/classroom-analysis` | AI Insight analisis kelas (paket aktif) |
+| `app/api/payment/*` | Checkout QRIS Mayar, cek status transaksi, dan webhook Mayar (token di URL, status diverifikasi ulang ke Mayar) |
 | `lib/supabase/server.ts` | Klien Supabase dengan Service Role Key, hanya untuk server (`server-only`) |
 | `lib/supabase/client.ts` | Klien Supabase dengan Anon Key, hanya untuk langganan Realtime |
 
@@ -111,19 +113,31 @@ Memulai
 
 - Node.js 20 atau lebih baru
 - Proyek Supabase
-- API key Gemini dan Resend
+- API key DeepSeek, Mayar, dan Resend
+
+### Backend Go (Fiber)
+
+Endpoint pembayaran, billing, dan kuota dilayani oleh backend Go di folder `backend/`. Next.js meneruskan path tersebut lewat rewrite di `next.config.ts`.
+
+```bash
+cd backend
+go test ./...
+go run ./cmd/server          # membaca ../.env.local, port PORT (bawaan 8080)
+```
+
+Folder `frontend/` berisi aplikasi Next.js, dan `backend/` berisi server Go. Next.js meneruskan `/api/payment/*`, `/api/user/billing`, dan `/api/user/quota` ke `BACKEND_URL` (bawaan `http://localhost:8080`). Endpoint lain masih di Next.js dan akan dipindah bertahap.
 
 ### 2. Instalasi
 
 ```bash
 git clone https://github.com/AdrianAnis/Smartify.git
-cd Smartify
+cd Smartify/frontend
 npm install
 ```
 
 ### 3. Konfigurasi environment
 
-Salin `.env.example` menjadi `.env.local`, lalu isi variabel berikut:
+Salin `.env.example` menjadi `.env.local`, lalu isi variabel berikut. Simpan di folder utama, lalu salin juga ke `frontend/.env.local`, karena Next.js hanya membaca file di folder sendiri.
 
 | Variabel | Keterangan |
 |---|---|
@@ -134,11 +148,13 @@ Salin `.env.example` menjadi `.env.local`, lalu isi variabel berikut:
 | `APP_URL` | URL aplikasi, misalnya `http://localhost:3000` |
 | `RESEND_API_KEY` | API key Resend |
 | `FROM_EMAIL` | Alamat pengirim email, misalnya `Smartify <noreply@domain-anda.com>` |
-| `GEMINI_API_KEY` | API key Gemini untuk generate soal |
-| `GEMINI_MODEL` | Opsional, bawaan `gemini-2.5-flash` |
+| `DEEPSEEK_API_KEY` | API key DeepSeek untuk generate soal |
+| `DEEPSEEK_MODEL` | Opsional, bawaan `deepseek-chat` |
 | `API_GEMINI_QUIZ` | Key Gemini yang dipakai fitur analisis kelas |
+| `GEMINI_MODEL` | Opsional, model Gemini untuk analisis kelas |
 | `MAYAR_API_KEY` | API key Mayar |
-| `MAYAR_API_URL` | Opsional, bawaan `https://api.mayar.club` |
+| `MAYAR_API_URL` | Opsional, bawaan `https://api.mayar.id` (sandbox: `https://api.mayar.io`) |
+| `WEBHOOK_MAYAR` | Token rahasia di query `?token=` URL webhook Mayar |
 | `GOOGLE_CLIENT_ID` | Client ID Google OAuth |
 | `GOOGLE_CLIENT_SECRET` | Client secret Google OAuth |
 
@@ -181,11 +197,11 @@ app/
 ├── generate/                generate kuis dari PDF
 ├── quiz/[id]/               preview, waiting-room, monitor, result
 ├── join/[token]/            alur siswa: join, waiting, play, result
-├── payment/checkout/        checkout Premium
+├── payment/checkout/        checkout paket Starter dan Pro
 └── api/                     route handlers
 components/
 ├── landing/                 komponen landing page
-├── auth/  dashboard/  classroom/  quiz/  premium/  ui/
+├── auth/  billing/  dashboard/  classroom/  quiz/  ui/
 lib/
 ├── auth/                    JWT, sesi, rate limit, Google OAuth
 ├── quiz/                    generate soal dan tipe data
