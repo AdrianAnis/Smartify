@@ -6,10 +6,11 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { usePlanSummary } from "@/lib/subscription/use-plan-summary";
 import { PRO_FEATURE_NAMES, planHasFeature, type ProFeature } from "@/lib/subscription/plans";
 
-const FEATURE_PITCH: Record<ProFeature, string> = {
+export const FEATURE_PITCH: Record<ProFeature, string> = {
   kisiKisi: "Smartify menyusun indikator dan level kognitif untuk setiap soal, lalu kisi-kisinya bisa diunduh sebagai Word atau Excel.",
   remedial: "Smartify memilih siswa di bawah KKM dan membuat soal baru dari topik yang paling banyak salah.",
   paperCheck: "Foto lembar jawaban siswa, Smartify membaca jawabannya dan menilai setiap nomor untuk kamu tinjau.",
+  asisten: "Tanya soal kuis, hasil siswa, dan topik yang sulit, lalu minta Smartify menyiapkan kisi-kisi atau remedial dengan konfirmasi kamu.",
 };
 
 export function ProGate({ feature, children }: { feature: ProFeature; children: ReactNode }) {

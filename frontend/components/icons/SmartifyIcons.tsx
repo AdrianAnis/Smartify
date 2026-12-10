@@ -201,3 +201,12 @@ export function IconSidebarCollapsed(props: IconProps) {
     </Glyph>
   );
 }
+
+export function IconAssistant(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M2.5 3.5h15v10h-8l-4 3.5v-3.5h-3z" />
+      <path d="M6 7.5h8M6 10.5h5" />
+    </Glyph>
+  );
+}
