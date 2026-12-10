@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Dashboard v2, tahap 3
+
+- Tombol "Asisten" melayang di kanan bawah semua halaman guru. Di desktop membuka panel kanan 400px tanpa menutupi halaman, di HP membuka sheet hampir layar penuh.
+- Asisten tahu kuis yang sedang dibuka (detail kuis, kisi-kisi, remedial, pemeriksaan kertas) dan menampilkan pertanyaan contoh yang bisa diklik.
+- Tool asisten dibatasi daftar tetap: cari kuis, baca soal, baca hasil ringkas, buka halaman, usulkan kisi-kisi, dan usulkan remedial. Kepemilikan kuis dicek di server untuk setiap tool.
+- Kisi-kisi dan remedial dari asisten muncul sebagai kartu konfirmasi dengan tombol Lanjutkan dan Batal. Usulan kedaluwarsa setelah 24 jam.
+- Riwayat percakapan disimpan per guru dan bisa dihapus. Pesan maksimal 2.000 karakter. Kuota 300 pesan per periode untuk Pro dicatat terpisah dari riwayat, jadi tidak kembali saat riwayat dihapus.
+- Setiap pemanggilan tool dan konfirmasi dicatat di log audit tanpa isi dokumen.
+- Paket Starter melihat penjelasan fitur dan tombol "Lihat paket Pro" di panel.
+- Logika buat kisi-kisi dan remedial dipindah ke fungsi bersama yang dipakai halaman fitur dan asisten.
+
 ### Dashboard v2, tahap 2
 
 - Menu Fitur Pro aktif: Kisi-kisi, Remedial, dan Pemeriksaan kertas. Paket Starter melihat penjelasan fitur dan tautan ke paket Pro.
@@ -29,6 +40,7 @@
 
 ### Database
 
+- Migrasi `0007_asisten_ai.sql`: tabel `pesan_asisten`, `pemakaian_asisten`, `aksi_asisten`, `log_audit_asisten`, dan RPC `reserve_asisten_pesan`. Semua tabel baru memakai RLS.
 - Migrasi `0006_kisi_remedial_kertas.sql`: kolom `kuis.parent_kuis_id`, tabel `remedial_peserta`, `kisi_kisi`, `pemeriksaan_kertas`, `lembar_jawaban`, `lembar_nomor`, `persetujuan_pemrosesan`, RPC `reserve_paper_sheets`, dan bucket privat `lembar-jawaban`. Semua tabel baru memakai RLS.
 - Migrasi `0005_users_profil_guru.sql`: kolom `users.sekolah`, `users.mata_pelajaran`, `users.lama_mengajar_tahun` (0 sampai 60). Endpoint Go baru `GET` dan `PATCH /api/user/profile`.
 
