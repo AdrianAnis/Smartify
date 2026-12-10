@@ -1,6 +1,8 @@
 import { randomInt } from "crypto";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Difficulty, GeneratedQuestion, QuizType } from "./generate-questions";
+import type { AnswerMode } from "./labels";
+import { addToRoster } from "@/lib/remedial/data.server";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MAX_CODE_ATTEMPTS = 5;
@@ -10,13 +12,15 @@ export interface CreateQuizInput {
   guruId: number;
   title: string;
   type: QuizType;
+  answerMode: AnswerMode;
   difficulty: Difficulty;
   durasiMenit: number;
   kkm: number;
   pilganCount: number;
   isianCount: number;
-  file: { name: string; size: number };
+  file?: { name: string; size: number };
   questions: GeneratedQuestion[];
+  remedial?: { parentKuisId: number; roster: string[] };
 }
 
 function generateQuizCode() {
@@ -39,27 +43,33 @@ async function insertKuis(input: CreateQuizInput) {
         total_soal: input.questions.length,
         status: "draft",
         kode_kuis: generateQuizCode(),
+        ...(input.answerMode === "kertas" ? { mode_jawaban: "kertas" } : {}),
+        ...(input.remedial ? { parent_kuis_id: input.remedial.parentKuisId } : {}),
       })
-      .select("kuis_id")
+      .select("kuis_id, public_id")
       .single();
 
-    if (!error) return data.kuis_id as number;
+    if (!error) return { kuisId: data.kuis_id as number, publicId: data.public_id as string };
     if (error.code !== "23505") throw error;
   }
   throw new Error("Gagal membuat kode kuis unik");
 }
 
 export async function createQuizWithQuestions(input: CreateQuizInput) {
-  const kuisId = await insertKuis(input);
+  const { kuisId, publicId } = await insertKuis(input);
 
   try {
-    const { error: dokumenError } = await supabaseServer.from("dokumen").insert({
-      kuis_id: kuisId,
-      nama_file: input.file.name,
-      ukuran_bytes: input.file.size,
-      mime_type: "application/pdf",
-    });
-    if (dokumenError) throw dokumenError;
+    if (input.file) {
+      const { error: dokumenError } = await supabaseServer.from("dokumen").insert({
+        kuis_id: kuisId,
+        nama_file: input.file.name,
+        ukuran_bytes: input.file.size,
+        mime_type: "application/pdf",
+      });
+      if (dokumenError) throw dokumenError;
+    }
+
+    if (input.remedial) await addToRoster(kuisId, input.remedial.roster);
 
     const { data: soalRows, error: soalError } = await supabaseServer
       .from("soal")
@@ -104,7 +114,7 @@ export async function createQuizWithQuestions(input: CreateQuizInput) {
     );
     if (kunciError) throw kunciError;
 
-    return kuisId;
+    return publicId;
   } catch (error) {
     console.error("Save quiz failed, rolling back:", error);
     await supabaseServer.from("kuis").delete().eq("kuis_id", kuisId);

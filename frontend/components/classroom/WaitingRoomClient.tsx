@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { RemedialRoster } from "@/components/remedial/RemedialRoster";
 import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
 import {
   Check,
@@ -19,6 +20,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DIFFICULTY_LABELS } from "@/lib/quiz/labels";
 
 interface Peserta {
+  public_id: string;
   peserta_id: number;
   nama: string;
   status: string;
@@ -34,6 +36,7 @@ interface Props {
   initialQrToken: string;
   initialJoinUrl: string;
   initialPeserta: Peserta[];
+  isRemedial: boolean;
 }
 
 const QR_LOGO = { src: "/images/icon_smartify.png", excavate: true };
@@ -53,6 +56,7 @@ export function WaitingRoomClient({
   initialQrToken,
   initialJoinUrl,
   initialPeserta,
+  isRemedial,
 }: Props) {
   const router = useRouter();
   const qrToken = initialQrToken;
@@ -141,7 +145,7 @@ export function WaitingRoomClient({
     setIsKicking(true);
     setKickError("");
     try {
-      const res = await fetch(`/api/quiz/${kuisId}/participants/${kickTarget.peserta_id}`, {
+      const res = await fetch(`/api/quiz/${kuisId}/participants/${kickTarget.public_id}`, {
         method: "DELETE",
       });
       if (!res.ok) {
@@ -149,7 +153,7 @@ export function WaitingRoomClient({
         setKickError(data.error ?? "Gagal mengeluarkan peserta.");
         return;
       }
-      setPeserta((prev) => prev.filter((p) => p.peserta_id !== kickTarget.peserta_id));
+      setPeserta((prev) => prev.filter((p) => p.public_id !== kickTarget.public_id));
       setKickTarget(null);
     } catch {
       setKickError("Terjadi kesalahan. Coba lagi.");
@@ -350,6 +354,12 @@ export function WaitingRoomClient({
           </div>
         </section>
       </div>
+
+      {isRemedial && (
+        <div className="mt-6">
+          <RemedialRoster quizId={kuisId} />
+        </div>
+      )}
 
       {qrEnlarged && (
         <div

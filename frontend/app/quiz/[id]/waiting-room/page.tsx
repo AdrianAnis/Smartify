@@ -13,9 +13,6 @@ export default async function WaitingRoomPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const kuisId = Number(id);
-
-  if (!kuisId || !Number.isInteger(kuisId)) redirect("/dashboard");
 
   const cookieStore = await cookies();
   const token = cookieStore.get(AUTH_COOKIE)?.value;
@@ -26,11 +23,13 @@ export default async function WaitingRoomPage({
 
   const { data: kuis } = await supabaseServer
     .from("kuis")
-    .select("kuis_id, guru_id, judul, status, total_soal, durasi_menit, tingkat_kesulitan")
-    .eq("kuis_id", kuisId)
+    .select("kuis_id, guru_id, judul, status, total_soal, durasi_menit, tingkat_kesulitan, parent_kuis_id")
+    .eq("public_id", id)
     .maybeSingle();
 
   if (!kuis || kuis.guru_id !== user.user_id) redirect("/dashboard");
+
+  const kuisId = kuis.kuis_id;
 
   if (!["published", "waiting"].includes(kuis.status)) {
     redirect(`/quiz/${id}/preview`);
@@ -74,6 +73,7 @@ export default async function WaitingRoomPage({
       initialQrToken={qrToken}
       initialJoinUrl={joinUrl}
       initialPeserta={initialPeserta}
+      isRemedial={typeof kuis.parent_kuis_id === "number"}
     />
   );
 }

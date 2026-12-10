@@ -6,6 +6,7 @@ import { PARTICIPANT_COOKIE } from "@/lib/classroom/session";
 import { publishQuizRealtimeEvent } from "@/lib/classroom/realtime";
 import { checkRateLimit, rulesFor, tooManyRequests } from "@/lib/auth/rate-limit";
 import { endQuizIfExpired } from "@/lib/classroom/end-quiz";
+import { isOnRoster } from "@/lib/remedial/data.server";
 
 const MAX_PARTICIPANTS = 50;
 
@@ -146,6 +147,13 @@ export async function POST(
       return NextResponse.json(
         { error: "Nama maksimal 50 karakter." },
         { status: 400 },
+      );
+    }
+
+    if (typeof kuis.parent_kuis_id === "number" && !(await isOnRoster(sesi.kuis_id, nama))) {
+      return NextResponse.json(
+        { error: "Nama kamu tidak ada di daftar kuis remedial ini. Hubungi guru." },
+        { status: 403 },
       );
     }
 

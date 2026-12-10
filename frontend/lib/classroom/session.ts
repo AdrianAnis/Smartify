@@ -50,6 +50,7 @@ export interface SesiWithKuis {
     durasi_menit: number;
     status: string;
     waktu_mulai_sesi: string | null;
+    parent_kuis_id: number | null;
   } | null;
 }
 
@@ -63,7 +64,7 @@ export function isQuizOpenForAnswers(kuis: SesiWithKuis["kuis"]) {
 export async function getActiveSesiByToken(qrToken: string): Promise<SesiWithKuis | null> {
   const { data } = await supabaseServer
     .from("sesi_kuis")
-    .select("sesi_id, kuis_id, is_active, kuis(judul, total_soal, durasi_menit, status, waktu_mulai_sesi)")
+    .select("sesi_id, kuis_id, is_active, kuis(judul, total_soal, durasi_menit, status, waktu_mulai_sesi, parent_kuis_id)")
     .eq("qr_token", qrToken)
     .eq("is_active", true)
     .maybeSingle();
@@ -74,7 +75,7 @@ export async function getActiveSesiByToken(qrToken: string): Promise<SesiWithKui
 export async function getSesiByToken(qrToken: string): Promise<SesiWithKuis | null> {
   const { data } = await supabaseServer
     .from("sesi_kuis")
-    .select("sesi_id, kuis_id, is_active, kuis(judul, total_soal, durasi_menit, status, waktu_mulai_sesi)")
+    .select("sesi_id, kuis_id, is_active, kuis(judul, total_soal, durasi_menit, status, waktu_mulai_sesi, parent_kuis_id)")
     .eq("qr_token", qrToken)
     .maybeSingle();
 
