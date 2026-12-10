@@ -57,7 +57,6 @@ export default defineConfig({
         GOOGLE_GEMINI_BASE_URL: `${MOCK_URL}/gemini`,
         RESEND_BASE_URL: `${MOCK_URL}/resend`,
         MAYAR_API_URL: `${MOCK_URL}/mayar`,
-        ENABLE_PAYMENT_SIMULATION: "true",
         NEXT_TELEMETRY_DISABLED: "1",
       },
     },
