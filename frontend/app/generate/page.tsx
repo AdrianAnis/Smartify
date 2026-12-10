@@ -1,0 +1,544 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { IconCheck, IconDevice, IconPaper, IconUpload } from "@/components/icons/SmartifyIcons";
+import { WizardProgress } from "@/components/ui/WizardProgress";
+import { ChoiceCard } from "@/components/ui/ChoiceCard";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { usePlanSummary } from "@/lib/subscription/use-plan-summary";
+import { DIFFICULTY_LABELS, QUIZ_TYPE_LABELS, type AnswerMode } from "@/lib/quiz/labels";
+
+type QuizType = "pilihan_ganda" | "isian_singkat" | "campuran";
+type Difficulty = "easy" | "medium" | "hard";
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const STEPS = ["Unggah materi", "Atur soal", "Cara menjawab"];
+const LOADING_STEPS = [
+  "Mengunggah materi",
+  "Membaca isi PDF",
+  "Menyusun soal per topik",
+  "Membuat kunci jawaban dan penjelasan",
+  "Menyimpan kuis",
+];
+const PRO_NOTE = "Khusus paket Pro";
+
+const QUIZ_TYPES: { value: QuizType; description: string; pro: boolean }[] = [
+  { value: "pilihan_ganda", description: "Siswa memilih satu jawaban dari beberapa pilihan.", pro: false },
+  { value: "isian_singkat", description: "Siswa menulis jawaban pendek.", pro: false },
+  { value: "campuran", description: "Gabungan pilihan ganda dan isian singkat.", pro: true },
+];
+
+const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
+
+function parseCount(raw: string) {
+  const digits = raw.replace(/\D/g, "");
+  return digits === "" ? null : Number(digits);
+}
+
+function inRange(value: number | null, min: number, max: number) {
+  return value !== null && value >= min && value <= max;
+}
+
+function FieldError({ id, message }: { id: string; message: string }) {
+  return (
+    <p id={id} className="mt-2 text-base font-medium text-danger-text">
+      {message}
+    </p>
+  );
+}
+
+function NumberField({
+  id,
+  label,
+  value,
+  onChange,
+  suffix,
+  error,
+}: {
+  id: string;
+  label: string;
+  value: number | null;
+  onChange: (value: number | null) => void;
+  suffix: string;
+  error?: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-base font-semibold text-foreground">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          value={value ?? ""}
+          onChange={(e) => onChange(parseCount(e.target.value))}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={`field-input pl-4 pr-20 ${error ? "border-danger-text" : ""}`}
+        />
+        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-base text-muted">{suffix}</span>
+      </div>
+      {error && <FieldError id={`${id}-error`} message={error} />}
+    </div>
+  );
+}
+
+export default function GenerateQuizPage() {
+  const router = useRouter();
+  const planState = usePlanSummary();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  const [step, setStep] = useState(0);
+  const [showErrors, setShowErrors] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
+  const [title, setTitle] = useState("");
+  const [quizType, setQuizType] = useState<QuizType>("pilihan_ganda");
+  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [pilganCount, setPilganCount] = useState<number | null>(10);
+  const [isianCount, setIsianCount] = useState<number | null>(5);
+  const [duration, setDuration] = useState<number | null>(45);
+  const [kkm, setKkm] = useState<number | null>(75);
+  const [answerMode, setAnswerMode] = useState<AnswerMode>("digital");
+
+  const [loading, setLoading] = useState(false);
+  const [loadingStep, setLoadingStep] = useState(0);
+  const [done, setDone] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
+  if (planState.status === "loading") {
+    return (
+      <div aria-busy="true" className="mx-auto max-w-3xl">
+        <span className="sr-only" role="status">
+          Memuat formulir buat kuis
+        </span>
+        <Skeleton className="h-9 w-56" />
+        <Skeleton className="mt-6 h-3 w-full" />
+        <Skeleton className="mt-8 h-72 w-full" />
+      </div>
+    );
+  }
+
+  const plan = planState.status === "ready" ? planState.summary.plan : null;
+  const remaining = planState.status === "ready" ? planState.summary.generationRemaining : null;
+
+  if (!plan || remaining === 0) {
+    const noPlan = !plan;
+    return (
+      <div className="mx-auto max-w-2xl">
+        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">Buat kuis</h1>
+        <div className="mt-6 rounded-md border border-border bg-card p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-foreground">
+            {planState.status === "error"
+              ? "Info paket belum bisa dimuat"
+              : noPlan
+                ? "Belum ada paket aktif"
+                : "Kuota buat kuis bulan ini sudah habis"}
+          </h2>
+          <p className="mt-2 text-base text-muted">
+            {planState.status === "error"
+              ? "Muat ulang halaman ini sebentar lagi. Kalau masih gagal, buka halaman paket dan tagihan."
+              : noPlan
+                ? "Pilih paket dulu supaya bisa membuat kuis dari materi PDF."
+                : "Perpanjang atau naikkan paket supaya bisa membuat kuis lagi."}
+          </p>
+          <Link href="/dashboard/billing" className="btn-primary mt-6 w-full sm:w-auto">
+            Buka paket dan tagihan
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const maxQuestions = plan.maxQuestionsPerGenerate;
+  const pilgan = quizType === "isian_singkat" ? 0 : pilganCount ?? 0;
+  const isian = quizType === "pilihan_ganda" ? 0 : isianCount ?? 0;
+  const totalQuestions = pilgan + isian;
+  const overLimit = maxQuestions !== null && totalQuestions > maxQuestions;
+
+  const errors = {
+    file: !file ? "Pilih file PDF materi dulu." : "",
+    title: !title.trim() ? "Tulis judul kuis." : "",
+    pilgan: quizType !== "isian_singkat" && !inRange(pilganCount, 1, Number.MAX_SAFE_INTEGER) ? "Isi minimal 1 soal." : "",
+    isian: quizType !== "pilihan_ganda" && !inRange(isianCount, 1, Number.MAX_SAFE_INTEGER) ? "Isi minimal 1 soal." : "",
+    total: overLimit ? `Total ${totalQuestions} soal. Paket ${plan.name} maksimal ${maxQuestions} soal per kuis.` : "",
+    duration: !inRange(duration, 1, 180) ? "Isi 1 sampai 180 menit." : "",
+    kkm: !inRange(kkm, 0, 100) ? "Isi 0 sampai 100." : "",
+  };
+  const stepValid = [
+    !errors.file,
+    !errors.title && !errors.pilgan && !errors.isian && !errors.total && !errors.duration && !errors.kkm,
+    true,
+  ];
+
+  const goToStep = (next: number) => {
+    setStep(next);
+    setShowErrors(false);
+    requestAnimationFrame(() => headingRef.current?.focus());
+  };
+
+  const handleNext = () => {
+    if (!stepValid[step]) {
+      setShowErrors(true);
+      return;
+    }
+    goToStep(step + 1);
+  };
+
+  const selectFile = (selected: File | undefined) => {
+    setFileError("");
+    if (!selected) return;
+    if (selected.type !== "application/pdf" && !selected.name.toLowerCase().endsWith(".pdf")) {
+      setFileError("File harus berformat PDF.");
+      return;
+    }
+    if (selected.size > MAX_FILE_SIZE) {
+      setFileError("Ukuran file maksimal 10 MB. Coba kecilkan atau pisah PDF-nya.");
+      return;
+    }
+    setFile(selected);
+  };
+
+  const handleGenerate = async () => {
+    if (!file || !stepValid[0] || !stepValid[1]) return;
+    setSubmitError("");
+    setDone(false);
+    setLoading(true);
+    setLoadingStep(0);
+
+    const timer = setInterval(() => {
+      setLoadingStep((current) => Math.min(current + 1, LOADING_STEPS.length - 1));
+    }, 6000);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("title", title.trim());
+      formData.append("type", quizType);
+      formData.append("difficulty", difficulty);
+      formData.append("pilganCount", String(pilgan));
+      formData.append("isianCount", String(isian));
+      formData.append("duration", String(duration));
+      formData.append("kkm", String(kkm));
+      formData.append("answerMode", answerMode);
+
+      const res = await fetch("/api/generate", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Kuis belum berhasil dibuat");
+
+      setLoadingStep(LOADING_STEPS.length);
+      setDone(true);
+      setTimeout(() => router.push(`/quiz/${data.quizId}`), 1000);
+    } catch (err) {
+      setSubmitError(err instanceof Error && err.message ? err.message : "Kuis belum berhasil dibuat");
+      setLoading(false);
+    } finally {
+      clearInterval(timer);
+    }
+  };
+
+  const fieldError = (key: keyof typeof errors) => (showErrors && errors[key] ? errors[key] : undefined);
+  const summaryRows = [
+    { label: "Materi", value: file?.name ?? "" },
+    { label: "Judul", value: title.trim() },
+    { label: "Jenis soal", value: QUIZ_TYPE_LABELS[quizType] },
+    { label: "Jumlah soal", value: `${totalQuestions} soal` },
+    { label: "Tingkat kesulitan", value: DIFFICULTY_LABELS[difficulty] },
+    { label: "Durasi dan KKM", value: `${duration} menit, KKM ${kkm}` },
+  ];
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">Buat kuis</h1>
+      <p className="mt-2 text-base text-muted">
+        Paket {plan.name}
+        {remaining !== null ? `, sisa kuota ${remaining} kuis bulan ini.` : "."}
+      </p>
+
+      <div className="mt-6">
+        <WizardProgress steps={STEPS} current={step} />
+      </div>
+
+      <section aria-labelledby="step-title" className="mt-6 rounded-md border border-border bg-card p-5 sm:p-8">
+        <h2 id="step-title" ref={headingRef} tabIndex={-1} className="text-xl font-bold text-foreground outline-none">
+          {STEPS[step]}
+        </h2>
+
+        {step === 0 && (
+          <div className="mt-5">
+            <p className="text-base text-muted">Pilih materi pelajaran dalam bentuk PDF. Smartify menyusun soal dari isinya.</p>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/pdf,.pdf"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(e) => {
+                selectFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            {file ? (
+              <div className="mt-5 flex flex-col gap-4 rounded-md border border-primary bg-primary-tint p-5 sm:flex-row sm:items-center">
+                <IconPaper className="h-8 w-8 shrink-0 text-primary-strong" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="break-all text-base font-semibold text-foreground">{file.name}</p>
+                  <p className="text-base text-muted">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                </div>
+                <button type="button" onClick={() => fileInputRef.current?.click()} className="btn-outline w-full sm:w-auto">
+                  Ganti file
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  selectFile(e.dataTransfer.files[0]);
+                }}
+                aria-describedby={fieldError("file") || fileError ? "file-error" : "file-hint"}
+                className={`focus-ring mt-5 flex w-full flex-col items-center rounded-md border-2 border-dashed px-6 py-10 text-center transition-colors ${
+                  isDragging ? "border-primary bg-primary-tint" : "border-field-border hover:border-primary"
+                }`}
+              >
+                <IconUpload className="h-8 w-8 text-primary-strong" aria-hidden="true" />
+                <span className="mt-3 text-lg font-semibold text-foreground">Pilih file PDF</span>
+                <span id="file-hint" className="mt-1 text-base text-muted">
+                  Atau tarik file ke kotak ini. Maksimal 10 MB.
+                </span>
+              </button>
+            )}
+            {(fileError || fieldError("file")) && <FieldError id="file-error" message={fileError || errors.file} />}
+            <p className="mt-5 text-base text-muted">
+              Hasil paling bagus dari PDF berisi teks, bukan hasil foto atau pindaian.
+            </p>
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="mt-5 space-y-6">
+            <div>
+              <label htmlFor="title" className="mb-2 block text-base font-semibold text-foreground">
+                Judul kuis
+              </label>
+              <input
+                id="title"
+                type="text"
+                value={title}
+                maxLength={150}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Contoh: Ulangan Harian Biologi, Fotosintesis"
+                aria-invalid={Boolean(fieldError("title"))}
+                aria-describedby={fieldError("title") ? "title-error" : undefined}
+                className={`field-input px-4 ${fieldError("title") ? "border-danger-text" : ""}`}
+              />
+              {fieldError("title") && <FieldError id="title-error" message={errors.title} />}
+            </div>
+
+            <fieldset>
+              <legend className="mb-2 text-base font-semibold text-foreground">Jenis soal</legend>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {QUIZ_TYPES.map((option) => (
+                  <ChoiceCard
+                    key={option.value}
+                    name="quiz-type"
+                    value={option.value}
+                    checked={quizType === option.value}
+                    onSelect={() => setQuizType(option.value)}
+                    title={QUIZ_TYPE_LABELS[option.value]}
+                    description={option.description}
+                    disabled={option.pro && !plan.mixedQuestionTypes}
+                    lockedNote={PRO_NOTE}
+                  />
+                ))}
+              </div>
+            </fieldset>
+
+            <div>
+              <div className={quizType === "campuran" ? "grid gap-4 sm:grid-cols-2" : ""}>
+                {quizType !== "isian_singkat" && (
+                  <NumberField
+                    id="pilgan-count"
+                    label={quizType === "campuran" ? "Jumlah soal pilihan ganda" : "Jumlah soal"}
+                    value={pilganCount}
+                    onChange={setPilganCount}
+                    suffix="soal"
+                    error={fieldError("pilgan")}
+                  />
+                )}
+                {quizType !== "pilihan_ganda" && (
+                  <NumberField
+                    id="isian-count"
+                    label={quizType === "campuran" ? "Jumlah soal isian" : "Jumlah soal"}
+                    value={isianCount}
+                    onChange={setIsianCount}
+                    suffix="soal"
+                    error={fieldError("isian")}
+                  />
+                )}
+              </div>
+              <p className={`mt-2 text-base ${errors.total ? "font-medium text-danger-text" : "text-muted"}`}>
+                {errors.total ||
+                  (maxQuestions !== null
+                    ? `Total ${totalQuestions} soal. Paket ${plan.name} maksimal ${maxQuestions} soal per kuis.`
+                    : `Total ${totalQuestions} soal.`)}
+              </p>
+            </div>
+
+            <fieldset>
+              <legend className="mb-2 text-base font-semibold text-foreground">Tingkat kesulitan</legend>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {DIFFICULTIES.map((value) => (
+                  <ChoiceCard
+                    key={value}
+                    name="difficulty"
+                    value={value}
+                    checked={difficulty === value}
+                    onSelect={() => setDifficulty(value)}
+                    title={DIFFICULTY_LABELS[value]}
+                    disabled={value === "hard" && !plan.hardDifficulty}
+                    lockedNote={PRO_NOTE}
+                  />
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <NumberField id="duration" label="Durasi" value={duration} onChange={setDuration} suffix="menit" error={fieldError("duration")} />
+              <NumberField id="kkm" label="KKM (nilai lulus)" value={kkm} onChange={setKkm} suffix="nilai" error={fieldError("kkm")} />
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="mt-5 space-y-6">
+            <fieldset>
+              <legend className="mb-3 text-base text-muted">Pilih bagaimana siswa mengerjakan kuis ini.</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <ChoiceCard
+                  name="answer-mode"
+                  value="digital"
+                  checked={answerMode === "digital"}
+                  onSelect={() => setAnswerMode("digital")}
+                  title="Di HP atau laptop"
+                  description="Siswa bergabung pakai kode. Nilai keluar otomatis begitu siswa selesai."
+                  icon={<IconDevice className="h-6 w-6" aria-hidden="true" />}
+                />
+                <ChoiceCard
+                  name="answer-mode"
+                  value="kertas"
+                  checked={answerMode === "kertas"}
+                  onSelect={() => setAnswerMode("kertas")}
+                  title="Di kertas"
+                  description="Kamu mencetak soal dan membagikannya. Cocok untuk kelas tanpa HP."
+                  icon={<IconPaper className="h-6 w-6" aria-hidden="true" />}
+                />
+              </div>
+            </fieldset>
+
+            <div>
+              <h3 className="text-lg font-bold text-foreground">Periksa sekali lagi</h3>
+              <dl className="mt-3 divide-y divide-border rounded-md border border-border">
+                {summaryRows.map((row) => (
+                  <div key={row.label} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:justify-between sm:gap-6">
+                    <dt className="text-base text-muted">{row.label}</dt>
+                    <dd className="break-all text-base font-semibold text-foreground sm:text-right">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            {submitError && (
+              <p role="alert" className="rounded-md border border-danger-border bg-danger-subtle px-4 py-3 text-base text-danger-text">
+                {submitError}
+              </p>
+            )}
+          </div>
+        )}
+
+        {showErrors && !stepValid[step] && (
+          <p role="alert" className="mt-6 text-base font-medium text-danger-text">
+            Ada isian yang belum lengkap. Perbaiki yang ditandai merah, lalu lanjut.
+          </p>
+        )}
+
+        <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+          {step > 0 ? (
+            <button type="button" onClick={() => goToStep(step - 1)} disabled={loading} className="btn-outline w-full sm:w-auto">
+              Kembali
+            </button>
+          ) : (
+            <Link href="/dashboard" className="btn-outline w-full sm:w-auto">
+              Batal
+            </Link>
+          )}
+          {step < STEPS.length - 1 ? (
+            <button type="button" onClick={handleNext} className="btn-primary w-full sm:w-auto">
+              Lanjut
+            </button>
+          ) : (
+            <button type="button" onClick={handleGenerate} disabled={loading} className="btn-primary w-full sm:w-auto">
+              {loading ? "Sedang membuat soal..." : "Buat kuis sekarang"}
+            </button>
+          )}
+        </div>
+      </section>
+
+      {loading && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-4">
+          <div role="status" aria-live="polite" className="w-full max-w-md overflow-hidden rounded-md border border-border bg-card p-6 sm:p-8">
+            <div className="h-1.5 rounded-sm bg-primary-tint">
+              <div
+                className="h-full rounded-sm bg-primary transition-[width] duration-500 ease-out motion-reduce:transition-none"
+                style={{ width: `${(Math.min(loadingStep + (done ? 0 : 0.5), LOADING_STEPS.length) / LOADING_STEPS.length) * 100}%` }}
+              />
+            </div>
+            <h2 className="mt-6 text-xl font-bold text-foreground">{done ? "Kuis berhasil dibuat" : "Sedang membuat kuis"}</h2>
+            <p className="mt-1 text-base text-muted">
+              {done ? "Membuka halaman kuis..." : "Biasanya kurang dari satu menit. Jangan tutup halaman ini."}
+            </p>
+            <ol className="mt-6 space-y-3">
+              {LOADING_STEPS.map((label, index) => {
+                const finished = done || index < loadingStep;
+                const active = !done && index === loadingStep;
+                return (
+                  <li key={label} className="flex items-center gap-3 text-base">
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border-2 ${
+                        finished ? "border-primary bg-primary text-white" : active ? "border-primary" : "border-field-border"
+                      }`}
+                    >
+                      {finished && <IconCheck className="h-4 w-4" />}
+                    </span>
+                    <span className={finished || active ? "font-semibold text-foreground" : "text-muted"}>
+                      {label}
+                      <span className="sr-only">{finished ? ", selesai" : active ? ", sedang berjalan" : ""}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
