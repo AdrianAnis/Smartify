@@ -318,8 +318,16 @@ export default function BillingPage() {
                           <span className="sr-only">Jumlah: </span>
                           {formatRupiah(tx.amount)}
                         </span>
-                        <span className="order-4 text-right md:order-none">
+                        <span className="order-4 flex flex-col items-end gap-1 text-right md:order-none">
                           <TransactionStatus status={tx.status} />
+                          {tx.status === "paid" && (
+                            <a
+                              href={`/api/payment/transactions/${tx.internalRef}/invoice`}
+                              className="focus-ring inline-flex min-h-12 items-center rounded-md px-2 text-base font-semibold text-primary-strong underline"
+                            >
+                              Unduh invoice
+                            </a>
+                          )}
                         </span>
                       </li>
                     );
