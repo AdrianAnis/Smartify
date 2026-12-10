@@ -1,13 +1,36 @@
 services:
+  backend:
+    build:
+      context: ./backend
+    image: smartify-backend:latest
+    container_name: smartify-backend
+    restart: unless-stopped
+    expose:
+      - "8080"
+    env_file:
+      - .env
+    environment:
+      PORT: "8080"
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   web:
     build:
-      context: .
+      context: ./frontend
       args:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        BACKEND_URL: http://backend:8080
     image: smartify-web:latest
     container_name: smartify-web
     restart: unless-stopped
+    depends_on:
+      - backend
     ports:
       - "127.0.0.1:3060:3000"
     env_file:
