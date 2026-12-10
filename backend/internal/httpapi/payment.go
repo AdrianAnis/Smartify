@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"log"
 
 	"github.com/gofiber/fiber/v2"
@@ -53,6 +55,33 @@ func (s *Server) refreshTransaction(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "Transaksi tidak ditemukan"})
 	}
 	return c.JSON(fiber.Map{"transaction": view})
+}
+
+func (s *Server) downloadInvoice(c *fiber.Ctx) error {
+	user := currentUser(c)
+	id := c.Params("id")
+	if _, err := uuid.Parse(id); err != nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "Transaksi tidak ditemukan"})
+	}
+
+	pdf, number, err := s.deps.Payments.InvoiceFor(c.Context(), payment.Buyer{
+		UserID: user.UserID, Email: user.Email, Nama: user.Nama,
+	}, id, s.deps.Company)
+	if errors.Is(err, payment.ErrInvoiceNotAvailable) {
+		return c.Status(fiber.StatusConflict).JSON(fiber.Map{"error": err.Error()})
+	}
+	if err != nil {
+		return err
+	}
+	if pdf == nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "Transaksi tidak ditemukan"})
+	}
+
+	c.Set(fiber.HeaderContentType, "application/pdf")
+	c.Set(fiber.HeaderContentDisposition, fmt.Sprintf(`attachment; filename="%s.pdf"`, number))
+	c.Set(fiber.HeaderCacheControl, "private, no-store")
+	c.Set("X-Content-Type-Options", "nosniff")
+	return c.Send(pdf)
 }
 
 func (s *Server) mayarWebhook(c *fiber.Ctx) error {

@@ -23,6 +23,7 @@ type Deps struct {
 	AppURL       string
 	CookieSecure bool
 	WebhookToken string
+	Company      payment.CompanyInfo
 }
 
 type Server struct {
@@ -57,6 +58,7 @@ func New(deps Deps) *fiber.App {
 	authed.Get("/dashboard", s.dashboard)
 	authed.Post("/payment/checkout", s.checkout)
 	authed.Get("/payment/transactions/:id", s.refreshTransaction)
+	authed.Get("/payment/transactions/:id/invoice", s.downloadInvoice)
 	authed.Get("/user/billing", s.billing)
 	authed.Get("/user/quota", s.quota)
 	authed.Get("/user/profile", s.profile)

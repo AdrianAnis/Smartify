@@ -139,6 +139,44 @@ func (s *Service) RefreshOwn(ctx context.Context, userID int64, internalRef stri
 	return &v, nil
 }
 
+var ErrInvoiceNotAvailable = PublicError("Invoice hanya tersedia untuk pembayaran yang sudah lunas")
+
+func (s *Service) InvoiceFor(ctx context.Context, buyer Buyer, internalRef string, company CompanyInfo) ([]byte, string, error) {
+	row, err := s.findByInternalRef(ctx, buyer.UserID, internalRef)
+	if err != nil {
+		return nil, "", err
+	}
+	if row == nil {
+		return nil, "", nil
+	}
+	if row.Status != "paid" || row.PaidAt == nil {
+		return nil, "", ErrInvoiceNotAvailable
+	}
+
+	plan, ok := subscription.GetPlan(subscription.PlanID(row.PlanID))
+	if !ok || plan.PriceIDR == nil {
+		return nil, "", PublicError("Data paket untuk invoice tidak ditemukan")
+	}
+
+	number := InvoiceNumber(row.InternalRef, *row.PaidAt)
+	pdf, err := RenderInvoice(InvoiceInput{
+		Number:       number,
+		PaidAt:       *row.PaidAt,
+		PeriodEnd:    row.PaidAt.Add(subscription.PeriodDays * 24 * time.Hour),
+		CustomerName: buyer.Nama,
+		CustomerMail: buyer.Email,
+		PlanName:     plan.Name,
+		PriceIDR:     *plan.PriceIDR,
+		TotalIDR:     row.Amount,
+		Company:      company,
+	})
+	if err != nil {
+		log.Println("invoice render error:", err)
+		return nil, "", PublicError("Invoice belum bisa dibuat")
+	}
+	return pdf, number, nil
+}
+
 func (s *Service) HandleMayarEvent(ctx context.Context, externalID string) (bool, error) {
 	row, err := s.findByExternalID(ctx, externalID)
 	if err != nil {

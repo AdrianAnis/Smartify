@@ -33,6 +33,7 @@ func main() {
 		AppURL:       cfg.AppURL,
 		CookieSecure: cfg.CookieSecure,
 		WebhookToken: cfg.MayarWebhookToken,
+		Company:      payment.CompanyInfo{Name: cfg.CompanyName, Address: cfg.CompanyAddress, NPWP: cfg.CompanyNPWP},
 	})
 
 	log.Printf("backend listening on :%s", cfg.Port)
