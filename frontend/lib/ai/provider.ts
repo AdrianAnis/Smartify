@@ -17,8 +17,38 @@ export interface AiJsonRequest {
   maxTokens: number;
 }
 
+export interface AiToolCall {
+  id: string;
+  name: string;
+  arguments: string;
+}
+
+export type AiChatMessage =
+  | { role: "system" | "user"; content: string }
+  | { role: "assistant"; content: string; toolCalls?: AiToolCall[] }
+  | { role: "tool"; toolCallId: string; content: string };
+
+export interface AiToolDefinition {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
+}
+
+export interface AiChatRequest {
+  messages: AiChatMessage[];
+  tools: AiToolDefinition[];
+  maxTokens: number;
+}
+
+export interface AiChatCompletion {
+  content: string;
+  toolCalls: AiToolCall[];
+  usage: AiUsage;
+}
+
 export interface AiTextProvider {
   completeJson(request: AiJsonRequest): Promise<AiJsonCompletion>;
+  chat(request: AiChatRequest): Promise<AiChatCompletion>;
 }
 
 export class AiProviderError extends Error {}
