@@ -14,14 +14,8 @@ var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 var sixDigitPattern = regexp.MustCompile(`^\d{6}$`)
 
 func clientIP(c *fiber.Ctx) string {
-	if v := c.Get("cf-connecting-ip"); v != "" {
+	if v := strings.TrimSpace(c.Get("cf-connecting-ip")); v != "" {
 		return v
-	}
-	if v := c.Get("x-real-ip"); v != "" {
-		return v
-	}
-	if v := c.Get("x-forwarded-for"); v != "" {
-		return strings.TrimSpace(strings.Split(v, ",")[0])
 	}
 	return c.IP()
 }

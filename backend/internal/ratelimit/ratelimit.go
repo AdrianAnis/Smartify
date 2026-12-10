@@ -8,6 +8,8 @@ import (
 	"smartify/backend/internal/supabase"
 )
 
+const failClosedRetrySeconds = 60
+
 type Rule struct {
 	Key           string
 	Limit         int
@@ -28,10 +30,10 @@ type actionConfig struct {
 }
 
 var actions = map[string]actionConfig{
-	"register":       {10, 3600, 3, 900},
+	"register":       {3, 3600, 3, 3600},
 	"resendCode":     {10, 3600, 3, 900},
 	"verify":         {30, 900, 5, 900},
-	"login":          {30, 900, 10, 900},
+	"login":          {20, 900, 5, 900},
 	"forgotPassword": {10, 3600, 3, 3600},
 	"resetPassword":  {10, 900, 0, 0},
 }
@@ -68,7 +70,7 @@ func (l *Limiter) hit(ctx context.Context, rule Rule) (bool, int) {
 	}
 	if err := l.db.RPC(ctx, "rate_limit_hit", body, &rows); err != nil || len(rows) == 0 {
 		log.Println("rate limit error:", err)
-		return true, 0
+		return false, failClosedRetrySeconds
 	}
 	return rows[0].Allowed, rows[0].RetryAfter
 }
