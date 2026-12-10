@@ -91,8 +91,8 @@ describe("batas paket", () => {
 });
 
 describe("planHasFeature", () => {
-  it("fitur kisi-kisi, remedial, dan pemeriksaan kertas hanya untuk Pro", () => {
-    for (const feature of ["kisiKisi", "remedial", "paperCheck"] as const) {
+  it("fitur kisi-kisi, remedial, pemeriksaan kertas, dan asisten hanya untuk Pro", () => {
+    for (const feature of ["kisiKisi", "remedial", "paperCheck", "asisten"] as const) {
       expect(planHasFeature(PLANS.pro, feature)).toBe(true);
       expect(planHasFeature(PLANS.starter, feature)).toBe(false);
     }
