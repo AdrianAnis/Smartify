@@ -93,6 +93,7 @@ export async function GET(
         tipe_soal,
         topik,
         penjelasan,
+        gambar_url,
         pilihan_jawaban (
           pilihan_id,
           teks_pilihan,
@@ -130,6 +131,7 @@ export async function GET(
         soalId: s.soal_id,
         urutan: s.urutan,
         teksSoal: s.teks_soal,
+        gambarUrl: s.gambar_url,
         tipeSoal: s.tipe_soal,
         topik: s.topik,
         penjelasan: s.penjelasan ?? "",

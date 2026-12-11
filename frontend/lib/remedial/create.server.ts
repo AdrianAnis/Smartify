@@ -4,6 +4,7 @@ import { dedupeNames, normalizeName } from "@/lib/classroom/names";
 import { createQuizWithQuestions } from "@/lib/quiz/create-quiz";
 import { generateQuestions, type Difficulty, type QuizType } from "@/lib/quiz/generate-questions";
 import { loadQuestions } from "@/lib/quiz/questions";
+import { loadStoredImages } from "@/lib/quiz/question-images.server";
 import type { Kuis } from "@/lib/quiz/quiz-owner";
 import type { ActiveSubscription } from "@/lib/subscription/plans";
 import { runWithGenerationQuota } from "@/lib/subscription/quota.server";
@@ -79,9 +80,15 @@ export async function createRemedialQuiz(input: CreateRemedialInput): Promise<st
 
   const { pilganCount, isianCount } = splitQuestionCounts(jumlahSoal, soal);
   return runWithGenerationQuota(input.userId, jumlahSoal, input.subscription, async () => {
+    const images = await loadStoredImages(
+      soal.flatMap((item) => (item.gambar_url && topics.includes(item.topik) ? [item.gambar_url] : [])),
+    );
+    const imageIdByUrl = new Map(images.map((image) => [image.url, image.id]));
     const { questions, usage } = await generateQuestions({
+      images,
       sourceText: buildRemedialMaterial(
         soal.map((item) => ({
+          gambar: item.gambar_url ? imageIdByUrl.get(item.gambar_url) : undefined,
           topik: item.topik,
           teks_soal: item.teks_soal,
           kunci: item.kunci_jawaban?.jawaban_text ?? "",
@@ -108,6 +115,7 @@ export async function createRemedialQuiz(input: CreateRemedialInput): Promise<st
       pilganCount,
       isianCount,
       questions,
+      images,
       remedial: { parentKuisId: kuis.kuis_id, roster: siswa },
     });
 

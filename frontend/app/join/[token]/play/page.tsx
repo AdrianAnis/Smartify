@@ -14,6 +14,7 @@ import {
   AlertCircle,
   CheckCircle2,
 } from "lucide-react";
+import { QuestionFigure } from "@/components/quiz/QuestionFigure";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { supabase } from "@/lib/supabase/client";
@@ -36,6 +37,7 @@ interface Question {
   poin: number;
   urutan: number;
   topik: string;
+  gambar_url: string | null;
   pilihan: QuestionOption[];
 }
 
@@ -613,6 +615,7 @@ export default function StudentQuizPlayPage({
             <h2 className="mt-5 whitespace-pre-line text-lg font-semibold leading-relaxed text-card-foreground sm:text-xl">
               {currentSoal.teks_soal}
             </h2>
+            <QuestionFigure src={currentSoal.gambar_url} className="mt-4" />
 
             {currentSoal.tipe_soal === "pilihan_ganda" ? (
               <div className="mt-8 space-y-3">

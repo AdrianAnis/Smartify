@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth/auth-service";
 import { checkRateLimit, rulesFor, tooManyRequests } from "@/lib/auth/rate-limit";
 import { PdfTextError, extractPdfText } from "@/lib/ai/pdf-text";
+import { extractPdfImages } from "@/lib/ai/pdf-images";
 import {
   DIFFICULTIES,
   QUIZ_TYPES,
@@ -114,6 +115,8 @@ export async function POST(request: NextRequest) {
       return subscriptionLimit("Tingkat kesulitan Sulit hanya tersedia untuk paket Pro.");
     }
 
+    const images = await extractPdfImages(buffer);
+
     let sourceText: string;
     try {
       sourceText = await extractPdfText(buffer);
@@ -129,6 +132,7 @@ export async function POST(request: NextRequest) {
         difficulty,
         pilganCount,
         isianCount,
+        images,
       });
 
       const publicId = await createQuizWithQuestions({
@@ -143,6 +147,7 @@ export async function POST(request: NextRequest) {
         isianCount,
         file: { name: file.name, size: file.size },
         questions,
+        images,
       });
 
       return { result: publicId, usage };

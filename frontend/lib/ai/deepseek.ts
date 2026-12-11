@@ -92,11 +92,22 @@ async function callDeepseek(body: Record<string, unknown>): Promise<{ data: Deep
   };
 }
 
+function toUserContent({ user, images }: AiJsonRequest) {
+  if (!images?.length) return user;
+  return [
+    { type: "text", text: user },
+    ...images.flatMap((image) => [
+      { type: "text", text: `Gambar ${image.id}:` },
+      { type: "image_url", image_url: { url: image.dataUrl } },
+    ]),
+  ];
+}
+
 async function completeJson(request: AiJsonRequest): Promise<AiJsonCompletion> {
   const { data, usage } = await callDeepseek({
     messages: [
       { role: "system", content: request.system },
-      { role: "user", content: request.user },
+      { role: "user", content: toUserContent(request) },
     ],
     response_format: { type: "json_object" },
     max_tokens: request.maxTokens,

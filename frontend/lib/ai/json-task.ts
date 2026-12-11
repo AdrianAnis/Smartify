@@ -1,5 +1,5 @@
 import "server-only";
-import { AiProviderError, getAiProvider, type AiUsage } from "./provider";
+import { AiProviderError, getAiProvider, type AiImage, type AiUsage } from "./provider";
 
 export type JsonCheck<T> = { value: T } | { errors: string[] };
 
@@ -7,6 +7,7 @@ export interface JsonTaskInput<T> {
   label: string;
   system: string;
   buildUser: (previousErrors: string[]) => string;
+  images?: AiImage[];
   maxTokens: number;
   attempts: number;
   check: (json: unknown) => JsonCheck<T>;
@@ -41,6 +42,7 @@ export async function runJsonTask<T>(input: JsonTaskInput<T>): Promise<{ value: 
       completion = await provider.completeJson({
         system: input.system,
         user: input.buildUser(previousErrors),
+        images: input.images,
         maxTokens: input.maxTokens,
       });
     } catch (error) {

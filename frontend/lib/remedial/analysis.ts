@@ -92,14 +92,14 @@ export function splitQuestionCounts(total: number, soal: RemedialSourceSoal[]) {
 }
 
 export function buildRemedialMaterial(
-  soal: { topik: string; teks_soal: string; kunci: string; penjelasan: string | null }[],
+  soal: { topik: string; teks_soal: string; kunci: string; penjelasan: string | null; gambar?: string }[],
   topics: string[],
 ) {
   const wanted = new Set(topics);
   return soal
     .filter((item) => wanted.has(item.topik))
     .map((item) =>
-      [`Topik: ${item.topik}`, `Soal: ${item.teks_soal}`, `Jawaban benar: ${item.kunci}`, item.penjelasan ? `Penjelasan: ${item.penjelasan}` : ""]
+      [`Topik: ${item.topik}`, item.gambar ? `Gambar: ${item.gambar}` : "", `Soal: ${item.teks_soal}`, `Jawaban benar: ${item.kunci}`, item.penjelasan ? `Penjelasan: ${item.penjelasan}` : ""]
         .filter(Boolean)
         .join("\n"),
     )

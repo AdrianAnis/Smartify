@@ -11,9 +11,15 @@ export interface AiJsonCompletion {
   usage: AiUsage;
 }
 
+export interface AiImage {
+  id: string;
+  dataUrl: string;
+}
+
 export interface AiJsonRequest {
   system: string;
   user: string;
+  images?: AiImage[];
   maxTokens: number;
 }
 

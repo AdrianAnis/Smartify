@@ -8,6 +8,7 @@ export interface StudentSoal {
   poin: number;
   urutan: number;
   topik: string;
+  gambar_url: string | null;
   pilihan: {
     pilihan_id: number;
     teks_pilihan: string;
@@ -25,6 +26,7 @@ export async function getStudentQuestions(kuisId: number): Promise<StudentSoal[]
       poin,
       urutan,
       topik,
+      gambar_url,
       pilihan_jawaban (
         pilihan_id,
         teks_pilihan,
@@ -43,6 +45,7 @@ export async function getStudentQuestions(kuisId: number): Promise<StudentSoal[]
     poin: s.poin,
     urutan: s.urutan,
     topik: s.topik,
+    gambar_url: s.gambar_url,
     pilihan: Array.isArray(s.pilihan_jawaban)
       ? [...s.pilihan_jawaban].sort((a, b) => a.urutan - b.urutan)
       : [],

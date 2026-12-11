@@ -43,7 +43,7 @@ export default async function QuizResultPage({
       .eq("kuis_id", kuisId),
     supabaseServer
       .from("soal")
-      .select("soal_id, urutan, teks_soal, tipe_soal, topik, poin")
+      .select("soal_id, urutan, teks_soal, tipe_soal, topik, poin, gambar_url")
       .eq("kuis_id", kuisId)
       .order("urutan", { ascending: true }),
   ]);
@@ -142,6 +142,7 @@ export default async function QuizResultPage({
       soalId: s.soal_id,
       urutan: s.urutan,
       teksSoal: s.teks_soal,
+      gambarUrl: s.gambar_url,
       tipeSoal: s.tipe_soal,
       topik: s.topik,
       accuracy,

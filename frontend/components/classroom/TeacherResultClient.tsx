@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { AlertTriangle, Download, FileText, Search, Users } from "lucide-react";
+import { QuestionFigure } from "@/components/quiz/QuestionFigure";
 import { ClassroomAnalysisTab } from "./ClassroomAnalysisTab";
 
 interface StudentResult {
@@ -26,6 +27,7 @@ interface QuestionAnalysis {
   soalId: number;
   urutan: number;
   teksSoal: string;
+  gambarUrl: string | null;
   tipeSoal: string;
   topik: string;
   accuracy: number;
@@ -370,6 +372,7 @@ export function TeacherResultClient({
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-2 text-sm leading-relaxed text-gray-900">{q.teksSoal}</p>
+                      <QuestionFigure src={q.gambarUrl} className="mt-2" />
                       <p className="mt-1 text-xs text-gray-400">{q.topik}</p>
                     </div>
                     <span className={`shrink-0 text-sm font-semibold tabular-nums ${tone.text}`}>

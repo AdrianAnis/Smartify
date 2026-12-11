@@ -43,6 +43,7 @@ export interface QuizSoal {
   topik: string;
   concept_tags: string[];
   penjelasan: string | null;
+  gambar_url: string | null;
   pilihan: QuizPilihan[];
   kunci_jawaban: QuizKunci | null;
 }

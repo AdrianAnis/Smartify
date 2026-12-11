@@ -3,7 +3,9 @@ import { requireQuizOwner } from "@/lib/quiz/quiz-owner";
 import type { QuestionScore } from "@/lib/classroom/quiz-play";
 import { supabaseServer } from "@/lib/supabase/server";
 import * as xlsx from "xlsx";
-import { Document, Packer, Paragraph, TextRun, HeadingLevel } from "docx";
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun } from "docx";
+import sharp from "sharp";
+import { downloadQuestionImage } from "@/lib/quiz/question-images.server";
 
 function formatWaktuWIB(raw: string | null | undefined): string {
   if (!raw || raw === "-") return "-";
@@ -31,6 +33,18 @@ function formatWaktuWIB(raw: string | null | undefined): string {
   }
 }
 
+const DOCX_IMAGE_WIDTH = 360;
+
+async function toImageParagraph(url: string) {
+  const data = await downloadQuestionImage(url);
+  if (!data) return null;
+  const { width, height } = await sharp(data).metadata();
+  const shown = Math.min(width, DOCX_IMAGE_WIDTH);
+  return new Paragraph({
+    children: [new ImageRun({ type: "jpg", data, transformation: { width: shown, height: Math.round((height / width) * shown) } })],
+  });
+}
+
 function toCsvCell(value: string) {
   const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replace(/"/g, '""')}"`;
@@ -54,7 +68,7 @@ export async function GET(
     if (format === "docx") {
       const { data: soalList } = await supabaseServer
         .from("soal")
-        .select("soal_id, urutan, teks_soal, tipe_soal")
+        .select("soal_id, urutan, teks_soal, tipe_soal, gambar_url")
         .eq("kuis_id", kuisId)
         .order("urutan", { ascending: true });
 
@@ -71,7 +85,7 @@ export async function GET(
         new Paragraph({ text: "" }),
       ];
 
-      soalList?.forEach((soal) => {
+      for (const soal of soalList ?? []) {
         children.push(
           new Paragraph({
             children: [
@@ -79,6 +93,9 @@ export async function GET(
             ]
           })
         );
+
+        const image = soal.gambar_url ? await toImageParagraph(soal.gambar_url) : null;
+        if (image) children.push(image);
         
         if (soal.tipe_soal === "pilihan_ganda") {
           const pilihan = pilihanList?.filter(p => p.soal_id === soal.soal_id).sort((a,b) => a.urutan - b.urutan) || [];
@@ -95,7 +112,7 @@ export async function GET(
         }
         
         children.push(new Paragraph({ text: "" }));
-      });
+      }
 
       const doc = new Document({ sections: [{ properties: {}, children }] });
       const buffer = await Packer.toBuffer(doc);

@@ -2,6 +2,7 @@ import { randomInt } from "crypto";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Difficulty, GeneratedQuestion, QuizType } from "./generate-questions";
 import type { AnswerMode } from "./labels";
+import { publishQuestionImages, type QuestionImage } from "./question-images.server";
 import { addToRoster } from "@/lib/remedial/data.server";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -20,6 +21,7 @@ export interface CreateQuizInput {
   isianCount: number;
   file?: { name: string; size: number };
   questions: GeneratedQuestion[];
+  images?: QuestionImage[];
   remedial?: { parentKuisId: number; roster: string[] };
 }
 
@@ -71,6 +73,12 @@ export async function createQuizWithQuestions(input: CreateQuizInput) {
 
     if (input.remedial) await addToRoster(kuisId, input.remedial.roster);
 
+    const imageUrls = await publishQuestionImages(
+      publicId,
+      input.images ?? [],
+      new Set(input.questions.flatMap((q) => (q.gambar ? [q.gambar] : []))),
+    );
+
     const { data: soalRows, error: soalError } = await supabaseServer
       .from("soal")
       .insert(
@@ -83,6 +91,7 @@ export async function createQuizWithQuestions(input: CreateQuizInput) {
           topik: q.topik,
           concept_tags: q.concept_tags,
           penjelasan: q.penjelasan,
+          gambar_url: q.gambar ? (imageUrls.get(q.gambar) ?? null) : null,
         })),
       )
       .select("soal_id, urutan");

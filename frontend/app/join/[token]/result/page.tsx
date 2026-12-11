@@ -13,6 +13,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { QuestionFigure } from "@/components/quiz/QuestionFigure";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 interface LeaderboardEntry {
@@ -28,6 +29,7 @@ interface ReviewQuestion {
   soalId: number;
   urutan: number;
   teksSoal: string;
+  gambarUrl: string | null;
   tipeSoal: string;
   topik: string;
   penjelasan: string;
@@ -345,6 +347,7 @@ export default function StudentQuizResultPage({
                 </div>
 
                 <p className="whitespace-pre-line text-sm leading-relaxed text-gray-900">{q.teksSoal}</p>
+                <QuestionFigure src={q.gambarUrl} className="" />
 
                 <div className="space-y-1.5 rounded-xl bg-gray-50 p-3.5 text-sm">
                   <div className="flex gap-2">

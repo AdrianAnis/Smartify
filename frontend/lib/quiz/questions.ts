@@ -15,6 +15,7 @@ interface SoalRow {
   topik: string;
   concept_tags: string[];
   penjelasan: string | null;
+  gambar_url: string | null;
   pilihan_jawaban: QuizSoal["pilihan"] | null;
   kunci_jawaban: NonNullable<QuizSoal["kunci_jawaban"]> | NonNullable<QuizSoal["kunci_jawaban"]>[] | null;
 }
@@ -23,7 +24,7 @@ export async function loadQuestions(kuisId: number, soalId?: number): Promise<Qu
   let query = supabaseServer
     .from("soal")
     .select(
-      "soal_id, public_id, teks_soal, tipe_soal, poin, urutan, topik, concept_tags, penjelasan, pilihan_jawaban(pilihan_id, public_id, teks_pilihan, is_benar, urutan), kunci_jawaban(jawaban_text, kata_kunci)",
+      "soal_id, public_id, teks_soal, tipe_soal, poin, urutan, topik, concept_tags, penjelasan, gambar_url, pilihan_jawaban(pilihan_id, public_id, teks_pilihan, is_benar, urutan), kunci_jawaban(jawaban_text, kata_kunci)",
     )
     .eq("kuis_id", kuisId)
     .order("urutan", { ascending: true })

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { QuestionFigure } from "@/components/quiz/QuestionFigure";
 import {
   ArrowRight,
   CheckCircle2,
@@ -100,6 +101,7 @@ function QuestionItem({
       </div>
 
       <p className="mb-6 whitespace-pre-line leading-relaxed text-gray-700">{soal.teks_soal}</p>
+      <QuestionFigure src={soal.gambar_url} className="mb-6" />
 
       {isPilgan && soal.pilihan.length > 0 && (
         <div className="mb-8 space-y-3">

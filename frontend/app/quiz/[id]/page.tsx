@@ -17,6 +17,7 @@ import {
 import { ActionCard } from "@/components/ui/ActionCard";
 import { RemedialRoster } from "@/components/remedial/RemedialRoster";
 import { Tabs } from "@/components/ui/Tabs";
+import { QuestionFigure } from "@/components/quiz/QuestionFigure";
 import { QuizStatusChip } from "@/components/quiz/QuizStatusChip";
 import { QuizDetailSkeleton } from "@/components/quiz/QuizDetailSkeleton";
 import {
@@ -223,6 +224,7 @@ function QuestionList({ id, kuis, soal }: { id: string; kuis: QuizDetail; soal: 
               Soal {index + 1}, {QUESTION_TYPE_LABELS[item.tipe_soal] ?? item.tipe_soal}
             </p>
             <p className="mt-2 whitespace-pre-line text-lg leading-7 text-foreground">{item.teks_soal}</p>
+            <QuestionFigure src={item.gambar_url} />
             {item.pilihan.length > 0 ? (
               <ul className="mt-3 space-y-2">
                 {item.pilihan.map((option, optionIndex) => (
