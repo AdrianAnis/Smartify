@@ -148,10 +148,8 @@ Salin `.env.example` menjadi `.env.local`, lalu isi variabel berikut. Simpan di 
 | `APP_URL` | URL aplikasi, misalnya `http://localhost:3000` |
 | `RESEND_API_KEY` | API key Resend |
 | `FROM_EMAIL` | Alamat pengirim email, misalnya `Smartify <noreply@domain-anda.com>` |
-| `DEEPSEEK_API_KEY` | API key DeepSeek untuk generate soal |
+| `DEEPSEEK_API_KEY` | API key DeepSeek untuk semua fitur AI |
 | `DEEPSEEK_MODEL` | Opsional, bawaan `deepseek-chat` |
-| `API_GEMINI_QUIZ` | Key Gemini yang dipakai fitur analisis kelas |
-| `GEMINI_MODEL` | Opsional, model Gemini untuk analisis kelas |
 | `MAYAR_API_KEY` | API key Mayar |
 | `MAYAR_API_URL` | Opsional, bawaan `https://api.mayar.id` (sandbox: `https://api.mayar.io`) |
 | `WEBHOOK_MAYAR` | Token rahasia di query `?token=` URL webhook Mayar |

@@ -54,7 +54,6 @@ export default defineConfig({
       stdout: "pipe",
       env: {
         APP_URL: BASE_URL,
-        GOOGLE_GEMINI_BASE_URL: `${MOCK_URL}/gemini`,
         RESEND_BASE_URL: `${MOCK_URL}/resend`,
         MAYAR_API_URL: `${MOCK_URL}/mayar`,
         NEXT_TELEMETRY_DISABLED: "1",
