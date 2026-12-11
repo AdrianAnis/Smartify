@@ -2,10 +2,30 @@
 
 ## Unreleased
 
+### Soal bergambar dan hemat token
+
+- Kuis dari PDF bisa berisi soal bergambar. Maksimal 5 gambar terbesar di 30 halaman pertama diambil, dikecilkan ke 768px, lalu dibaca AI. AI hanya boleh memilih gambar yang ada di dokumen.
+- Gambar tampil di halaman guru, halaman siswa, hasil, dan naskah Word. Kuis remedial memakai ulang gambar dari kuis asal.
+- Migrasi `0010_question_images.sql`: kolom `soal.gambar_url` dan bucket publik `gambar-soal`.
+- Kisi-kisi untuk soal dan jumlah indikator yang sama diambil dari database, tanpa memanggil AI dan tanpa memotong kuota.
+- Analisis kelas (AI Insight) memakai DeepSeek. Gemini, paket `@google/genai`, serta env `API_GEMINI_QUIZ` dan `GEMINI_MODEL` dihapus.
+
+### Paket mingguan
+
+- Starter dan Pro bisa dibeli bulanan (30 hari, pilihan utama) atau mingguan (7 hari). Harga: Starter Rp 49.000 atau Rp 15.000, Pro Rp 149.000 atau Rp 45.000. Kuota generate, chatbot, dan pemeriksaan kertas dihitung per periode aktif.
+- Biaya layanan 1% dibulatkan, dihitung server dari kode paket (`starter_monthly`, `starter_weekly`, `pro_monthly`, `pro_weekly`) dan ditampilkan sebagai "Biaya layanan". Klien hanya mengirim `plan_code`. Kartu paket bulanan menampilkan "setara Rp 11.400 per minggu" (Starter) dan "Rp 34.800 per minggu" (Pro).
+- Tabel baru `subscription_periods` menjadi sumber status paket dan kuota (migrasi `0008_subscription_periods.sql`). Kolom `users.subscription_status`, `expired_at`, dan `period_started_at` tetap sebagai cache. Pengguna dengan paket aktif diberi satu periode bulanan sesuai paketnya.
+- Aturan beli di satu fungsi (`PurchaseWindow`): tanpa paket aktif mulai sekarang, paket setara atau lebih rendah menyambung setelah periode terakhir, naik paket (Starter ke Pro) berlaku langsung dan sisa masa paket lama hangus.
+- Aktivasi atomik lewat fungsi database `apply_subscription_purchase`, durasi dari `plan_code` (bukan dari nominal), nominal berbeda masuk status review tanpa periode. Pembuatan transaksi dibatasi 5 per pengguna per 10 menit. Endpoint baru `GET /api/payment/preview`.
+- Halaman Paket dengan kartu Starter, Pro, dan Enterprise; checkout 3 layar (konfirmasi, QRIS dengan hitung mundur, berhasil dengan unduh invoice). Beranda dan halaman Paket menampilkan jenis paket, tanggal berakhir, sisa kuota per fitur, dan paket berikutnya.
+- Pengingat perpanjangan lewat email: paket mingguan 1 hari sebelum berakhir, bulanan 3 hari sebelum, sekali per periode (tabel `subscription_reminders`), dijalankan tiap jam oleh backend. Paket mingguan juga mendapat pengingat di daftar "Perlu perhatian".
+- Invoice memakai nama, jenis, dan periode paket yang sebenarnya.
+- Fungsi SQL `activate_enterprise(user_id, ends_at)` untuk mengaktifkan Enterprise oleh admin.
+
 ### Dashboard v2, tahap 4 (sebagian)
 
 - Invoice PDF untuk pembayaran yang sudah lunas: logo, nomor invoice, tanggal, nama dan email guru, paket, periode, harga, biaya layanan (jika ada), total, status LUNAS, dan metode QRIS. Diunduh dari halaman Tagihan lewat endpoint `GET /api/payment/transactions/{id}/invoice` yang memeriksa kepemilikan. Invoice dibuat saat diminta, tidak disimpan.
-- Data penerbit invoice dari env `COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_NPWP`. Jika kosong, invoice menampilkan "[Belum diisi]".
+- Data penerbit invoice dari env `COMPANY_NAME` (bawaan "SMARTIFY EDUCATION") dan `COMPANY_ADDRESS` (opsional).
 - Rate limit auth gagal tertutup: jika penyimpanan limit error, request ditolak. Login 20 per IP dan 5 per email per 15 menit, registrasi 3 per IP dan 3 per email per jam. IP hanya dari header `cf-connecting-ip`.
 - Belum dikerjakan: QRIS di domain Smartify (menunggu konfirmasi Mayar), Turnstile (butuh key Cloudflare).
 
