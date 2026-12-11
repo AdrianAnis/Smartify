@@ -2,7 +2,6 @@ package payment
 
 import (
 	"bytes"
-	"strings"
 	"testing"
 	"time"
 )
@@ -34,7 +33,7 @@ func TestRenderInvoiceProducesPDF(t *testing.T) {
 func TestRenderInvoiceHandlesServiceFeeAndCompany(t *testing.T) {
 	in := sampleInput()
 	in.TotalIDR = 150490
-	in.Company = CompanyInfo{Name: "PT Contoh", Address: "Jl. Mawar 1", NPWP: "00.000.000.0-000.000"}
+	in.Company = CompanyInfo{Name: "SMARTIFY EDUCATION", Address: "Jl. Mawar 1"}
 	if _, err := RenderInvoice(in); err != nil {
 		t.Fatalf("render dengan biaya layanan gagal: %v", err)
 	}
@@ -64,8 +63,5 @@ func TestInvoiceNumberAndPlaceholder(t *testing.T) {
 	paid := time.Date(2026, 12, 10, 3, 0, 0, 0, time.UTC)
 	if got := InvoiceNumber("ab12cd34-0000-0000-0000-000000000000", paid); got != "INV-20261210-AB12CD34" {
 		t.Fatalf("nomor invoice = %q", got)
-	}
-	if !strings.Contains(orPlaceholder(" "), "Belum diisi") {
-		t.Fatal("data perusahaan kosong harus memakai placeholder yang jelas")
 	}
 }

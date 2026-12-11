@@ -12,10 +12,11 @@ import (
 	"github.com/google/uuid"
 
 	"smartify/backend/internal/payment"
+	"smartify/backend/internal/subscription"
 )
 
 type checkoutBody struct {
-	PlanID string `json:"planId"`
+	PlanCode string `json:"plan_code"`
 }
 
 func decodeStrict(raw []byte, out any) error {
@@ -27,17 +28,29 @@ func decodeStrict(raw []byte, out any) error {
 func (s *Server) checkout(c *fiber.Ctx) error {
 	user := currentUser(c)
 	var body checkoutBody
-	if err := decodeStrict(c.Body(), &body); err != nil || (body.PlanID != "starter" && body.PlanID != "pro") {
+	if err := decodeStrict(c.Body(), &body); err != nil || !subscription.IsCheckoutPlanCode(body.PlanCode) {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Paket tidak valid"})
 	}
 
 	view, err := s.deps.Payments.StartCheckout(c.Context(), payment.Buyer{
 		UserID: user.UserID, Email: user.Email, Nama: user.Nama,
-	}, body.PlanID)
+	}, body.PlanCode)
 	if err != nil {
 		return err
 	}
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{"transaction": view})
+}
+
+func (s *Server) previewCheckout(c *fiber.Ctx) error {
+	code := c.Query("plan_code")
+	if !subscription.IsCheckoutPlanCode(code) {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Paket tidak valid"})
+	}
+	preview, err := s.deps.Payments.Preview(c.Context(), currentUser(c).UserID, code)
+	if err != nil {
+		return err
+	}
+	return c.JSON(fiber.Map{"preview": preview})
 }
 
 func (s *Server) refreshTransaction(c *fiber.Ctx) error {

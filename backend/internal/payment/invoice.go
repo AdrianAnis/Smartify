@@ -4,6 +4,7 @@ import (
 	"bytes"
 	_ "embed"
 	"fmt"
+	"smartify/backend/internal/idtime"
 	"strings"
 	"time"
 
@@ -13,24 +14,30 @@ import (
 //go:embed assets/logo.png
 var logoPNG []byte
 
-const invoicePlaceholder = "[Belum diisi]"
-
 type CompanyInfo struct {
 	Name    string
 	Address string
-	NPWP    string
 }
 
 type InvoiceInput struct {
 	Number       string
 	PaidAt       time.Time
+	PeriodStart  time.Time
 	PeriodEnd    time.Time
 	CustomerName string
 	CustomerMail string
 	PlanName     string
+	Cadence      string
 	PriceIDR     int
 	TotalIDR     int
 	Company      CompanyInfo
+}
+
+func (i InvoiceInput) cadenceLabel() string {
+	if i.Cadence == "weekly" {
+		return "Mingguan"
+	}
+	return "Bulanan"
 }
 
 func (i InvoiceInput) serviceFee() int {
@@ -38,13 +45,6 @@ func (i InvoiceInput) serviceFee() int {
 		return fee
 	}
 	return 0
-}
-
-func orPlaceholder(value string) string {
-	if strings.TrimSpace(value) == "" {
-		return invoicePlaceholder
-	}
-	return value
 }
 
 func formatRupiah(amount int) string {
@@ -57,16 +57,6 @@ func formatRupiah(amount int) string {
 		out = append(out, ch)
 	}
 	return "Rp " + string(out)
-}
-
-var indonesianMonths = [...]string{
-	"Januari", "Februari", "Maret", "April", "Mei", "Juni",
-	"Juli", "Agustus", "September", "Oktober", "November", "Desember",
-}
-
-func formatDate(t time.Time) string {
-	local := t.In(time.FixedZone("WIB", 7*3600))
-	return fmt.Sprintf("%d %s %d", local.Day(), indonesianMonths[local.Month()-1], local.Year())
 }
 
 func RenderInvoice(in InvoiceInput) ([]byte, error) {
@@ -100,11 +90,7 @@ func RenderInvoice(in InvoiceInput) ([]byte, error) {
 	pdf.SetTextColor(50, 60, 75)
 	top := pdf.GetY()
 	pdf.SetXY(20, top)
-	pdf.MultiCell(80, 5, tr(strings.Join([]string{
-		orPlaceholder(in.Company.Name),
-		orPlaceholder(in.Company.Address),
-		"NPWP: " + orPlaceholder(in.Company.NPWP),
-	}, "\n")), "", "L", false)
+	pdf.MultiCell(80, 5, tr(strings.TrimSpace(in.Company.Name+"\n"+in.Company.Address)), "", "L", false)
 	leftEnd := pdf.GetY()
 	pdf.SetXY(105, top)
 	pdf.MultiCell(85, 5, tr(in.CustomerName+"\n"+in.CustomerMail), "", "L", false)
@@ -113,7 +99,9 @@ func RenderInvoice(in InvoiceInput) ([]byte, error) {
 	pdf.SetFont("Helvetica", "", 10)
 	pdf.SetTextColor(50, 60, 75)
 	meta := [][2]string{
-		{"Tanggal pembayaran", formatDate(in.PaidAt)},
+		{"Tanggal pembayaran", idtime.Date(in.PaidAt)},
+		{"Jenis paket", in.cadenceLabel()},
+		{"Periode", idtime.Date(in.PeriodStart) + " sampai " + idtime.Date(in.PeriodEnd)},
 		{"Metode pembayaran", "QRIS"},
 		{"Status", "LUNAS"},
 	}
@@ -136,7 +124,7 @@ func RenderInvoice(in InvoiceInput) ([]byte, error) {
 	pdf.SetFont("Helvetica", "", 10)
 	pdf.SetTextColor(50, 60, 75)
 	pdf.SetX(20)
-	pdf.CellFormat(120, 9, tr(fmt.Sprintf("Paket %s, 30 hari (%s sampai %s)", in.PlanName, formatDate(in.PaidAt), formatDate(in.PeriodEnd))), "", 0, "L", false, 0, "")
+	pdf.CellFormat(120, 9, tr(fmt.Sprintf("Paket %s (%s)", in.PlanName, in.cadenceLabel())), "", 0, "L", false, 0, "")
 	pdf.CellFormat(50, 9, formatRupiah(in.PriceIDR), "", 1, "R", false, 0, "")
 	if fee := in.serviceFee(); fee > 0 {
 		pdf.SetX(20)

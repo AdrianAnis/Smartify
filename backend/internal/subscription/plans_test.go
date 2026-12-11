@@ -12,70 +12,63 @@ func at(d time.Duration) *time.Time {
 	return &t
 }
 
-func TestLegacyPremiumStatusIsNotActive(t *testing.T) {
-	if a := ActiveSubscription(Snapshot{Status: "premium", ExpiredAt: at(24 * time.Hour)}, now); a != nil {
-		t.Fatalf("status premium lama seharusnya tidak aktif")
+func TestPlanTableMatchesSpec(t *testing.T) {
+	type row struct {
+		days, generate, soal, chatbot, paper int
+		price                                int
+		pro                                  bool
+	}
+	want := map[PlanCode]row{
+		StarterMonthly: {30, 15, 20, 0, 0, 49000, false},
+		StarterWeekly:  {7, 4, 20, 0, 0, 15000, false},
+		ProMonthly:     {30, 60, 30, 300, 100, 149000, true},
+		ProWeekly:      {7, 14, 30, 70, 25, 45000, true},
+	}
+	for code, w := range want {
+		p, ok := GetPlan(code)
+		if !ok {
+			t.Fatalf("%s tidak ada", code)
+		}
+		if p.DurationDays != w.days || *p.GeneratePerPeriod != w.generate || *p.MaxQuestionsPerGenerate != w.soal ||
+			*p.ChatbotMessagesPerPeriod != w.chatbot || *p.PaperChecksPerPeriod != w.paper || *p.PriceIDR != w.price {
+			t.Errorf("%s tidak sesuai tabel", code)
+		}
+		if p.Remedial != w.pro || p.KisiKisi != w.pro || p.MixedQuestionTypes != w.pro || p.HardDifficulty != w.pro {
+			t.Errorf("%s fitur Pro tidak sesuai", code)
+		}
 	}
 }
 
-func TestExpiredPlanIsNotActive(t *testing.T) {
-	if a := ActiveSubscription(Snapshot{Status: "pro", ExpiredAt: at(-time.Hour)}, now); a != nil {
-		t.Fatalf("paket kedaluwarsa seharusnya tidak aktif")
+func TestQuoteFor(t *testing.T) {
+	want := map[PlanCode][2]int{
+		StarterMonthly: {490, 49490},
+		StarterWeekly:  {150, 15150},
+		ProMonthly:     {1490, 150490},
+		ProWeekly:      {450, 45450},
+	}
+	for code, w := range want {
+		q, ok := QuoteFor(code)
+		if !ok || q.ServiceFeeIDR != w[0] || q.TotalIDR != w[1] {
+			t.Errorf("%s = %+v, want fee %d total %d", code, q, w[0], w[1])
+		}
+	}
+	if _, ok := QuoteFor(Enterprise); ok {
+		t.Errorf("enterprise tidak boleh punya tagihan")
+	}
+	if _, ok := QuoteFor("pro_yearly"); ok {
+		t.Errorf("kode tak dikenal harus ditolak")
 	}
 }
 
-func TestMissingExpiryIsNotActive(t *testing.T) {
-	if a := ActiveSubscription(Snapshot{Status: "starter"}, now); a != nil {
-		t.Fatalf("paket tanpa tanggal berakhir seharusnya tidak aktif")
+func TestOnlyListedCodesAreCheckout(t *testing.T) {
+	for _, code := range []string{"starter_monthly", "starter_weekly", "pro_monthly", "pro_weekly"} {
+		if !IsCheckoutPlanCode(code) {
+			t.Errorf("%s harus bisa checkout", code)
+		}
 	}
-}
-
-func TestPeriodFallsBackToThirtyDaysBeforeExpiry(t *testing.T) {
-	expiry := at(10 * 24 * time.Hour)
-	a := ActiveSubscription(Snapshot{Status: "starter", ExpiredAt: expiry}, now)
-	if a == nil {
-		t.Fatal("paket seharusnya aktif")
-	}
-	want := expiry.AddDate(0, 0, -PeriodDays)
-	if !a.PeriodStartedAt.Equal(want) {
-		t.Fatalf("periode = %v, want %v", a.PeriodStartedAt, want)
-	}
-}
-
-func TestStoredPeriodStartIsUsed(t *testing.T) {
-	start := now.Add(-5 * 24 * time.Hour)
-	a := ActiveSubscription(Snapshot{Status: "pro", ExpiredAt: at(25 * 24 * time.Hour), PeriodStartedAt: &start}, now)
-	if a == nil || !a.PeriodStartedAt.Equal(start) {
-		t.Fatalf("periode tersimpan tidak dipakai")
-	}
-}
-
-func TestPlanLimitsMatchPRD(t *testing.T) {
-	starter, _ := GetPlan(PlanStarter)
-	pro, _ := GetPlan(PlanPro)
-	if *starter.GeneratePerPeriod != 15 || *starter.MaxQuestionsPerGenerate != 20 {
-		t.Errorf("batas Starter tidak sesuai PRD")
-	}
-	if *pro.GeneratePerPeriod != 60 || *pro.MaxQuestionsPerGenerate != 30 {
-		t.Errorf("batas Pro tidak sesuai PRD")
-	}
-	if starter.MixedQuestionTypes || starter.HardDifficulty {
-		t.Errorf("Starter tidak boleh punya soal campuran atau Sulit")
-	}
-}
-
-func TestOnlyStarterAndProAreCheckout(t *testing.T) {
-	if !IsCheckoutPlanID("starter") || !IsCheckoutPlanID("pro") {
-		t.Errorf("starter dan pro harus bisa checkout")
-	}
-	if IsCheckoutPlanID("enterprise") || IsCheckoutPlanID("free") {
-		t.Errorf("enterprise dan free tidak boleh checkout")
-	}
-}
-
-func TestPeriodEndAddsThirtyDays(t *testing.T) {
-	start := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
-	if got := PeriodEnd(start); !got.Equal(time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC)) {
-		t.Fatalf("PeriodEnd = %v", got)
+	for _, code := range []string{"enterprise", "free", "starter", "pro", "pro_yearly", ""} {
+		if IsCheckoutPlanCode(code) {
+			t.Errorf("%s tidak boleh checkout", code)
+		}
 	}
 }

@@ -22,7 +22,6 @@ type Config struct {
 	FromEmail         string
 	CompanyName       string
 	CompanyAddress    string
-	CompanyNPWP       string
 }
 
 func Load() (Config, error) {
@@ -39,9 +38,8 @@ func Load() (Config, error) {
 		MayarWebhookToken: os.Getenv("WEBHOOK_MAYAR"),
 		ResendAPIKey:      os.Getenv("RESEND_API_KEY"),
 		FromEmail:         getOr("FROM_EMAIL", "Smartify <onboarding@resend.dev>"),
-		CompanyName:       strings.TrimSpace(os.Getenv("COMPANY_NAME")),
+		CompanyName:       getOr("COMPANY_NAME", "SMARTIFY EDUCATION"),
 		CompanyAddress:    strings.TrimSpace(os.Getenv("COMPANY_ADDRESS")),
-		CompanyNPWP:       strings.TrimSpace(os.Getenv("COMPANY_NPWP")),
 	}
 	cfg.CookieSecure = strings.HasPrefix(cfg.AppURL, "https://")
 

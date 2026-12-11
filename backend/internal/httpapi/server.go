@@ -57,6 +57,7 @@ func New(deps Deps) *fiber.App {
 	authed.Get("/auth/me", s.me)
 	authed.Get("/dashboard", s.dashboard)
 	authed.Post("/payment/checkout", s.checkout)
+	authed.Get("/payment/preview", s.previewCheckout)
 	authed.Get("/payment/transactions/:id", s.refreshTransaction)
 	authed.Get("/payment/transactions/:id/invoice", s.downloadInvoice)
 	authed.Get("/user/billing", s.billing)
@@ -89,6 +90,10 @@ func currentUser(c *fiber.Ctx) *auth.User {
 }
 
 func errorHandler(c *fiber.Ctx, err error) error {
+	var limitErr payment.LimitError
+	if errors.As(err, &limitErr) {
+		return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{"error": limitErr.Error()})
+	}
 	var publicErr payment.PublicError
 	if errors.As(err, &publicErr) {
 		return c.Status(fiber.StatusBadGateway).JSON(fiber.Map{"error": publicErr.Error()})

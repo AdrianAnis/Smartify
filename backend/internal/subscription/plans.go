@@ -1,20 +1,35 @@
 package subscription
 
-import "time"
+const (
+	MonthlyDays    = 30
+	WeeklyDays     = 7
+	ServiceFeeRate = 100
+)
 
-const PeriodDays = 30
-
-type PlanID string
+type Tier string
 
 const (
-	PlanStarter    PlanID = "starter"
-	PlanPro        PlanID = "pro"
-	PlanEnterprise PlanID = "enterprise"
+	TierStarter    Tier = "starter"
+	TierPro        Tier = "pro"
+	TierEnterprise Tier = "enterprise"
+)
+
+type PlanCode string
+
+const (
+	StarterMonthly PlanCode = "starter_monthly"
+	StarterWeekly  PlanCode = "starter_weekly"
+	ProMonthly     PlanCode = "pro_monthly"
+	ProWeekly      PlanCode = "pro_weekly"
+	Enterprise     PlanCode = "enterprise"
 )
 
 type Plan struct {
-	ID                       PlanID
+	Code                     PlanCode
+	Tier                     Tier
 	Name                     string
+	Cadence                  string
+	DurationDays             int
 	PriceIDR                 *int
 	Checkout                 bool
 	GeneratePerPeriod        *int
@@ -29,66 +44,118 @@ type Plan struct {
 
 func intPtr(v int) *int { return &v }
 
-var plans = map[PlanID]Plan{
-	PlanStarter: {
-		ID: PlanStarter, Name: "Starter", PriceIDR: intPtr(49000), Checkout: true,
-		GeneratePerPeriod: intPtr(15), MaxQuestionsPerGenerate: intPtr(20),
-		ChatbotMessagesPerPeriod: intPtr(0), PaperChecksPerPeriod: intPtr(0),
+var plans = map[PlanCode]Plan{
+	StarterMonthly: {
+		Code:                     "starter_monthly",
+		Tier:                     TierStarter,
+		Name:                     "Starter",
+		Cadence:                  "monthly",
+		DurationDays:             30,
+		PriceIDR:                 intPtr(49000),
+		Checkout:                 true,
+		GeneratePerPeriod:        intPtr(15),
+		MaxQuestionsPerGenerate:  intPtr(20),
+		ChatbotMessagesPerPeriod: intPtr(0),
+		PaperChecksPerPeriod:     intPtr(0),
 	},
-	PlanPro: {
-		ID: PlanPro, Name: "Pro", PriceIDR: intPtr(149000), Checkout: true,
-		GeneratePerPeriod: intPtr(60), MaxQuestionsPerGenerate: intPtr(30),
-		MixedQuestionTypes: true, HardDifficulty: true, Remedial: true, KisiKisi: true,
-		ChatbotMessagesPerPeriod: intPtr(300), PaperChecksPerPeriod: intPtr(100),
+	StarterWeekly: {
+		Code:                     "starter_weekly",
+		Tier:                     TierStarter,
+		Name:                     "Starter Mingguan",
+		Cadence:                  "weekly",
+		DurationDays:             7,
+		PriceIDR:                 intPtr(15000),
+		Checkout:                 true,
+		GeneratePerPeriod:        intPtr(4),
+		MaxQuestionsPerGenerate:  intPtr(20),
+		ChatbotMessagesPerPeriod: intPtr(0),
+		PaperChecksPerPeriod:     intPtr(0),
 	},
-	PlanEnterprise: {
-		ID: PlanEnterprise, Name: "Enterprise",
-		MixedQuestionTypes: true, HardDifficulty: true, Remedial: true, KisiKisi: true,
+	ProMonthly: {
+		Code:                     "pro_monthly",
+		Tier:                     TierPro,
+		Name:                     "Pro",
+		Cadence:                  "monthly",
+		DurationDays:             30,
+		PriceIDR:                 intPtr(149000),
+		Checkout:                 true,
+		GeneratePerPeriod:        intPtr(60),
+		MaxQuestionsPerGenerate:  intPtr(30),
+		MixedQuestionTypes:       true,
+		HardDifficulty:           true,
+		Remedial:                 true,
+		KisiKisi:                 true,
+		ChatbotMessagesPerPeriod: intPtr(300),
+		PaperChecksPerPeriod:     intPtr(100),
+	},
+	ProWeekly: {
+		Code:                     "pro_weekly",
+		Tier:                     TierPro,
+		Name:                     "Pro Mingguan",
+		Cadence:                  "weekly",
+		DurationDays:             7,
+		PriceIDR:                 intPtr(45000),
+		Checkout:                 true,
+		GeneratePerPeriod:        intPtr(14),
+		MaxQuestionsPerGenerate:  intPtr(30),
+		MixedQuestionTypes:       true,
+		HardDifficulty:           true,
+		Remedial:                 true,
+		KisiKisi:                 true,
+		ChatbotMessagesPerPeriod: intPtr(70),
+		PaperChecksPerPeriod:     intPtr(25),
+	},
+	Enterprise: {
+		Code:               "enterprise",
+		Tier:               TierEnterprise,
+		Name:               "Enterprise",
+		Cadence:            "monthly",
+		DurationDays:       30,
+		MixedQuestionTypes: true,
+		HardDifficulty:     true,
+		Remedial:           true,
+		KisiKisi:           true,
 	},
 }
 
-func GetPlan(id PlanID) (Plan, bool) {
-	p, ok := plans[id]
+func GetPlan(code PlanCode) (Plan, bool) {
+	p, ok := plans[code]
 	return p, ok
 }
 
-func IsPlanID(value string) bool {
-	_, ok := plans[PlanID(value)]
+func IsPlanCode(value string) bool {
+	_, ok := plans[PlanCode(value)]
 	return ok
 }
 
-func IsCheckoutPlanID(value string) bool {
-	p, ok := plans[PlanID(value)]
+func IsCheckoutPlanCode(value string) bool {
+	p, ok := plans[PlanCode(value)]
 	return ok && p.Checkout
 }
 
-type Snapshot struct {
-	Status          string
-	ExpiredAt       *time.Time
-	PeriodStartedAt *time.Time
+func Rank(tier Tier) int {
+	switch tier {
+	case TierStarter:
+		return 1
+	case TierPro:
+		return 2
+	case TierEnterprise:
+		return 3
+	}
+	return 0
 }
 
-type Active struct {
-	Plan            Plan
-	ExpiredAt       time.Time
-	PeriodStartedAt time.Time
+type Quote struct {
+	PriceIDR      int
+	ServiceFeeIDR int
+	TotalIDR      int
 }
 
-func ActiveSubscription(s Snapshot, now time.Time) *Active {
-	if !IsPlanID(s.Status) || s.ExpiredAt == nil {
-		return nil
+func QuoteFor(code PlanCode) (Quote, bool) {
+	p, ok := plans[code]
+	if !ok || p.PriceIDR == nil {
+		return Quote{}, false
 	}
-	if !s.ExpiredAt.After(now) {
-		return nil
-	}
-	periodStart := s.ExpiredAt.AddDate(0, 0, -PeriodDays)
-	if s.PeriodStartedAt != nil {
-		periodStart = *s.PeriodStartedAt
-	}
-	plan := plans[PlanID(s.Status)]
-	return &Active{Plan: plan, ExpiredAt: *s.ExpiredAt, PeriodStartedAt: periodStart}
-}
-
-func PeriodEnd(start time.Time) time.Time {
-	return start.AddDate(0, 0, PeriodDays)
+	fee := (*p.PriceIDR*ServiceFeeRate + 5000) / 10000
+	return Quote{PriceIDR: *p.PriceIDR, ServiceFeeIDR: fee, TotalIDR: *p.PriceIDR + fee}, true
 }

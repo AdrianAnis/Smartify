@@ -94,5 +94,6 @@ end;
 $$;
 
 revoke execute on function public.reserve_asisten_pesan(bigint, timestamptz, integer) from public, anon, authenticated;
+grant execute on function public.reserve_asisten_pesan(bigint, timestamptz, integer) to service_role;
 
 commit;

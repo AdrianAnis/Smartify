@@ -11,23 +11,48 @@ import (
 	"smartify/backend/internal/subscription"
 )
 
-type periodUsage struct {
-	Generations int
+func (s *Server) countSince(c *fiber.Ctx, table string, query url.Values) (int, error) {
+	var rows []map[string]any
+	if err := s.deps.DB.Select(c.Context(), table, query, &rows); err != nil {
+		return 0, err
+	}
+	return len(rows), nil
 }
 
-func (s *Server) generationsSince(c *fiber.Ctx, userID int64, start time.Time) (periodUsage, error) {
-	var rows []struct {
-		TotalSoal int `json:"total_soal"`
-	}
-	query := url.Values{
-		"select":     {"total_soal"},
+func (s *Server) generationsSince(c *fiber.Ctx, userID int64, start time.Time) (int, error) {
+	return s.countSince(c, "generation_logs", url.Values{
+		"select":     {"log_id"},
 		"user_id":    {fmt.Sprintf("eq.%d", userID)},
 		"created_at": {"gte." + start.UTC().Format(time.RFC3339Nano)},
+	})
+}
+
+func (s *Server) chatbotSince(c *fiber.Ctx, userID int64, start time.Time) (int, error) {
+	return s.countSince(c, "pemakaian_asisten", url.Values{
+		"select":    {"pemakaian_id"},
+		"guru_id":   {fmt.Sprintf("eq.%d", userID)},
+		"dibuat_at": {"gte." + start.UTC().Format(time.RFC3339Nano)},
+	})
+}
+
+func (s *Server) paperSince(c *fiber.Ctx, userID int64, start time.Time) (int, error) {
+	return s.countSince(c, "lembar_jawaban", url.Values{
+		"select":                     {"lembar_id,pemeriksaan_kertas!inner(guru_id)"},
+		"pemeriksaan_kertas.guru_id": {fmt.Sprintf("eq.%d", userID)},
+		"diproses_at":                {"gte." + start.UTC().Format(time.RFC3339Nano)},
+	})
+}
+
+func quotaOf(limit *int, used int) generation {
+	out := generation{Used: used, Limit: limit}
+	if limit != nil {
+		remaining := *limit - used
+		if remaining < 0 {
+			remaining = 0
+		}
+		out.Remaining = &remaining
 	}
-	if err := s.deps.DB.Select(c.Context(), "generation_logs", query, &rows); err != nil {
-		return periodUsage{}, err
-	}
-	return periodUsage{Generations: len(rows)}, nil
+	return out
 }
 
 type features struct {
@@ -45,49 +70,74 @@ type generation struct {
 	Remaining *int `json:"remaining"`
 }
 
+type nextPeriod struct {
+	PlanCode string    `json:"planCode"`
+	PlanName string    `json:"planName"`
+	StartsAt time.Time `json:"startsAt"`
+}
+
 type summary struct {
-	PlanID       *string    `json:"planId"`
-	PlanName     *string    `json:"planName"`
-	ExpiredAt    *time.Time `json:"expiredAt"`
-	PeriodEndsAt *time.Time `json:"periodEndsAt"`
-	Generation   generation `json:"generation"`
-	Features     features   `json:"features"`
+	PlanID       *string     `json:"planId"`
+	PlanCode     *string     `json:"planCode"`
+	PlanName     *string     `json:"planName"`
+	Cadence      *string     `json:"cadence"`
+	StartedAt    *time.Time  `json:"periodStartedAt"`
+	ExpiredAt    *time.Time  `json:"expiredAt"`
+	PeriodEndsAt *time.Time  `json:"periodEndsAt"`
+	Next         *nextPeriod `json:"next"`
+	Generation   generation  `json:"generation"`
+	Chatbot      generation  `json:"chatbot"`
+	Paper        generation  `json:"paper"`
+	Features     features    `json:"features"`
 }
 
 func (s *Server) buildSummary(c *fiber.Ctx, user *auth.User) (summary, error) {
-	active := subscription.ActiveSubscription(subscription.Snapshot{
-		Status: user.SubscriptionStatus, ExpiredAt: user.ExpiredAt, PeriodStartedAt: user.PeriodStartedAt,
-	}, time.Now())
+	now := time.Now()
+	periods, err := subscription.LoadPeriods(c.Context(), s.deps.DB, user.UserID, now)
+	if err != nil {
+		return summary{}, err
+	}
+	active := subscription.ActivePeriod(periods, now)
 	if active == nil {
 		zero := 0
 		return summary{Generation: generation{Limit: &zero, Remaining: &zero}}, nil
 	}
 
-	usage, err := s.generationsSince(c, user.UserID, active.PeriodStartedAt)
+	generations, err := s.generationsSince(c, user.UserID, active.StartsAt)
 	if err != nil {
 		return summary{}, err
 	}
+	chatbot, paper := 0, 0
+	if limit := active.Plan().ChatbotMessagesPerPeriod; limit != nil && *limit > 0 {
+		if chatbot, err = s.chatbotSince(c, user.UserID, active.StartsAt); err != nil {
+			return summary{}, err
+		}
+	}
+	if limit := active.Plan().PaperChecksPerPeriod; limit != nil && *limit > 0 {
+		if paper, err = s.paperSince(c, user.UserID, active.StartsAt); err != nil {
+			return summary{}, err
+		}
+	}
 
-	plan := active.Plan
-	id, name := string(plan.ID), plan.Name
-	end := subscription.PeriodEnd(active.PeriodStartedAt)
-	expired := active.ExpiredAt
+	plan := active.Plan()
+	tier, code, name, cadence := string(plan.Tier), string(plan.Code), plan.Name, plan.Cadence
+	started, ends := active.StartsAt, active.EndsAt
 
 	out := summary{
-		PlanID: &id, PlanName: &name, ExpiredAt: &expired, PeriodEndsAt: &end,
-		Generation: generation{Used: usage.Generations, Limit: plan.GeneratePerPeriod},
+		PlanID: &tier, PlanCode: &code, PlanName: &name, Cadence: &cadence,
+		StartedAt: &started, ExpiredAt: &ends, PeriodEndsAt: &ends,
+		Generation: quotaOf(plan.GeneratePerPeriod, generations),
+		Chatbot:    quotaOf(plan.ChatbotMessagesPerPeriod, chatbot),
+		Paper:      quotaOf(plan.PaperChecksPerPeriod, paper),
 		Features: features{
 			MixedQuestionTypes: plan.MixedQuestionTypes, HardDifficulty: plan.HardDifficulty,
 			Remedial: plan.Remedial, KisiKisi: plan.KisiKisi,
 			ChatbotMessagesPerPeriod: plan.ChatbotMessagesPerPeriod, PaperChecksPerPeriod: plan.PaperChecksPerPeriod,
 		},
 	}
-	if plan.GeneratePerPeriod != nil {
-		remaining := *plan.GeneratePerPeriod - usage.Generations
-		if remaining < 0 {
-			remaining = 0
-		}
-		out.Generation.Remaining = &remaining
+	if next := subscription.NextPeriod(periods, now); next != nil {
+		nextPlan := next.Plan()
+		out.Next = &nextPeriod{PlanCode: string(nextPlan.Code), PlanName: nextPlan.Name, StartsAt: next.StartsAt}
 	}
 	return out, nil
 }
@@ -111,8 +161,9 @@ func (s *Server) billing(c *fiber.Ctx) error {
 		return err
 	}
 	return c.JSON(fiber.Map{
-		"planId": sum.PlanID, "planName": sum.PlanName, "expiredAt": sum.ExpiredAt,
-		"periodEndsAt": sum.PeriodEndsAt, "generation": sum.Generation, "features": sum.Features,
+		"planId": sum.PlanID, "planCode": sum.PlanCode, "planName": sum.PlanName, "cadence": sum.Cadence,
+		"periodStartedAt": sum.StartedAt, "expiredAt": sum.ExpiredAt, "periodEndsAt": sum.PeriodEndsAt,
+		"next": sum.Next, "generation": sum.Generation, "chatbot": sum.Chatbot, "paper": sum.Paper, "features": sum.Features,
 		"transactions": transactions,
 	})
 }

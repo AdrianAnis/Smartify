@@ -73,6 +73,28 @@ func (c *Client) SendPasswordResetEmail(ctx context.Context, email, nama, resetU
 	return c.send(ctx, email, "Atur ulang password akun Smartify Anda", html)
 }
 
+func (c *Client) SendRenewalReminderEmail(ctx context.Context, email, nama, planName, endsAt, renewURL string) error {
+	html := fmt.Sprintf(renewalTemplate, escapeHTML(nama), escapeHTML(planName), escapeHTML(endsAt), escapeAttr(renewURL))
+	return c.send(ctx, email, "Paket Smartify kamu segera berakhir", html)
+}
+
+const renewalTemplate = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f5f7fa; margin: 0; padding: 24px 0;">
+  <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 32px 28px;">
+    <p style="color: #1a1a1a; margin: 0 0 16px; font-size: 18px;">Halo <strong>%s</strong>,</p>
+    <p style="color: #334155; line-height: 1.6; margin: 0 0 24px; font-size: 18px;">
+      Paket <strong>%s</strong> kamu berakhir pada <strong>%s</strong>. Perpanjang sekarang supaya kamu tetap bisa membuat kuis tanpa terputus.
+    </p>
+    <a href="%s" style="display: inline-block; background-color: #1b76ad; color: #ffffff; text-decoration: none; font-size: 18px; font-weight: bold; padding: 14px 28px; border-radius: 6px;">Perpanjang paket</a>
+  </div>
+</body>
+</html>`
+
 const verificationTemplate = `<!DOCTYPE html>
 <html>
 <head>

@@ -15,6 +15,10 @@ type PublicError string
 
 func (e PublicError) Error() string { return string(e) }
 
+type LimitError string
+
+func (e LimitError) Error() string { return string(e) }
+
 var ErrMayar = PublicError("Layanan pembayaran sedang bermasalah. Silakan coba beberapa saat lagi.")
 
 type MayarClient struct {
@@ -31,6 +35,17 @@ type PaymentRequest struct {
 	ID            string `json:"id"`
 	TransactionID string `json:"transactionId"`
 	Link          string `json:"link"`
+	PaymentDetail struct {
+		QRCode struct {
+			ChannelProperties struct {
+				QRString string `json:"qr_string"`
+			} `json:"channel_properties"`
+		} `json:"qr_code"`
+	} `json:"paymentDetail"`
+}
+
+func (p PaymentRequest) QRString() string {
+	return p.PaymentDetail.QRCode.ChannelProperties.QRString
 }
 
 type CreatePaymentInput struct {
@@ -62,7 +77,7 @@ func (m *MayarClient) CreateQrisPaymentRequest(ctx context.Context, in CreatePay
 	if err := m.do(ctx, http.MethodPost, "/hl/v2/payments/create", body, &envelope, http.StatusOK); err != nil {
 		return PaymentRequest{}, err
 	}
-	if envelope.Data.ID == "" || envelope.Data.TransactionID == "" || envelope.Data.Link == "" {
+	if envelope.Data.ID == "" || envelope.Data.TransactionID == "" || envelope.Data.Link == "" || envelope.Data.QRString() == "" {
 		return PaymentRequest{}, ErrMayar
 	}
 	return envelope.Data, nil
