@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { supabaseServer } from "@/lib/supabase/server";
 import { ActionError } from "@/lib/api/action-error";
 import { loadQuestions } from "@/lib/quiz/questions";
@@ -44,35 +45,59 @@ export async function ensureKisiReady(kuis: Kuis) {
   return soal;
 }
 
+async function findReusableIsi(kuisId: number, indikatorPerTopik: number, sidik: string) {
+  const { data, error } = await supabaseServer
+    .from("kisi_kisi")
+    .select(KISI_SELECT)
+    .eq("kuis_id", kuisId)
+    .eq("indikator_per_topik", indikatorPerTopik)
+    .eq("isi->>sidik", sidik)
+    .order("dibuat_at", { ascending: false })
+    .limit(20);
+  if (error) throw error;
+  return data as KisiRow[];
+}
+
+async function saveKisi(input: CreateKisiInput, isi: unknown) {
+  const { data, error } = await supabaseServer
+    .from("kisi_kisi")
+    .insert({
+      kuis_id: input.kuis.kuis_id,
+      format: input.format,
+      indikator_per_topik: input.indikatorPerTopik,
+      isi,
+    })
+    .select(KISI_SELECT)
+    .single();
+  if (error) throw error;
+  return toKisiResponse(data as KisiRow);
+}
+
 export async function createKisiKisi(input: CreateKisiInput) {
   const { kuis } = input;
   const soal = await ensureKisiReady(kuis);
+
+  const questions = soal.map((item) => ({
+    nomor: item.urutan,
+    teks: item.teks_soal,
+    tipe: item.tipe_soal,
+    topik: item.topik,
+    kunci: item.kunci_jawaban?.jawaban_text ?? "",
+  }));
+  const sidik = createHash("sha256").update(JSON.stringify([kuis.judul, questions])).digest("hex");
+
+  const saved = await findReusableIsi(kuis.kuis_id, input.indikatorPerTopik, sidik);
+  if (saved.length > 0) {
+    const sameFormat = saved.find((row) => row.format === input.format);
+    return sameFormat ? toKisiResponse(sameFormat) : saveKisi(input, saved[0].isi);
+  }
 
   return runWithGenerationQuota(input.userId, soal.length, input.subscription, async () => {
     const { isi, usage } = await generateKisiKisi({
       judul: kuis.judul,
       indikatorPerTopik: input.indikatorPerTopik,
-      questions: soal.map((item) => ({
-        nomor: item.urutan,
-        teks: item.teks_soal,
-        tipe: item.tipe_soal,
-        topik: item.topik,
-        kunci: item.kunci_jawaban?.jawaban_text ?? "",
-      })),
+      questions,
     });
-
-    const { data, error } = await supabaseServer
-      .from("kisi_kisi")
-      .insert({
-        kuis_id: kuis.kuis_id,
-        format: input.format,
-        indikator_per_topik: input.indikatorPerTopik,
-        isi,
-      })
-      .select(KISI_SELECT)
-      .single();
-    if (error) throw error;
-
-    return { result: toKisiResponse(data as KisiRow), usage };
+    return { result: await saveKisi(input, { ...isi, sidik }), usage };
   });
 }
