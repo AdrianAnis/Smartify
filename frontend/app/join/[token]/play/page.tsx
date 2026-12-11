@@ -13,10 +13,12 @@ import {
   X,
   AlertCircle,
   CheckCircle2,
+  ShieldAlert,
 } from "lucide-react";
 import { QuestionFigure } from "@/components/quiz/QuestionFigure";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { MAX_TAB_VIOLATIONS } from "@/lib/classroom/rules";
 import { supabase } from "@/lib/supabase/client";
 
 const ANSWER_SAVE_RETRIES = 2;
@@ -82,7 +84,7 @@ function QuestionListPanel({
             type="button"
             onClick={onClose}
             aria-label="Tutup daftar soal"
-            className="rounded-xl p-1.5 text-muted-foreground transition-colors hover:bg-input"
+            className="focus-ring flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-input"
           >
             <X className="h-5 w-5" />
           </button>
@@ -101,12 +103,12 @@ function QuestionListPanel({
               onClick={() => onSelect(index)}
               aria-label={`Soal ${index + 1}${isCurrent ? ", aktif" : isAnswered ? ", sudah dijawab" : ", belum dijawab"}`}
               aria-current={isCurrent ? "step" : undefined}
-              className={`flex h-10 w-full items-center justify-center rounded-lg text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+              className={`focus-ring flex h-11 w-full items-center justify-center rounded-md border text-sm font-bold transition-colors ${
                 isCurrent
-                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/30"
+                  ? "border-primary-strong! bg-primary text-primary-foreground"
                   : isAnswered
-                    ? "bg-primary/10 text-primary hover:bg-primary/15"
-                    : "border border-border bg-card text-gray-500 hover:border-primary/40! hover:text-primary"
+                    ? "border-success! bg-success-subtle text-success-text"
+                    : "border-border bg-card text-muted hover:border-primary! hover:text-primary"
               }`}
             >
               {index + 1}
@@ -115,14 +117,14 @@ function QuestionListPanel({
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border pt-3 text-xs text-muted">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-primary" />
-          Aktif
+          Sedang dibuka
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-primary/20" />
-          Dijawab
+          <span className="h-2.5 w-2.5 rounded-sm border border-success! bg-success-subtle" />
+          Sudah dijawab
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm border border-border bg-card" />
@@ -130,11 +132,7 @@ function QuestionListPanel({
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={onSubmit}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30! bg-primary/10 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"
-      >
+      <button type="button" onClick={onSubmit} className="btn-outline mt-4 w-full">
         <Send className="h-4 w-4" />
         Kumpulkan Jawaban
       </button>
@@ -477,7 +475,7 @@ export default function StudentQuizPlayPage({
   }
 
   function getTimerTone(sec: number | null) {
-    if (sec !== null && sec <= 60) return "border-danger-border! bg-danger-subtle text-danger-text animate-pulse motion-reduce:animate-none";
+    if (sec !== null && sec <= 60) return "border-danger! bg-danger-subtle text-danger-text";
     if (sec !== null && sec <= 300) return "border-warning/30! bg-warning-subtle text-warning-text";
     return "border-primary/20! bg-primary/10 text-primary";
   }
@@ -546,6 +544,8 @@ export default function StudentQuizPlayPage({
   const answeredCount = Object.keys(answers).filter((k) => answers[Number(k)]?.trim()).length;
   const isLastQuestion = currentIndex === questions.length - 1;
   const progressPercent = Math.round((answeredCount / questions.length) * 100);
+  const unansweredCount = questions.length - answeredCount;
+  const remainingChances = Math.max(0, MAX_TAB_VIOLATIONS - violationCount);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -573,7 +573,7 @@ export default function StudentQuizPlayPage({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={`Buka daftar soal, ${answeredCount} dari ${questions.length} sudah dijawab`}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-card-foreground transition-colors hover:bg-input lg:hidden"
+              className="focus-ring flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm font-medium text-card-foreground transition-colors hover:bg-input lg:hidden"
             >
               <Grid className="h-4 w-4 text-primary" />
               <span className="tabular-nums">
@@ -594,82 +594,88 @@ export default function StudentQuizPlayPage({
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 items-start gap-6 p-4 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 items-start gap-6 p-4 pb-28 sm:p-6 sm:pb-28 lg:pb-6">
         <div className="min-w-0 flex-1">
-          <article className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-primary">
-                  Soal {currentIndex + 1}
-                  <span className="font-medium text-muted"> dari {questions.length}</span>
-                </span>
-                {currentSoal.topik && (
-                  <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
-                    {currentSoal.topik}
-                  </span>
-                )}
-              </div>
-              <span className="text-xs font-medium text-muted">{currentSoal.poin} poin</span>
+          {violationCount > 0 && (
+            <p className="mb-4 flex items-start gap-2 rounded-md border border-warning/40! bg-warning-subtle px-4 py-3 text-sm text-warning-text">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              Kamu sudah keluar halaman {violationCount} dari {MAX_TAB_VIOLATIONS} kali. Tetap di halaman ini sampai selesai.
+            </p>
+          )}
+
+          <article className="overflow-hidden rounded-md border border-border bg-card shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-primary-tint px-5 py-3 sm:px-8">
+              <p className="text-base font-bold text-primary-strong">
+                Soal {currentIndex + 1} dari {questions.length}
+              </p>
+              <p className="flex flex-wrap gap-x-4 text-sm text-muted">
+                {currentSoal.topik && <span>{currentSoal.topik}</span>}
+                <span className="font-semibold">{currentSoal.poin} poin</span>
+              </p>
             </div>
 
-            <h2 className="mt-5 whitespace-pre-line text-lg font-semibold leading-relaxed text-card-foreground sm:text-xl">
-              {currentSoal.teks_soal}
-            </h2>
-            <QuestionFigure src={currentSoal.gambar_url} className="mt-4" />
+            <div className="p-5 sm:p-8">
+              <h2 className="whitespace-pre-line text-lg font-semibold leading-relaxed text-card-foreground sm:text-xl">
+                {currentSoal.teks_soal}
+              </h2>
+              <QuestionFigure src={currentSoal.gambar_url} className="mt-4" />
 
-            {currentSoal.tipe_soal === "pilihan_ganda" ? (
-              <div className="mt-8 space-y-3">
-                {currentSoal.pilihan.map((p, idx) => {
-                  const isSelected = answers[currentSoal.soal_id] === p.teks_pilihan;
-                  const letter = String.fromCharCode(65 + idx);
+              {currentSoal.tipe_soal === "pilihan_ganda" ? (
+                <fieldset className="mt-6">
+                  <legend className="text-sm text-muted">Pilih satu jawaban</legend>
+                  <div className="mt-3 space-y-3">
+                    {currentSoal.pilihan.map((p, idx) => {
+                      const isSelected = answers[currentSoal.soal_id] === p.teks_pilihan;
+                      const letter = String.fromCharCode(65 + idx);
 
-                  return (
-                    <button
-                      key={p.pilihan_id}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => handleSelectAnswer(currentSoal.soal_id, p.teks_pilihan)}
-                      className={`group flex w-full min-w-0 items-center gap-4 rounded-xl border-2 px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-                        isSelected ? "border-primary! bg-primary/5" : "border-border hover:border-primary/40! hover:bg-gray-50"
-                      }`}
-                    >
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-colors ${
-                          isSelected ? "bg-primary text-white" : "bg-input text-gray-600 group-hover:text-primary"
-                        }`}
-                      >
-                        {letter}
-                      </span>
-                      <span className="min-w-0 flex-1 break-words text-sm font-medium text-card-foreground sm:text-base">
-                        {p.teks_pilihan}
-                      </span>
-                      <CheckCircle2
-                        className={`h-5 w-5 shrink-0 text-primary transition-opacity ${isSelected ? "opacity-100" : "opacity-0"}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="mt-8 space-y-3">
-                <label
-                  htmlFor="text-answer"
-                  className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-                >
-                  Tuliskan Jawaban Anda
-                </label>
-                <textarea
-                  id="text-answer"
-                  rows={4}
-                  value={answers[currentSoal.soal_id] ?? ""}
-                  onChange={(e) => handleSelectAnswer(currentSoal.soal_id, e.target.value, true)}
-                  onBlur={flushDrafts}
-                  placeholder="Ketik jawaban singkat Anda di sini..."
-                  className="w-full rounded-xl border border-border bg-input p-4 text-sm text-card-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-              </div>
-            )}
+                      return (
+                        <button
+                          key={p.pilihan_id}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => handleSelectAnswer(currentSoal.soal_id, p.teks_pilihan)}
+                          className={`focus-ring group flex min-h-14 w-full min-w-0 items-center gap-4 rounded-md border-2 px-4 py-3 text-left transition-colors ${
+                            isSelected ? "border-primary! bg-primary-tint" : "border-border hover:border-primary! hover:bg-soft"
+                          }`}
+                        >
+                          <span
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors ${
+                              isSelected ? "bg-primary text-primary-foreground" : "bg-input text-muted group-hover:text-primary"
+                            }`}
+                          >
+                            {letter}
+                          </span>
+                          <span className="min-w-0 flex-1 break-words text-base font-medium text-card-foreground">
+                            {p.teks_pilihan}
+                          </span>
+                          <CheckCircle2
+                            className={`h-5 w-5 shrink-0 text-primary transition-opacity ${isSelected ? "opacity-100" : "opacity-0"}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ) : (
+                <div className="mt-6">
+                  <label htmlFor="text-answer" className="block text-sm text-muted">
+                    Tulis jawabanmu
+                  </label>
+                  <textarea
+                    id="text-answer"
+                    rows={5}
+                    value={answers[currentSoal.soal_id] ?? ""}
+                    onChange={(e) => handleSelectAnswer(currentSoal.soal_id, e.target.value, true)}
+                    onBlur={flushDrafts}
+                    placeholder="Ketik di sini"
+                    className="field-input mt-3 p-4"
+                  />
+                </div>
+              )}
+
+              <p className="mt-4 text-sm text-muted-foreground">Jawaban tersimpan otomatis.</p>
+            </div>
           </article>
 
           {unsavedCount > 0 && (
@@ -690,31 +696,25 @@ export default function StudentQuizPlayPage({
               type="button"
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
               disabled={currentIndex === 0}
-              className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-card-foreground transition-colors hover:bg-input disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn-outline"
             >
-              <ChevronLeft className="h-4 w-4" />
-              <span className="lg:hidden">Kembali</span>
-              <span className="hidden lg:inline">Sebelumnya</span>
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              Sebelumnya
             </button>
 
             {isLastQuestion ? (
-              <button
-                type="button"
-                onClick={() => setSubmitDialogOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/20 transition-colors hover:bg-primary/90"
-              >
-                <span className="lg:hidden">Kumpulkan</span>
-                <span className="hidden lg:inline">Selesai</span>
-                <Send className="h-4 w-4" />
+              <button type="button" onClick={() => setSubmitDialogOpen(true)} className="btn-primary">
+                Kumpulkan
+                <Send className="h-4 w-4" aria-hidden="true" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setCurrentIndex((prev) => Math.min(questions.length - 1, prev + 1))}
-                className="flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/20 transition-colors hover:bg-primary/90"
+                className="btn-primary"
               >
-                <span>Selanjutnya</span>
-                <ChevronRight className="h-4 w-4" />
+                Selanjutnya
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </nav>
@@ -762,9 +762,15 @@ export default function StudentQuizPlayPage({
       <ConfirmDialog
         open={submitDialogOpen}
         title="Kumpulkan jawaban kuis?"
-        description={`Anda telah menjawab ${answeredCount} dari total ${questions.length} soal. Setelah dikumpulkan, jawaban tidak dapat diubah lagi.`}
-        confirmLabel="Ya, Kumpulkan Sekarang"
+        description={`${
+          unansweredCount > 0
+            ? `Masih ada ${unansweredCount} soal yang belum dijawab.`
+            : "Semua soal sudah dijawab."
+        } Setelah dikumpulkan, jawaban tidak bisa diubah lagi.`}
+        confirmLabel="Ya, kumpulkan"
+        cancelLabel="Periksa lagi"
         loadingLabel="Mengumpulkan..."
+        tone="primary"
         loading={isSubmitting}
         error={submitError}
         onConfirm={() => void performSubmit()}
@@ -774,27 +780,17 @@ export default function StudentQuizPlayPage({
         }}
       />
 
-      {violationAlertOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-xl border border-danger-border bg-card p-6 shadow-xl text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-danger-subtle text-danger">
-              <AlertTriangle className="h-6 w-6" />
-            </div>
-            <h3 className="text-base font-bold text-card-foreground">Peringatan Anti-Curang</h3>
-            <p className="mt-2 text-xs text-muted leading-relaxed">
-              Anda terdeteksi berpindah tab atau meninggalkan jendela ujian ({violationCount}x pelanggaran).
-              Aktivitas ini tercatat secara realtime ke pengawas/guru.
-            </p>
-            <button
-              type="button"
-              onClick={() => setViolationAlertOpen(false)}
-              className="mt-5 w-full rounded-xl bg-danger-strong py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-danger-strong/90"
-            >
-              Saya Mengerti & Lanjutkan
-            </button>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={violationAlertOpen}
+        title={`Peringatan ${violationCount} dari ${MAX_TAB_VIOLATIONS}: kamu keluar dari halaman kuis`}
+        description={`Pindah tab atau membuka aplikasi lain tercatat dan terlihat oleh guru. ${
+          remainingChances === 1
+            ? "Sekali lagi, jawabanmu langsung dikumpulkan."
+            : `Kalau terjadi ${remainingChances} kali lagi, jawabanmu langsung dikumpulkan.`
+        }`}
+        cancelLabel="Saya mengerti, lanjutkan"
+        onCancel={() => setViolationAlertOpen(false)}
+      />
     </div>
   );
 }

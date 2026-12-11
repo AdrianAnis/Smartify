@@ -7,13 +7,13 @@ interface ConfirmDialogProps {
   open: boolean;
   title: string;
   description: string;
-  confirmLabel: string;
+  confirmLabel?: string;
   cancelLabel?: string;
   loadingLabel?: string;
   loading?: boolean;
   error?: string;
   tone?: "danger" | "primary";
-  onConfirm: () => void;
+  onConfirm?: () => void;
   onCancel: () => void;
 }
 
@@ -65,17 +65,25 @@ export function ConfirmDialog({
           </p>
         )}
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button type="button" onClick={onCancel} disabled={loading} autoFocus className="btn-outline w-full sm:w-auto">
-            {cancelLabel}
-          </button>
           <button
             type="button"
-            onClick={onConfirm}
+            onClick={onCancel}
             disabled={loading}
-            className={`${tone === "danger" ? "btn-danger" : "btn-primary"} w-full sm:w-auto`}
+            autoFocus
+            className={`${onConfirm ? "btn-outline" : "btn-primary"} w-full sm:w-auto`}
           >
-            {loading ? loadingLabel : confirmLabel}
+            {cancelLabel}
           </button>
+          {onConfirm && (
+            <button
+              type="button"
+              onClick={onConfirm}
+              disabled={loading}
+              className={`${tone === "danger" ? "btn-danger" : "btn-primary"} w-full sm:w-auto`}
+            >
+              {loading ? loadingLabel : confirmLabel}
+            </button>
+          )}
         </div>
       </div>
     </div>,

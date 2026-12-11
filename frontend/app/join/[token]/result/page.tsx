@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  Award,
   Check,
   CheckCircle2,
   ChevronUp,
-  Clock,
-  Users,
+  ShieldAlert,
+  Trophy,
   X,
   XCircle,
 } from "lucide-react";
@@ -121,18 +120,13 @@ export default function StudentQuizResultPage({
         <div className="mx-auto mt-6 max-w-4xl space-y-6 px-4 sm:mt-8 sm:px-6">
           <section className="rounded-xl bg-card p-5 shadow-sm sm:p-8">
             <div className="flex flex-col items-center py-4">
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="mt-2 h-4 w-32" />
+              <Skeleton className="h-6 w-40" />
               <Skeleton className="mt-5 h-20 w-40" />
-              <Skeleton className="mt-6 h-9 w-28" />
+              <Skeleton className="mt-4 h-4 w-32" />
             </div>
-            <div className="my-6 grid grid-cols-2 gap-3 sm:gap-4">
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-16 w-full" />
-            </div>
-            <div className="grid grid-cols-1 gap-3 border-t border-gray-100 pt-5 sm:grid-cols-2 sm:gap-x-10">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-5 w-full" />
+                <Skeleton key={i} className="h-20 w-full" />
               ))}
             </div>
           </section>
@@ -155,7 +149,7 @@ export default function StudentQuizResultPage({
           <button
             type="button"
             onClick={() => router.replace(`/join/${token}`)}
-            className="mt-4 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white"
+            className="btn-primary mt-4"
           >
             Kembali
           </button>
@@ -168,12 +162,11 @@ export default function StudentQuizResultPage({
   const correctCount = result.correctCount;
   const incorrectCount = Math.max(0, result.totalSoal - correctCount);
   const displayScore = formatScore(result.score);
-  const accuracy = Math.round((correctCount / (result.totalSoal || 1)) * 100);
-  const infoItems = [
-    { icon: Users, label: "Peringkat", value: `#${result.rank} dari ${result.totalParticipants}` },
-    { icon: Award, label: "Total soal", value: `${result.totalSoal} soal` },
-    { icon: Clock, label: "Pindah tab", value: `${result.tabViolations} kali` },
-    { icon: CheckCircle2, label: "Akurasi", value: `${accuracy}%` },
+  const stats = [
+    { icon: CheckCircle2, tone: "text-success-text", label: "Benar", value: `${correctCount} soal` },
+    { icon: XCircle, tone: "text-danger-text", label: "Salah", value: `${incorrectCount} soal` },
+    { icon: Trophy, tone: "text-primary", label: "Peringkat", value: `${result.rank} dari ${result.totalParticipants}` },
+    { icon: ShieldAlert, tone: "text-warning-text", label: "Pindah tab", value: `${result.tabViolations} kali` },
   ];
 
   return (
@@ -181,10 +174,8 @@ export default function StudentQuizResultPage({
       <header className="sticky top-0 z-30 bg-card shadow-sm">
         <div className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-success-text">
-              Kuis selesai
-            </p>
-            <h1 className="line-clamp-1 text-lg font-bold text-gray-900 sm:text-xl">
+            <p className="text-sm font-medium text-muted">Kuis selesai</p>
+            <h1 className="line-clamp-1 text-lg font-bold text-foreground sm:text-xl">
               {result.judul}
             </h1>
           </div>
@@ -192,74 +183,39 @@ export default function StudentQuizResultPage({
       </header>
 
       <div className="mx-auto mt-6 max-w-4xl space-y-6 px-4 pb-28 sm:mt-8 sm:px-6 sm:pb-12">
-        <section className="rounded-xl bg-card p-5 shadow-sm sm:p-8">
-          <div className="flex flex-col items-center py-4 text-center">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-              Nilai akhir
+        <section className="overflow-hidden rounded-md border border-border bg-card shadow-sm">
+          <div className={`px-5 py-8 text-center ${isLulus ? "bg-success-subtle" : "bg-primary-tint"}`}>
+            <h2 className={`text-xl font-bold sm:text-2xl ${isLulus ? "text-success-text" : "text-primary-strong"}`}>
+              {isLulus ? `Selamat ${result.nama}, kamu lulus!` : `${result.nama}, kamu perlu remedial`}
             </h2>
-            <p className="mt-1 text-sm text-gray-500">{result.nama}</p>
-
-            <div className="mt-5 flex items-baseline gap-2">
-              <span className="text-7xl font-bold leading-none tabular-nums tracking-tight text-gray-900 sm:text-8xl">
-                {displayScore}
-              </span>
-              <span className="text-lg font-medium text-gray-400">/ 100</span>
-            </div>
-
-            <div
-              className={`mt-6 inline-flex items-center gap-2 rounded-xl px-4 py-2 ${
-                isLulus ? "bg-success-subtle text-success-text" : "bg-danger-subtle text-danger-text"
-              }`}
-            >
-              <span className="text-sm font-semibold">{isLulus ? "Lulus" : "Remedial"}</span>
-            </div>
-            <p className="mt-2 text-xs text-gray-500">
-              {isLulus
-                ? `Nilai mencapai KKM ${result.kkm}`
-                : `Nilai di bawah KKM ${result.kkm}`}
+            <p className="mt-4 text-7xl font-bold leading-none tabular-nums tracking-tight text-foreground sm:text-8xl">
+              {displayScore}
+            </p>
+            <p className="mt-3 text-base text-muted">
+              Nilaimu dari 100. Batas lulus (KKM) {result.kkm}.
             </p>
           </div>
 
-          <div className="my-6 grid grid-cols-2 gap-3 sm:gap-4">
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-gray-50 p-4">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
-                Benar
-              </div>
-              <span className="text-2xl font-bold tabular-nums text-gray-900">{correctCount}</span>
-            </div>
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-gray-50 p-4">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <XCircle className="h-5 w-5 shrink-0 text-danger" />
-                Salah
-              </div>
-              <span className="text-2xl font-bold tabular-nums text-gray-900">{incorrectCount}</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 border-t border-gray-100 pt-5 sm:grid-cols-2 sm:gap-x-10">
-            {infoItems.map((item) => (
-              <div
-                key={item.label}
-                className="flex min-w-0 items-center justify-between gap-3 text-sm"
-              >
-                <div className="flex shrink-0 items-center gap-2 text-gray-600">
-                  <item.icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
-                </div>
-                <span className="font-medium text-gray-900">{item.value}</span>
+          <dl className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 sm:p-6">
+            {stats.map((item) => (
+              <div key={item.label} className="rounded-md bg-soft p-4">
+                <dt className="flex items-center gap-2 text-sm text-muted">
+                  <item.icon className={`h-4 w-4 shrink-0 ${item.tone}`} aria-hidden="true" />
+                  {item.label}
+                </dt>
+                <dd className="mt-1 text-xl font-bold tabular-nums text-foreground">{item.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
 
         <section className="overflow-hidden rounded-xl bg-card shadow-sm">
           <div className="px-5 py-4 sm:px-8">
-            <h2 className="text-sm font-semibold text-gray-900">
+            <h2 className="text-sm font-semibold text-foreground">
               Peringkat kelas ({result.leaderboard.length} peserta)
             </h2>
           </div>
-          <ul className="divide-y divide-gray-100 border-t border-gray-100 text-sm">
+          <ul className="divide-y divide-border border-t border-border text-sm">
             {result.leaderboard.map((item) => (
               <li
                 key={item.pesertaId}
@@ -281,12 +237,12 @@ export default function StudentQuizResultPage({
                   >
                     {item.rank}
                   </span>
-                  <span className="truncate text-gray-900">
+                  <span className="truncate text-foreground">
                     {item.nama} {item.isCurrentStudent && "(Kamu)"}
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="font-bold tabular-nums text-gray-900">{formatScore(item.score)}</span>
+                  <span className="font-bold tabular-nums text-foreground">{formatScore(item.score)}</span>
                   <span
                     className={`rounded-xl px-2 py-0.5 text-xs font-semibold ${
                       item.statusKelulusan === "lulus"
@@ -303,7 +259,7 @@ export default function StudentQuizResultPage({
         </section>
 
         {!result.reviewAvailable && (
-          <p className="text-center text-sm text-gray-500 sm:text-right">
+          <p className="text-center text-sm text-muted sm:text-right">
             Pembahasan soal tersedia setelah guru mengakhiri kuis.
           </p>
         )}
@@ -313,7 +269,7 @@ export default function StudentQuizResultPage({
             <button
               type="button"
               onClick={toggleReview}
-              className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="btn-primary"
             >
               {showReview ? "Sembunyikan pembahasan" : "Lihat jawaban dan pembahasan"}
               {showReview ? <ChevronUp className="h-5 w-5" /> : <ArrowRight className="h-5 w-5" />}
@@ -323,13 +279,13 @@ export default function StudentQuizResultPage({
 
         {showReview && (
           <div ref={reviewRef} className="scroll-mt-24 space-y-4">
-            <h2 className="text-lg font-bold text-gray-900">Jawaban dan pembahasan</h2>
+            <h2 className="text-lg font-bold text-foreground">Jawaban dan pembahasan</h2>
             {result.reviewQuestions.map((q, idx) => (
               <article key={q.soalId} className="space-y-3 rounded-xl bg-card p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-bold text-gray-900">Soal {idx + 1}.</span>
-                    <span className="rounded-xl bg-gray-100 px-2 py-0.5 text-xs font-medium text-muted">
+                    <span className="text-sm font-bold text-foreground">Soal {idx + 1}.</span>
+                    <span className="rounded-xl bg-input px-2 py-0.5 text-xs font-medium text-muted">
                       {q.topik}
                     </span>
                   </div>
@@ -346,12 +302,12 @@ export default function StudentQuizResultPage({
                   )}
                 </div>
 
-                <p className="whitespace-pre-line text-sm leading-relaxed text-gray-900">{q.teksSoal}</p>
+                <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{q.teksSoal}</p>
                 <QuestionFigure src={q.gambarUrl} className="" />
 
-                <div className="space-y-1.5 rounded-xl bg-gray-50 p-3.5 text-sm">
+                <div className="space-y-1.5 rounded-xl bg-soft p-3.5 text-sm">
                   <div className="flex gap-2">
-                    <span className="w-28 shrink-0 font-medium text-muted">Jawaban Anda:</span>
+                    <span className="w-28 shrink-0 font-medium text-muted">Jawabanmu:</span>
                     <span
                       className={`font-semibold ${q.isBenar ? "text-success-text" : "text-danger-text"}`}
                     >
@@ -383,7 +339,7 @@ export default function StudentQuizResultPage({
           <button
             type="button"
             onClick={toggleReview}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3.5 font-semibold text-white transition-colors hover:bg-primary/90"
+            className="btn-primary w-full"
           >
             {showReview ? "Sembunyikan pembahasan" : "Lihat jawaban dan pembahasan"}
             {showReview ? (

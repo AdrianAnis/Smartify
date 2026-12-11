@@ -3,14 +3,9 @@
 import { use, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import { QuizFacts } from "@/components/quiz/QuizFacts";
 import { Skeleton } from "@/components/ui/Skeleton";
-import {
-  Users,
-  AlertCircle,
-  Loader2,
-  ArrowRight,
-  CheckCircle2,
-} from "lucide-react";
+import { AlertCircle, Loader2, ArrowRight } from "lucide-react";
 
 interface KuisInfo {
   sesiId: number;
@@ -118,90 +113,68 @@ export default function JoinPage({
 
   if (error && !kuisInfo) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white p-4">
-        <div className="w-full max-w-sm rounded-2xl border border-danger-border bg-card p-8 text-center shadow-sm">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-danger-subtle text-danger">
-            <AlertCircle className="h-6 w-6" />
-          </div>
-          <h1 className="text-lg font-bold text-card-foreground">Tidak Dapat Bergabung</h1>
-          <p className="mt-2 text-sm text-muted">{error}</p>
-        </div>
-      </div>
+      <AuthLayout formTitle="Tidak bisa bergabung" formDescription={error}>
+        <p className="text-sm text-muted">Minta gurumu mengirim tautan atau kode QR yang baru.</p>
+      </AuthLayout>
     );
   }
 
   return (
     <AuthLayout
       formTitle={kuisInfo?.judul}
-      formDescription="Masukkan namamu untuk masuk ke ruang tunggu"
+      formDescription="Tulis namamu, lalu tunggu guru memulai kuis."
     >
-      <div className="bg-white">
-        <form onSubmit={handleJoin} className="space-y-4">
-          <div>
-            <label
-              htmlFor="nama"
-              className="block text-sm font-medium text-label"
-            >
-              Nama Kamu
-            </label>
+      {kuisInfo && <QuizFacts totalSoal={kuisInfo.totalSoal} durasiMenit={kuisInfo.durasiMenit} />}
 
-            <div className="relative mt-2">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </div>
-              <input
-                id="nama"
-                type="text"
-                autoComplete="off"
-                autoFocus
-                value={nama}
-                onChange={(e) => setNama(e.target.value)}
-                placeholder="Masukkan namamu"
-                maxLength={50}
-                className="w-full rounded-xl bg-input py-3 pr-4 pl-10 text-sm font-medium text-card-foreground transition-colors placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
-                required
-              />
-            </div>
-          </div>
-
-          {notice && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-              <span>{notice}</span>
-            </div>
-          )}
-
-          {error && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-danger-text">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={isJoining || !nama.trim()}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
-          >
-            {isJoining ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Bergabung...</span>
-              </>
-            ) : (
-              <>
-                <span>Bergabung</span>
-                <ArrowRight className="h-4 w-4" />
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="mt-6 flex items-center justify-center gap-1.5 text-xs text-muted">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-          <span>Tanpa akun • Cukup isi nama dan ikuti kuis</span>
+      <form onSubmit={handleJoin} className="mt-6 space-y-4">
+        <div>
+          <label htmlFor="nama" className="block text-sm font-medium text-label">
+            Nama kamu
+          </label>
+          <input
+            id="nama"
+            type="text"
+            autoComplete="off"
+            autoFocus
+            value={nama}
+            onChange={(e) => setNama(e.target.value)}
+            placeholder="Nama lengkap"
+            maxLength={50}
+            className="field-input mt-2 px-4"
+            required
+          />
         </div>
-      </div>
+
+        {notice && (
+          <p role="status" className="flex items-start gap-2.5 rounded-md border border-warning/40! bg-warning-subtle p-3 text-sm text-warning-text">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            {notice}
+          </p>
+        )}
+
+        {error && (
+          <p role="alert" className="flex items-start gap-2.5 rounded-md border border-danger-border! bg-danger-subtle p-3 text-sm text-danger-text">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            {error}
+          </p>
+        )}
+
+        <button type="submit" disabled={isJoining || !nama.trim()} className="btn-primary w-full">
+          {isJoining ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              Bergabung...
+            </>
+          ) : (
+            <>
+              Masuk ruang tunggu
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </>
+          )}
+        </button>
+      </form>
+
+      <p className="mt-4 text-center text-sm text-muted-foreground">Tidak perlu membuat akun.</p>
     </AuthLayout>
   );
 }

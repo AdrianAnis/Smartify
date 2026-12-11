@@ -3,9 +3,11 @@
 import { use, useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
-import { BookOpen, Clock, Users } from "lucide-react";
+import { Clock, Loader2, Save, ShieldAlert } from "lucide-react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import { QuizFacts } from "@/components/quiz/QuizFacts";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { MAX_TAB_VIOLATIONS } from "@/lib/classroom/rules";
 
 interface WaitingQuizInfo {
   judul: string;
@@ -144,41 +146,42 @@ export default function StudentWaitingPage({
     );
   }
 
-  const details = [
-    { icon: BookOpen, label: "Soal", value: String(quizInfo.totalSoal) },
-    { icon: Clock, label: "Menit", value: String(quizInfo.durasiMenit) },
-    { icon: Users, label: "Peserta", value: String(jumlahPeserta) },
+  const rules = [
+    {
+      icon: ShieldAlert,
+      text: `Jangan pindah tab atau membuka aplikasi lain. Pada pelanggaran ke-${MAX_TAB_VIOLATIONS}, jawabanmu langsung dikumpulkan.`,
+    },
+    { icon: Save, text: "Jawabanmu tersimpan otomatis setiap kali dipilih atau diketik." },
+    { icon: Clock, text: "Kalau waktu habis, jawaban dikumpulkan sendiri." },
   ];
 
   return (
-    <AuthLayout
-      formTitle={nama ? `Halo, ${nama}!` : "Halo!"}
-      formDescription="Kamu sudah berada di ruang tunggu"
-    >
-      <div className="space-y-4">
-        <div className="rounded-xl bg-gray-50 p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Kuis</p>
-          <p className="mt-1 line-clamp-2 text-lg font-bold text-gray-900">{quizInfo.judul}</p>
-          <dl className="mt-4 grid grid-cols-3 gap-3">
-            {details.map((item) => (
-              <div key={item.label} className="rounded-xl bg-white p-3 text-center shadow-sm">
-                <item.icon className="mx-auto h-4 w-4 text-primary" />
-                <dd className="mt-1.5 text-lg font-bold tabular-nums text-gray-900">{item.value}</dd>
-                <dt className="text-xs text-gray-500">{item.label}</dt>
-              </div>
-            ))}
-          </dl>
+    <AuthLayout formTitle={nama ? `Halo, ${nama}!` : "Halo!"} formDescription={quizInfo.judul}>
+      <div className="space-y-5">
+        <QuizFacts
+          totalSoal={quizInfo.totalSoal}
+          durasiMenit={quizInfo.durasiMenit}
+          jumlahPeserta={jumlahPeserta}
+        />
+
+        <div role="status" className="flex items-start gap-3 rounded-md border border-primary! p-4">
+          <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="text-base font-semibold text-foreground">Menunggu guru memulai kuis</p>
+            <p className="mt-0.5 text-sm text-muted">Soal akan terbuka sendiri, tidak perlu dimuat ulang.</p>
+          </div>
         </div>
 
-        <div role="status" className="flex items-center gap-4 rounded-xl bg-primary/5 p-4">
-          <span className="relative flex h-3 w-3 shrink-0">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60 motion-reduce:animate-none" />
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-primary" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-gray-900">Menunggu guru memulai kuis</p>
-            <p className="mt-0.5 text-xs text-gray-500">Halaman akan berpindah sendiri, tidak perlu dimuat ulang.</p>
-          </div>
+        <div>
+          <h2 className="text-sm font-bold text-foreground">Sebelum mulai</h2>
+          <ul className="mt-3 space-y-3">
+            {rules.map((rule) => (
+              <li key={rule.text} className="flex items-start gap-3 text-sm text-muted">
+                <rule.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                {rule.text}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </AuthLayout>

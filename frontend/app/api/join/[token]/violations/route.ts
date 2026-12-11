@@ -3,8 +3,7 @@ import { getActiveSesiByToken, PARTICIPANT_COOKIE } from "@/lib/classroom/sessio
 import { getParticipantByToken } from "@/lib/classroom/participant";
 import { gradeAndSubmitQuiz, recordTabViolation } from "@/lib/classroom/quiz-play";
 import { publishQuizRealtimeEvent } from "@/lib/classroom/realtime";
-
-const MAX_TAB_VIOLATIONS = 3;
+import { MAX_TAB_VIOLATIONS } from "@/lib/classroom/rules";
 
 export async function POST(
   request: NextRequest,
