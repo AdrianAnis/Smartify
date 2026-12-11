@@ -3,7 +3,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { ActionError } from "@/lib/api/action-error";
 import { getAiProvider, type AiChatMessage, type AiUsage } from "@/lib/ai/provider";
 import { findOwnedQuiz } from "@/lib/quiz/quiz-owner";
-import { getPeriodEnd, type ActiveSubscription } from "@/lib/subscription/plans";
+import { quotaExhaustedMessage, type ActiveSubscription } from "@/lib/subscription/plans";
 import { TOOL_DEFINITIONS, parseToolCall } from "./tools";
 import { executeTool, type ToolContext, type ToolOutcome } from "./tools.server";
 import type {
@@ -168,9 +168,7 @@ async function reserveMessage(userId: number, subscription: ActiveSubscription) 
   }
   if (!row.allowed) {
     throw new ActionError(
-      `Kuota Asisten AI habis: ${row.used} dari ${plan.chatbotMessagesPerPeriod} pesan pada periode ini. Periode berakhir ${getPeriodEnd(
-        periodStartedAt,
-      ).toLocaleDateString("id-ID")}.`,
+      quotaExhaustedMessage("Asisten AI", subscription, row.used, plan.chatbotMessagesPerPeriod),
       403,
       "SUBSCRIPTION_LIMIT",
     );

@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import type { NextRequest } from "next/server";
 import { supabaseServer } from "../supabase/server";
+import { getActiveEntitlement } from "../subscription/entitlement.server";
 
 export const AUTH_COOKIE = "auth_token";
 
@@ -153,7 +154,15 @@ export async function getUserFromToken(token: string): Promise<SessionUser | nul
       .maybeSingle();
 
     const user = session?.users as unknown as SessionUser | null | undefined;
-    return user && user.user_id === userId ? user : null;
+    if (!user || user.user_id !== userId) return null;
+
+    const entitlement = await getActiveEntitlement(user.user_id);
+    return {
+      ...user,
+      subscription_status: entitlement?.subscriptionStatus ?? "free",
+      expired_at: entitlement?.expiredAt ?? null,
+      period_started_at: entitlement?.periodStartedAt ?? null,
+    };
   } catch {
     return null;
   }

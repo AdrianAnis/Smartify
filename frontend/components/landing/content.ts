@@ -127,7 +127,7 @@ export const faqs = [
   {
     question: "Apa perbedaan paket Starter dan Pro?",
     answer:
-      "Starter (Rp 49.000 per 30 hari) memberi 15 generate soal dengan maksimal 20 nomor per generate, pilihan ganda dan isian singkat, serta AI Insight. Pro (Rp 149.000 per 30 hari) memberi 60 generate dengan maksimal 30 nomor, soal campuran, tingkat Sulit, remedial, kisi-kisi, AI Chatbot, dan pemeriksa kertas.",
+      "Starter (Rp 49.000 per 30 hari) memberi 15 generate soal dengan maksimal 20 nomor per generate, pilihan ganda dan isian singkat, serta AI Insight. Pro (Rp 149.000 per 30 hari) memberi 60 generate dengan maksimal 30 nomor, soal campuran, tingkat Sulit, remedial, kisi-kisi, dan pemeriksa kertas.",
   },
   {
     question: "Bagaimana Smartify mencegah kecurangan saat kuis?",

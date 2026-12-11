@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { QuizRow, QuizRowHeader } from "@/components/dashboard/QuizRow";
 import { HomeSkeleton } from "@/components/dashboard/DashboardSkeleton";
@@ -7,7 +8,7 @@ import { LoadError } from "@/components/ui/LoadError";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { isRunningStatus, useQuizList, type QuizListItem } from "@/lib/dashboard/use-quiz-list";
 import { usePlanSummary, type PlanSummary } from "@/lib/subscription/use-plan-summary";
-import { PLANS } from "@/lib/subscription/plans";
+import { PLAN_BY_CODE, formatEndsAt } from "@/lib/subscription/plans";
 import { useAttention } from "@/lib/dashboard/use-attention";
 import type { AttentionEntry } from "@/lib/dashboard/attention";
 
@@ -22,12 +23,7 @@ interface AttentionItem {
   actionLabel: string;
 }
 
-function formatLongDate(value: string | null) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-}
+const WEEKLY_REMINDER_MS = 24 * 60 * 60 * 1000;
 
 function featureAttention(entry: AttentionEntry): AttentionItem {
   const key = `${entry.kind}-${entry.quizId}`;
@@ -96,77 +92,35 @@ function buildAttention(quizzes: QuizListItem[], summary: PlanSummary | null, en
     });
   }
 
-  if (summary?.plan && summary.generationRemaining !== null && summary.generationRemaining <= LOW_QUOTA_THRESHOLD) {
+  const generationLeft = summary?.generation.remaining ?? null;
+  if (summary?.plan && generationLeft !== null && generationLeft <= LOW_QUOTA_THRESHOLD) {
     items.push({
       key: "quota",
-      title: summary.generationRemaining === 0 ? "Kuota buat kuis sudah habis" : `Sisa kuota tinggal ${summary.generationRemaining} kuis`,
+      title: generationLeft === 0 ? "Kuota buat kuis sudah habis" : `Sisa kuota tinggal ${generationLeft} kuis`,
       description: "Perpanjang atau naikkan paket supaya tetap bisa membuat kuis baru.",
       href: "/dashboard/billing",
       actionLabel: "Lihat paket",
     });
   }
 
+  if (summary?.plan?.cadence === "weekly" && summary.expiredAt && !summary.next) {
+    const msLeft = new Date(summary.expiredAt).getTime() - Date.now();
+    if (msLeft > 0 && msLeft <= WEEKLY_REMINDER_MS) {
+      items.push({
+        key: "weekly-ending",
+        title: `Paket ${summary.plan.name} berakhir besok`,
+        description: `Berlaku sampai ${formatEndsAt(new Date(summary.expiredAt))}. Perpanjang supaya tetap bisa membuat kuis.`,
+        href: "/dashboard/billing",
+        actionLabel: "Perpanjang paket",
+      });
+    }
+  }
+
   return items;
 }
 
-function PlanCard({ summary }: { summary: PlanSummary | null }) {
-  if (!summary) {
-    return (
-      <section aria-labelledby="plan-title" className="rounded-md border border-border bg-card p-6">
-        <h2 id="plan-title" className="text-lg font-bold text-foreground">
-          Paket kamu
-        </h2>
-        <p className="mt-2 text-base text-muted">Info paket belum bisa dimuat. Buka halaman tagihan untuk melihatnya.</p>
-        <Link href="/dashboard/billing" className="btn-outline mt-5 w-full">
-          Buka paket dan tagihan
-        </Link>
-      </section>
-    );
-  }
-
-  if (!summary.plan) {
-    return (
-      <section aria-labelledby="plan-title" className="rounded-md border border-border bg-card p-6">
-        <h2 id="plan-title" className="text-lg font-bold text-foreground">
-          Belum ada paket aktif
-        </h2>
-        <p className="mt-2 text-base text-muted">Pilih paket dulu supaya bisa membuat kuis dari materi PDF.</p>
-        <Link href="/dashboard/billing" className="btn-outline mt-5 w-full">
-          Pilih paket
-        </Link>
-      </section>
-    );
-  }
-
-  const limit = summary.plan.generatePerPeriod;
-  const remaining = summary.generationRemaining;
-
-  return (
-    <section aria-labelledby="plan-title" className="rounded-md border border-border bg-card p-6">
-      <h2 id="plan-title" className="text-lg font-bold text-foreground">
-        Paket {summary.plan.name}
-      </h2>
-      <dl className="mt-3 space-y-2 text-base">
-        <div className="flex flex-wrap justify-between gap-x-4">
-          <dt className="text-muted">Sisa kuota buat kuis</dt>
-          <dd className="font-semibold tabular-nums text-foreground">
-            {limit === null || remaining === null ? "Tanpa batas" : `${remaining} dari ${limit}`}
-          </dd>
-        </div>
-        <div className="flex flex-wrap justify-between gap-x-4">
-          <dt className="text-muted">Berlaku sampai</dt>
-          <dd className="font-semibold text-foreground">{formatLongDate(summary.expiredAt)}</dd>
-        </div>
-      </dl>
-      <Link href="/dashboard/billing" className="btn-outline mt-5 w-full">
-        Lihat paket dan tagihan
-      </Link>
-    </section>
-  );
-}
-
 function UpgradeCard() {
-  const pro = PLANS.pro;
+  const pro = PLAN_BY_CODE.pro_monthly;
   return (
     <section aria-labelledby="upgrade-title" className="rounded-md border border-border bg-hero p-6 sm:p-7">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
@@ -180,7 +134,7 @@ function UpgradeCard() {
             <li>Kisi-kisi, remedial otomatis, dan pemeriksaan lembar jawaban kertas</li>
           </ul>
         </div>
-        <Link href="/payment/checkout?paket=pro" className="btn-outline w-full shrink-0 md:w-auto">
+        <Link href="/payment/checkout?paket=pro_monthly" className="btn-outline w-full shrink-0 md:w-auto">
           Lihat paket Pro
         </Link>
       </div>
@@ -208,22 +162,28 @@ export default function HomePage() {
         {firstName ? `Halo, ${firstName}` : "Beranda"}
       </h1>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <section aria-labelledby="create-title" className="brand-dots flex flex-col rounded-md border border-border p-6 sm:p-8">
+      <section aria-labelledby="create-title" className="brand-dots flex items-center justify-between gap-6 rounded-md border border-border p-6 sm:p-8">
+        <div>
           <h2 id="create-title" className="text-2xl font-bold text-foreground">
             Buat kuis baru
           </h2>
           <p className="mt-2 max-w-md text-base leading-7 text-muted">
             Unggah materi PDF, atur jumlah soal, lalu pilih siswa menjawab di HP atau di kertas. Tiga langkah, sekitar satu menit.
           </p>
-          <div className="mt-6 flex flex-1 items-end">
-            <Link href="/generate" className="btn-primary w-full sm:w-auto">
-              Buat kuis baru
-            </Link>
-          </div>
-        </section>
-        <PlanCard summary={summary} />
-      </div>
+          <Link href="/generate" className="btn-primary mt-6 w-full sm:w-auto">
+            Buat kuis baru
+          </Link>
+        </div>
+        <Image
+          src="/images/Analytics Dashboard Workflow Illustration.png"
+          alt=""
+          width={1774}
+          height={887}
+          sizes="440px"
+          priority
+          className="hidden h-auto w-[45%] max-w-[440px] shrink-0 md:block"
+        />
+      </section>
 
       {quizState.status === "error" && (
         <LoadError title="Daftar kuis belum bisa dimuat" message={quizState.message} onRetry={retry} />

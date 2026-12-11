@@ -1,26 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ASISTEN_ENABLED } from "@/lib/asisten/feature";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PlanPickerModal } from "@/components/billing/PlanPickerModal";
-import { PLANS, isPlanId, type PlanId } from "@/lib/subscription/plans";
-import { formatPlanPrice } from "@/lib/subscription/plan-features";
+import { formatRupiah } from "@/lib/subscription/plan-features";
+import { formatEndsAt, formatLongDate, periodUnit, resolvePlan } from "@/lib/subscription/plans";
+import { parseNext, type NextPeriod, type QuotaLine } from "@/lib/subscription/use-plan-summary";
 
 interface Transaction {
   internalRef: string;
   planId: string;
+  planCode: string;
   amount: number;
   status: string;
   createdAt: string;
 }
 
 interface BillingData {
-  planId: PlanId | null;
-  planName: string | null;
+  planCode: string | null;
   expiredAt: string | null;
-  periodEndsAt: string | null;
-  generation: { used: number; limit: number | null; remaining: number | null };
+  next: unknown;
+  generation: QuotaLine;
+  chatbot: QuotaLine;
+  paper: QuotaLine;
   transactions: Transaction[];
 }
 
@@ -28,17 +32,9 @@ const STATUS_META: Record<string, { label: string; style: string }> = {
   paid: { label: "Berhasil", style: "border-emerald-600 text-emerald-700" },
   pending: { label: "Menunggu", style: "border-amber-600 text-amber-800" },
   review: { label: "Ditinjau", style: "border-amber-600 text-amber-800" },
-  expired: { label: "Kedaluwarsa", style: "border-field-border text-muted" },
+  expired: { label: "Dibatalkan", style: "border-field-border text-muted" },
   failed: { label: "Gagal", style: "border-red-600 text-red-700" },
 };
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
 
 function formatDateTime(value: string) {
   return new Intl.DateTimeFormat("id-ID", {
@@ -49,10 +45,6 @@ function formatDateTime(value: string) {
     minute: "2-digit",
     timeZone: "Asia/Jakarta",
   }).format(new Date(value));
-}
-
-function formatRupiah(value: number) {
-  return `Rp ${value.toLocaleString("id-ID")}`;
 }
 
 function TransactionStatus({ status }: { status: string }) {
@@ -79,11 +71,11 @@ function SummaryCell({
 }) {
   return (
     <div className="px-6 py-6 sm:px-7">
-      <dt className="text-sm font-medium text-muted">{label}</dt>
+      <dt className="text-base font-medium text-muted">{label}</dt>
       <dd className={`mt-2 text-2xl font-bold leading-tight tracking-[-0.02em] tabular-nums ${valueTone}`}>
         {value}
       </dd>
-      {children && <dd className="mt-3 text-sm leading-5 text-muted">{children}</dd>}
+      {children && <dd className="mt-3 text-base leading-5 text-muted">{children}</dd>}
     </div>
   );
 }
@@ -152,7 +144,8 @@ export default function BillingPage() {
 
   if (loading) return <BillingSkeleton />;
 
-  const plan = data?.planId ? PLANS[data.planId] : null;
+  const plan = resolvePlan(data?.planCode);
+  const next: NextPeriod | null = parseNext(data?.next);
   const generation = data?.generation;
   const hasQuotaLimit = plan !== null && generation?.limit != null && generation.remaining != null;
   const quotaExhausted = hasQuotaLimit && generation?.remaining === 0;
@@ -164,7 +157,7 @@ export default function BillingPage() {
   const summary = !data
     ? "Lihat paket aktif, sisa kuota, dan riwayat pembayaranmu."
     : plan && data.expiredAt
-      ? `Paket ${plan.name} aktif sampai ${formatDate(data.expiredAt)}.`
+      ? `Paket ${plan.name} berlaku sampai ${formatEndsAt(new Date(data.expiredAt))}.`
       : "Belum ada paket aktif. Kuis dan hasil yang sudah ada tetap bisa dibuka kapan saja.";
 
   return (
@@ -196,7 +189,7 @@ export default function BillingPage() {
         >
           <div>
             <p className="font-semibold text-danger-text">Data tagihan gagal dimuat</p>
-            <p className="mt-1 text-sm text-muted">{error || "Server sedang tidak bisa dihubungi"}. Periksa koneksi lalu coba lagi.</p>
+            <p className="mt-1 text-base text-muted">{error || "Server sedang tidak bisa dihubungi"}. Periksa koneksi lalu coba lagi.</p>
           </div>
           <button type="button" onClick={retry} className="btn-outline w-full sm:w-auto">
             Coba lagi
@@ -213,12 +206,17 @@ export default function BillingPage() {
                 {plan
                   ? plan.priceIdr === null
                     ? "Harga dan kuota sesuai kesepakatan dengan sekolah."
-                    : `${formatPlanPrice(plan)} per 30 hari.`
+                    : `Paket ${plan.cadence === "weekly" ? "mingguan" : "bulanan"}, ${formatRupiah(plan.priceIdr)} per ${periodUnit(plan)}.`
                   : "Pilih Starter atau Pro untuk mulai membuat soal."}
+                {next && (
+                  <span className="mt-2 block font-semibold text-foreground">
+                    Paket berikutnya: {next.plan.name} mulai {formatLongDate(new Date(next.startsAt))}
+                  </span>
+                )}
               </SummaryCell>
 
               <SummaryCell
-                label="Sisa kuota generate"
+                label={plan ? `Sisa kuota generate ${periodUnit(plan)} ini` : "Sisa kuota generate"}
                 value={
                   !plan
                     ? "Belum tersedia"
@@ -246,11 +244,21 @@ export default function BillingPage() {
                       />
                     </span>
                     {quotaExhausted
-                      ? `Kuota habis. ${data.periodEndsAt ? `Terisi ulang ${formatDate(data.periodEndsAt)}.` : ""}`
-                      : `${generation.used} terpakai${data.periodEndsAt ? `, terisi ulang ${formatDate(data.periodEndsAt)}` : ""}.`}
+                      ? `Kuota habis. ${data.expiredAt ? `Kuota baru tersedia ${formatLongDate(new Date(data.expiredAt))}.` : ""}`
+                      : `${generation.used} terpakai.`}
                   </>
                 ) : (
                   `${generation.used} generate terpakai periode ini.`
+                )}
+                {plan && plan.paperChecksPerPeriod !== 0 && (
+                  <span className="mt-2 block">
+                    Pemeriksaan kertas: {data.paper.remaining ?? "tanpa batas"} dari {data.paper.limit ?? "tanpa batas"}
+                  </span>
+                )}
+                {ASISTEN_ENABLED && plan && plan.chatbotMessagesPerPeriod !== 0 && (
+                  <span className="mt-1 block">
+                    Pesan Asisten AI: {data.chatbot.remaining ?? "tanpa batas"} dari {data.chatbot.limit ?? "tanpa batas"}
+                  </span>
                 )}
               </SummaryCell>
 
@@ -259,8 +267,8 @@ export default function BillingPage() {
                 value={plan && data.expiredAt ? `${daysRemaining} hari lagi` : "Belum dimulai"}
               >
                 {plan && data.expiredAt
-                  ? `Aktif sampai ${formatDate(data.expiredAt)}.`
-                  : "Paket berlaku 30 hari sejak pembayaran berhasil."}
+                  ? `Berlaku sampai ${formatEndsAt(new Date(data.expiredAt))}.`
+                  : "Paket berlaku sejak pembayaran berhasil."}
               </SummaryCell>
             </dl>
           </section>
@@ -271,14 +279,14 @@ export default function BillingPage() {
                 Riwayat transaksi
               </h2>
               {data.transactions.length > 0 && (
-                <p className="text-sm text-muted">{data.transactions.length} transaksi</p>
+                <p className="text-base text-muted">{data.transactions.length} transaksi</p>
               )}
             </div>
 
             {data.transactions.length === 0 ? (
               <div className="mt-4 rounded-md border border-border bg-card px-6 py-10 text-center">
                 <p className="font-semibold text-foreground">Belum ada transaksi</p>
-                <p className="mx-auto mt-1 max-w-md text-sm text-muted">
+                <p className="mx-auto mt-1 max-w-md text-base text-muted">
                   Setiap pembayaran paket lewat QRIS tercatat di sini lengkap dengan nomor referensi dan statusnya.
                 </p>
               </div>
@@ -286,7 +294,7 @@ export default function BillingPage() {
               <div className="mt-4 overflow-hidden rounded-md border border-border bg-card">
                 <div
                   aria-hidden="true"
-                  className="hidden grid-cols-[180px_minmax(0,1fr)_minmax(0,1.2fr)_120px_112px] gap-4 border-b border-border bg-soft px-5 py-3 text-sm font-semibold text-muted md:grid"
+                  className="hidden grid-cols-[180px_minmax(0,1fr)_minmax(0,1.2fr)_120px_112px] gap-4 border-b border-border bg-soft px-5 py-3 text-base font-semibold text-muted md:grid"
                 >
                   <span>Tanggal</span>
                   <span>Paket</span>
@@ -296,13 +304,13 @@ export default function BillingPage() {
                 </div>
                 <ul>
                   {data.transactions.map((tx) => {
-                    const planName = isPlanId(tx.planId) ? PLANS[tx.planId].name : tx.planId;
+                    const planName = resolvePlan(tx.planCode)?.name ?? tx.planId;
                     return (
                       <li
                         key={tx.internalRef}
                         className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-b border-border px-5 py-4 last:border-b-0 md:grid-cols-[180px_minmax(0,1fr)_minmax(0,1.2fr)_120px_112px] md:items-center md:gap-4"
                       >
-                        <span className="order-3 text-sm text-muted md:order-none">
+                        <span className="order-3 text-base text-muted md:order-none">
                           <span className="sr-only">Tanggal: </span>
                           {formatDateTime(tx.createdAt)}
                         </span>
@@ -310,7 +318,7 @@ export default function BillingPage() {
                           <span className="sr-only">Paket: </span>
                           {planName}
                         </span>
-                        <span className="order-5 col-span-2 break-all text-sm tabular-nums text-muted md:order-none md:col-span-1">
+                        <span className="order-5 col-span-2 break-all text-base tabular-nums text-muted md:order-none md:col-span-1">
                           <span className="sr-only">Nomor referensi: </span>
                           {tx.internalRef}
                         </span>
@@ -339,11 +347,7 @@ export default function BillingPage() {
         </>
       )}
 
-      <PlanPickerModal
-        isOpen={planModalOpen}
-        onClose={() => setPlanModalOpen(false)}
-        currentPlanId={data?.planId ?? null}
-      />
+      <PlanPickerModal isOpen={planModalOpen} onClose={() => setPlanModalOpen(false)} currentPlanId={plan?.id ?? null} />
     </div>
   );
 }

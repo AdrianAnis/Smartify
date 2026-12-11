@@ -46,7 +46,7 @@ export function Pricing() {
             Pilih paket yang <span>sesuai kebutuhanmu</span>
           </h2>
           <p>
-            Setiap paket berlaku 30 hari sejak aktivasi. Pilih Starter untuk kebutuhan dasar, atau Pro untuk remedial, kisi-kisi, dan asisten AI.
+            Starter dan Pro tersedia bulanan (30 hari) atau mingguan (7 hari), berlaku sejak pembayaran berhasil. Pilih Starter untuk kebutuhan dasar, atau Pro untuk remedial dan kisi-kisi.
           </p>
         </div>
         <div className="landing-pricing-cards">

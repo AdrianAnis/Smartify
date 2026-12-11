@@ -1,7 +1,7 @@
 import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { AiUsage } from "@/lib/ai/provider";
-import { getPeriodEnd, type ActiveSubscription } from "./plans";
+import { quotaExhaustedMessage, type ActiveSubscription } from "./plans";
 
 export interface PeriodUsage {
   generations: number;
@@ -90,9 +90,7 @@ export async function runWithGenerationQuota<T>(
 
   const reservation = await reserveGeneration(userId, totalSoal, periodStartedAt, plan.generatePerPeriod);
   if (!reservation.allowed) {
-    throw new QuotaLimitError(
-      `Kuota generate paket ${plan.name} habis: ${reservation.used} dari ${plan.generatePerPeriod} generate pada periode ini. Periode berakhir ${getPeriodEnd(periodStartedAt).toLocaleDateString("id-ID")}.`,
-    );
+    throw new QuotaLimitError(quotaExhaustedMessage("generate", subscription, reservation.used, plan.generatePerPeriod));
   }
 
   try {

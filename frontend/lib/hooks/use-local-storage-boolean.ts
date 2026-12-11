@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from "react";
 
 const CHANGE_EVENT = "smartify-local-storage";
 
-function subscribe(onChange: () => void) {
+export function subscribeLocalStorage(onChange: () => void) {
   window.addEventListener("storage", onChange);
   window.addEventListener(CHANGE_EVENT, onChange);
   return () => {
@@ -13,32 +13,31 @@ function subscribe(onChange: () => void) {
   };
 }
 
-function readBoolean(key: string) {
+export function readLocalStorage(key: string) {
   try {
-    return window.localStorage.getItem(key) === "1";
+    return window.localStorage.getItem(key);
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function writeLocalStorage(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    return;
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 export function useLocalStorageBoolean(key: string): [boolean, (value: boolean) => void] {
   const value = useSyncExternalStore(
-    subscribe,
-    () => readBoolean(key),
+    subscribeLocalStorage,
+    () => readLocalStorage(key) === "1",
     () => false,
   );
 
-  const setValue = useCallback(
-    (next: boolean) => {
-      try {
-        window.localStorage.setItem(key, next ? "1" : "0");
-      } catch {
-        return;
-      }
-      window.dispatchEvent(new Event(CHANGE_EVENT));
-    },
-    [key],
-  );
+  const setValue = useCallback((next: boolean) => writeLocalStorage(key, next ? "1" : "0"), [key]);
 
   return [value, setValue];
 }

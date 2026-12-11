@@ -2,7 +2,7 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { checkRateLimit, rulesFor, tooManyRequests } from "@/lib/auth/rate-limit";
 import { requireFeature } from "@/lib/subscription/require-feature";
-import { getPeriodEnd } from "@/lib/subscription/plans";
+import { quotaExhaustedMessage } from "@/lib/subscription/plans";
 import { isVisionConfigured } from "@/lib/ai/google-vision";
 import {
   buildPemeriksaanDetail,
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/pemerik
     if (!row.allowed) {
       return NextResponse.json(
         {
-          error: `Kuota pemeriksaan kertas paket ${plan.name} tidak cukup: sudah ${row.used} dari ${plan.paperChecksPerPeriod} lembar. Periode berakhir ${getPeriodEnd(periodStartedAt).toLocaleDateString("id-ID")}.`,
+          error: quotaExhaustedMessage("pemeriksaan kertas", feature.subscription, row.used, plan.paperChecksPerPeriod ?? 0),
           code: "SUBSCRIPTION_LIMIT",
         },
         { status: 403 },

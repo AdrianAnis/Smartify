@@ -114,7 +114,7 @@ export default function GenerateQuizPage() {
 
   if (planState.status === "loading") {
     return (
-      <div aria-busy="true" className="mx-auto max-w-3xl">
+      <div aria-busy="true">
         <span className="sr-only" role="status">
           Memuat formulir buat kuis
         </span>
@@ -126,12 +126,12 @@ export default function GenerateQuizPage() {
   }
 
   const plan = planState.status === "ready" ? planState.summary.plan : null;
-  const remaining = planState.status === "ready" ? planState.summary.generationRemaining : null;
+  const remaining = planState.status === "ready" ? planState.summary.generation.remaining : null;
 
   if (!plan || remaining === 0) {
     const noPlan = !plan;
     return (
-      <div className="mx-auto max-w-2xl">
+      <div>
         <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">Buat kuis</h1>
         <div className="mt-6 rounded-md border border-border bg-card p-6 sm:p-8">
           <h2 className="text-xl font-bold text-foreground">
@@ -254,7 +254,7 @@ export default function GenerateQuizPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">Buat kuis</h1>
       <p className="mt-2 text-base text-muted">
         Paket {plan.name}

@@ -7,7 +7,7 @@ import { Pricing } from "@/components/landing/Pricing";
 export const metadata: Metadata = {
   title: "Paket | Smartify",
   description:
-    "Paket Starter dan Pro berlaku 30 hari sejak aktivasi. Enterprise untuk sekolah dengan kebutuhan khusus.",
+    "Paket Starter dan Pro tersedia bulanan (30 hari) atau mingguan (7 hari). Enterprise untuk sekolah dengan kebutuhan khusus.",
 };
 
 const paymentSteps = [
@@ -23,7 +23,7 @@ export default function PricingPage() {
         crumbs={[{ href: "/", label: "Beranda" }, { label: "Paket" }]}
         overline="Paket"
         title="Mulai dari Starter, naik ke Pro saat kelasmu butuh lebih banyak."
-        description="Setiap paket berlaku 30 hari sejak aktivasi. Kuota generate dan batas nomor soal tertulis di setiap kartu paket."
+        description="Starter dan Pro tersedia bulanan (30 hari) atau mingguan (7 hari). Kuota generate dan batas nomor soal tertulis di setiap kartu paket."
       />
 
       <Pricing />

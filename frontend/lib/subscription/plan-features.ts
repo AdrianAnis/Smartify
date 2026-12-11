@@ -1,23 +1,29 @@
-import type { PlanDefinition } from "./plans";
+import { ASISTEN_ENABLED } from "@/lib/asisten/feature";
+import { periodUnit, type PlanDefinition } from "./plans";
 
 export interface PlanFeatureRow {
   label: string;
   included: boolean;
 }
 
-function quotaLabel(count: number | null, unit: string) {
+export function formatRupiah(value: number) {
+  return `Rp ${value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+}
+
+function quotaLabel(count: number | null, unit: string, period: string) {
   if (count === null) return `${unit}: sesuai kesepakatan`;
   if (count === 0) return `${unit} tidak tersedia`;
-  return `${unit}: ${count} per 30 hari`;
+  return `${unit}: ${count} per ${period}`;
 }
 
 export function describePlanFeatures(plan: PlanDefinition): PlanFeatureRow[] {
+  const period = periodUnit(plan);
   return [
     {
       label:
         plan.generatePerPeriod === null
           ? "Generate soal: sesuai kesepakatan"
-          : `${plan.generatePerPeriod} generate soal per 30 hari`,
+          : `${plan.generatePerPeriod} generate soal per ${period}`,
       included: true,
     },
     {
@@ -34,12 +40,16 @@ export function describePlanFeatures(plan: PlanDefinition): PlanFeatureRow[] {
     { label: "Generate kisi-kisi", included: plan.kisiKisi },
     { label: "AI Insight analisis kelas", included: true },
     { label: "Ekspor CSV, XLSX, dan DOCX", included: true },
+    ...(ASISTEN_ENABLED
+      ? [
+          {
+            label: quotaLabel(plan.chatbotMessagesPerPeriod, "AI Chatbot", period),
+            included: plan.chatbotMessagesPerPeriod !== 0,
+          },
+        ]
+      : []),
     {
-      label: quotaLabel(plan.chatbotMessagesPerPeriod, "AI Chatbot"),
-      included: plan.chatbotMessagesPerPeriod !== 0,
-    },
-    {
-      label: quotaLabel(plan.paperChecksPerPeriod, "Pemeriksa kertas"),
+      label: quotaLabel(plan.paperChecksPerPeriod, "Pemeriksa kertas", period),
       included: plan.paperChecksPerPeriod !== 0,
     },
   ];
@@ -47,5 +57,5 @@ export function describePlanFeatures(plan: PlanDefinition): PlanFeatureRow[] {
 
 export function formatPlanPrice(plan: PlanDefinition): string {
   if (plan.priceIdr === null) return "Custom";
-  return `Rp ${plan.priceIdr.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+  return formatRupiah(plan.priceIdr);
 }

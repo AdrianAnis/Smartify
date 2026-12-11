@@ -1,5 +1,5 @@
 import { CheckoutClient } from "@/components/billing/CheckoutClient";
-import { isCheckoutPlanId } from "@/lib/subscription/plans";
+import { parseCheckoutParam } from "@/lib/subscription/plans";
 
 export default async function CheckoutPage({
   searchParams,
@@ -7,5 +7,5 @@ export default async function CheckoutPage({
   searchParams: Promise<{ paket?: string }>;
 }) {
   const { paket } = await searchParams;
-  return <CheckoutClient planId={isCheckoutPlanId(paket) ? paket : null} />;
+  return <CheckoutClient planCode={parseCheckoutParam(paket)} />;
 }

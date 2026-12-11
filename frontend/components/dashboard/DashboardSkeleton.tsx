@@ -37,10 +37,7 @@ export function HomeSkeleton() {
         Memuat beranda
       </span>
       <Skeleton className="h-9 w-64 max-w-full" />
-      <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Skeleton className="h-44" />
-        <Skeleton className="h-44" />
-      </div>
+      <Skeleton className="mt-6 h-44" />
       <div className="mt-8">
         <RowsSkeleton rows={3} />
       </div>

@@ -1,4 +1,7 @@
-export const PLAN_PERIOD_DAYS = 30;
+export const MONTHLY_DAYS = 30;
+export const WEEKLY_DAYS = 7;
+export const PLAN_PERIOD_DAYS = MONTHLY_DAYS;
+export const SERVICE_FEE_RATE = 0.01;
 
 export const ENTERPRISE_CONTACT_URL = `https://wa.me/6281243205089?text=${encodeURIComponent(
   "Halo Smartify, saya ingin menanyakan paket Enterprise untuk sekolah.",
@@ -10,9 +13,17 @@ export type PlanId = (typeof PLAN_IDS)[number];
 export const CHECKOUT_PLAN_IDS = ["starter", "pro"] as const;
 export type CheckoutPlanId = (typeof CHECKOUT_PLAN_IDS)[number];
 
+export const PLAN_CODES = ["starter_monthly", "starter_weekly", "pro_monthly", "pro_weekly"] as const;
+export type PlanCode = (typeof PLAN_CODES)[number];
+export type PlanKey = PlanCode | "enterprise";
+export type PlanCadence = "monthly" | "weekly";
+
 export interface PlanDefinition {
   id: PlanId;
+  code: PlanKey;
   name: string;
+  cadence: PlanCadence;
+  durationDays: number;
   priceIdr: number | null;
   checkout: boolean;
   generatePerPeriod: number | null;
@@ -25,38 +36,75 @@ export interface PlanDefinition {
   paperChecksPerPeriod: number | null;
 }
 
-export const PLANS: Record<PlanId, PlanDefinition> = {
-  starter: {
-    id: "starter",
+const STARTER_BASE = {
+  id: "starter",
+  maxQuestionsPerGenerate: 20,
+  mixedQuestionTypes: false,
+  hardDifficulty: false,
+  remedial: false,
+  kisiKisi: false,
+  chatbotMessagesPerPeriod: 0,
+  paperChecksPerPeriod: 0,
+  checkout: true,
+} as const;
+
+const PRO_BASE = {
+  id: "pro",
+  maxQuestionsPerGenerate: 30,
+  mixedQuestionTypes: true,
+  hardDifficulty: true,
+  remedial: true,
+  kisiKisi: true,
+  checkout: true,
+} as const;
+
+export const PLAN_BY_CODE: Record<PlanKey, PlanDefinition> = {
+  starter_monthly: {
+    ...STARTER_BASE,
+    code: "starter_monthly",
     name: "Starter",
+    cadence: "monthly",
+    durationDays: MONTHLY_DAYS,
     priceIdr: 49000,
-    checkout: true,
     generatePerPeriod: 15,
-    maxQuestionsPerGenerate: 20,
-    mixedQuestionTypes: false,
-    hardDifficulty: false,
-    remedial: false,
-    kisiKisi: false,
-    chatbotMessagesPerPeriod: 0,
-    paperChecksPerPeriod: 0,
   },
-  pro: {
-    id: "pro",
+  starter_weekly: {
+    ...STARTER_BASE,
+    code: "starter_weekly",
+    name: "Starter Mingguan",
+    cadence: "weekly",
+    durationDays: WEEKLY_DAYS,
+    priceIdr: 15000,
+    generatePerPeriod: 4,
+  },
+  pro_monthly: {
+    ...PRO_BASE,
+    code: "pro_monthly",
     name: "Pro",
+    cadence: "monthly",
+    durationDays: MONTHLY_DAYS,
     priceIdr: 149000,
-    checkout: true,
     generatePerPeriod: 60,
-    maxQuestionsPerGenerate: 30,
-    mixedQuestionTypes: true,
-    hardDifficulty: true,
-    remedial: true,
-    kisiKisi: true,
     chatbotMessagesPerPeriod: 300,
     paperChecksPerPeriod: 100,
   },
+  pro_weekly: {
+    ...PRO_BASE,
+    code: "pro_weekly",
+    name: "Pro Mingguan",
+    cadence: "weekly",
+    durationDays: WEEKLY_DAYS,
+    priceIdr: 45000,
+    generatePerPeriod: 14,
+    chatbotMessagesPerPeriod: 70,
+    paperChecksPerPeriod: 25,
+  },
   enterprise: {
     id: "enterprise",
+    code: "enterprise",
     name: "Enterprise",
+    cadence: "monthly",
+    durationDays: MONTHLY_DAYS,
     priceIdr: null,
     checkout: false,
     generatePerPeriod: null,
@@ -69,6 +117,45 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     paperChecksPerPeriod: null,
   },
 };
+
+export const PLANS: Record<PlanId, PlanDefinition> = {
+  starter: PLAN_BY_CODE.starter_monthly,
+  pro: PLAN_BY_CODE.pro_monthly,
+  enterprise: PLAN_BY_CODE.enterprise,
+};
+
+export const PLAN_TIER_RANK: Record<PlanId, number> = { starter: 1, pro: 2, enterprise: 3 };
+
+export function isPlanCode(value: unknown): value is PlanCode {
+  return typeof value === "string" && (PLAN_CODES as readonly string[]).includes(value);
+}
+
+export function planCodeFor(tier: CheckoutPlanId, cadence: PlanCadence): PlanCode {
+  return `${tier}_${cadence}`;
+}
+
+export function serviceFee(priceIdr: number) {
+  return Math.round(priceIdr * SERVICE_FEE_RATE);
+}
+
+export interface PriceQuote {
+  code: PlanCode;
+  priceIdr: number;
+  serviceFeeIdr: number;
+  totalIdr: number;
+}
+
+export function quoteFor(code: PlanCode): PriceQuote {
+  const priceIdr = PLAN_BY_CODE[code].priceIdr;
+  if (priceIdr === null) throw new Error(`Paket ${code} tidak punya harga`);
+  const serviceFeeIdr = serviceFee(priceIdr);
+  return { code, priceIdr, serviceFeeIdr, totalIdr: priceIdr + serviceFeeIdr };
+}
+
+export function weeklyEquivalent(monthlyPriceIdr: number) {
+  const perWeek = monthlyPriceIdr / (MONTHLY_DAYS / WEEKLY_DAYS);
+  return Math.round(perWeek / 100) * 100;
+}
 
 export interface SubscriptionSnapshot {
   subscriptionStatus: string | null | undefined;
@@ -86,11 +173,20 @@ export function isPlanId(value: unknown): value is PlanId {
   return typeof value === "string" && (PLAN_IDS as readonly string[]).includes(value);
 }
 
+export function resolvePlan(status: unknown): PlanDefinition | null {
+  if (isPlanCode(status) || status === "enterprise") return PLAN_BY_CODE[status];
+  if (isPlanId(status)) return PLANS[status];
+  return null;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export function getActiveSubscription(
   snapshot: SubscriptionSnapshot,
   now: Date = new Date(),
 ): ActiveSubscription | null {
-  if (!isPlanId(snapshot.subscriptionStatus)) return null;
+  const plan = resolvePlan(snapshot.subscriptionStatus);
+  if (!plan) return null;
   if (!snapshot.expiredAt) return null;
 
   const expiredAt = new Date(snapshot.expiredAt);
@@ -98,13 +194,34 @@ export function getActiveSubscription(
 
   const periodStartedAt = snapshot.periodStartedAt
     ? new Date(snapshot.periodStartedAt)
-    : new Date(expiredAt.getTime() - PLAN_PERIOD_DAYS * 24 * 60 * 60 * 1000);
+    : new Date(expiredAt.getTime() - plan.durationDays * DAY_MS);
 
-  return { plan: PLANS[snapshot.subscriptionStatus], expiredAt, periodStartedAt };
+  return { plan, expiredAt, periodStartedAt };
 }
 
-export function getPeriodEnd(periodStartedAt: Date): Date {
-  return new Date(periodStartedAt.getTime() + PLAN_PERIOD_DAYS * 24 * 60 * 60 * 1000);
+export function formatLongDate(date: Date) {
+  return date.toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
+}
+
+export function formatEndsAt(date: Date) {
+  const time = date
+    .toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta" })
+    .replace(":", ".");
+  return `${formatLongDate(date)} pukul ${time}`;
+}
+
+export function periodUnit(plan: PlanDefinition) {
+  return plan.cadence === "weekly" ? "minggu" : "bulan";
+}
+
+export function quotaExhaustedMessage(label: string, subscription: ActiveSubscription, used: number, limit: number) {
+  return `Kuota ${label} ${periodUnit(subscription.plan)} ini sudah habis (${used} dari ${limit}). Kuota baru tersedia pada ${formatLongDate(subscription.expiredAt)}.`;
 }
 
 export type ProFeature = "kisiKisi" | "remedial" | "paperCheck" | "asisten";
@@ -125,4 +242,10 @@ export function planHasFeature(plan: PlanDefinition, feature: ProFeature) {
 
 export function isCheckoutPlanId(value: unknown): value is CheckoutPlanId {
   return typeof value === "string" && (CHECKOUT_PLAN_IDS as readonly string[]).includes(value);
+}
+
+export function parseCheckoutParam(value: unknown): PlanCode | null {
+  if (isPlanCode(value)) return value;
+  if (isCheckoutPlanId(value)) return planCodeFor(value, "monthly");
+  return null;
 }
