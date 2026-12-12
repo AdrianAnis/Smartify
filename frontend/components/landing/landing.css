@@ -98,6 +98,9 @@
 
 .landing-hero {
   position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - 72px);
   padding: 96px 0 88px;
   background:
     radial-gradient(circle, rgba(27, 118, 173, .16) 1.4px, transparent 1.4px) 0 0 / 26px 26px,
@@ -110,7 +113,7 @@
   background: linear-gradient(180deg, var(--lp-hero) 0%, rgba(228, 241, 250, 0) 45%, var(--lp-hero) 100%);
   pointer-events: none;
 }
-.landing-hero-copy, .lp-hero-mock { position: relative; z-index: 1; }
+.landing-hero-copy { position: relative; z-index: 1; }
 .landing-hero-copy { max-width: 860px; margin-inline: auto; text-align: center; }
 .landing-hero-copy > .landing-overline { margin-bottom: 20px; }
 .landing-hero h1 { color: var(--lp-ink); font-size: clamp(40px, 5.4vw, 64px); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; }
@@ -121,20 +124,14 @@
 .landing-facts li { padding: 6px 24px; color: var(--lp-body); font-size: 15px; font-weight: 500; }
 .landing-facts li + li { border-left: 1px solid var(--lp-line); }
 
-.lp-hero-mock { margin-top: 72px; text-align: left; }
 .lp-window-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--lp-soft); border-bottom: 1px solid var(--lp-line); color: var(--lp-ink); font-size: 14px; font-weight: 600; }
 .lp-window-body { padding: 20px; }
 .lp-status { display: inline-block; padding: 2px 8px; border: 1px solid var(--lp-dark); border-radius: 4px; color: var(--lp-dark); font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
 .lp-status-muted { border-color: #94a3b8; color: var(--lp-body); }
 .lp-small { color: var(--lp-muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .lp-note { margin-top: 16px; color: var(--lp-muted); font-size: 13px; }
-.lp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.lp-stat { padding: 16px; border: 1px solid var(--lp-line); border-radius: var(--lp-r); }
-.lp-stat > span { display: block; color: var(--lp-muted); font-size: 13px; font-weight: 600; }
-.lp-stat > strong { display: block; margin-top: 6px; color: var(--lp-ink); font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-.lp-hero-list { display: grid; gap: 14px; margin-top: 20px; }
-.lp-hero-row, .landing-student { display: grid; grid-template-columns: 110px 1fr 110px; align-items: center; gap: 16px; color: var(--lp-ink); font-size: 15px; font-weight: 600; }
-.lp-hero-row > span:first-child, .landing-student > span:first-child { white-space: nowrap; }
+.landing-student { display: grid; grid-template-columns: 110px 1fr 110px; align-items: center; gap: 16px; color: var(--lp-ink); font-size: 15px; font-weight: 600; }
+.landing-student > span:first-child { white-space: nowrap; }
 .lp-bar { height: 8px; background: #e2e8f0; border-radius: 2px; overflow: hidden; }
 .lp-bar > i, .landing-student > div > i { display: block; height: 100%; background: var(--lp-dark); border-radius: 2px; transform-origin: left center; }
 .landing-student > div { height: 8px; background: #e2e8f0; border-radius: 2px; overflow: hidden; }
@@ -146,6 +143,11 @@
 .lp-chevron { flex-shrink: 0; width: 9px; height: 9px; margin-right: 4px; border: solid var(--lp-dark); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s ease; }
 .lp-points { display: grid; gap: 12px; margin-top: 24px; padding: 0; list-style: none; }
 .lp-points li { display: flex; align-items: center; gap: 12px; color: var(--lp-ink); font-size: 15px; font-weight: 500; }
+
+.landing-video { padding: 96px 0 0; }
+.landing-page .landing-video-title { margin-bottom: 32px; text-align: center; }
+.landing-video-frame { display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--lp-white); border: 1px solid var(--lp-line); border-radius: var(--lp-r); }
+.landing-video-frame p { color: var(--lp-muted); font-size: 16px; font-weight: 600; }
 
 .landing-demo { padding: 120px 0 0; }
 .landing-demo-scene { display: grid; grid-template-columns: .85fr 1.3fr .85fr; gap: 20px; align-items: stretch; }
@@ -266,6 +268,7 @@
 
 .landing-cta {
   position: relative;
+  margin-top: 128px;
   padding: 112px 0;
   background:
     radial-gradient(circle, rgba(27, 118, 173, .14) 1.4px, transparent 1.4px) 0 0 / 26px 26px,
@@ -315,6 +318,7 @@
   .landing-footer-top { grid-template-columns: 1fr 1fr; }
   .landing-footer-top > div:first-child { grid-column: 1 / -1; }
   .landing-section { padding-top: 104px; }
+  .landing-cta { margin-top: 104px; }
   .landing-section-heading { margin-bottom: 56px; }
 }
 
@@ -325,16 +329,16 @@
   .landing-nav-links { top: 64px; inset-inline: 18px; }
   .landing-menu { min-width: 64px; height: 44px; }
   .landing-page .landing-button-small { min-height: 44px; padding: 8px 14px; font-size: 14px; }
-  .landing-hero { padding: 64px 0 64px; }
+  .landing-hero { min-height: calc(100svh - 64px); padding: 64px 0 64px; }
   .landing-hero-copy > .landing-hero-description { font-size: 17px; }
   .landing-hero-actions { flex-direction: column; margin-top: 28px; }
   .landing-hero-actions .landing-button { width: 100%; }
   .landing-facts { flex-direction: column; align-items: center; margin-top: 32px; }
   .landing-facts li { padding: 6px 0; }
   .landing-facts li + li { border-left: 0; }
-  .lp-hero-mock { margin-top: 48px; }
-  .lp-stats { grid-template-columns: 1fr; }
-  .lp-hero-row, .landing-student { grid-template-columns: 90px 1fr 84px; gap: 10px; font-size: 14px; }
+  .landing-student { grid-template-columns: 90px 1fr 84px; gap: 10px; font-size: 14px; }
+  .landing-video { padding-top: 64px; }
+  .landing-page .landing-video-title { margin-bottom: 24px; }
   .landing-demo { padding-top: 88px; }
   .landing-demo-scene { grid-template-columns: 1fr; }
   .landing-quiz-panel { padding: 18px; }
@@ -352,7 +356,7 @@
   .landing-faq-list { margin-top: 48px; }
   .landing-faq-list summary { padding: 16px 18px; font-size: 17px; }
   .landing-faq-list details > p { padding: 0 18px 18px; font-size: 16px; }
-  .landing-cta { padding: 80px 0; }
+  .landing-cta { margin-top: 88px; padding: 80px 0; }
   .landing-cta h2 { font-size: 34px; }
   .landing-cta p { font-size: 17px; }
   .landing-cta .landing-button { width: 100%; }

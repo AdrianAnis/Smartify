@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HeroMockup } from "./mockups";
+import { DemoVideo } from "./DemoVideo";
 import { QuizDemo } from "./QuizDemo";
 
 const facts = [
@@ -37,9 +37,9 @@ export function Hero() {
               ))}
             </ul>
           </div>
-          <HeroMockup />
         </div>
       </section>
+      <DemoVideo />
       <QuizDemo />
     </>
   );

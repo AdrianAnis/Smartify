@@ -20,45 +20,6 @@ export function FeatureMockup({ kind }: { kind: VisualKind }) {
   return <ResultMockup />;
 }
 
-export function HeroMockup() {
-  return (
-    <div className="lp-hero-mock" aria-label="Contoh tampilan dasbor kuis">
-      <div className="lp-window-bar">
-        <span>Kuis: Ekosistem &amp; interaksinya</span>
-        <span className="lp-status">Berjalan</span>
-      </div>
-      <div className="lp-window-body">
-        <div className="lp-stats">
-          <div className="lp-stat">
-            <span>Siswa bergabung</span>
-            <strong>28 / 32</strong>
-          </div>
-          <div className="lp-stat">
-            <span>Sudah selesai</span>
-            <strong>21</strong>
-          </div>
-          <div className="lp-stat">
-            <span>Rata-rata nilai</span>
-            <strong>78</strong>
-          </div>
-        </div>
-        <div className="lp-hero-list">
-          {students.map((student) => (
-            <div className="lp-hero-row" key={student.name}>
-              <span>{student.name}</span>
-              <div className="lp-bar">
-                <i style={{ width: `${student.progress}%` }} />
-              </div>
-              <span className="lp-small">{student.status}</span>
-            </div>
-          ))}
-        </div>
-        <p className="lp-note">Contoh tampilan. Angka pada layar ini hanya ilustrasi.</p>
-      </div>
-    </div>
-  );
-}
-
 export function UploadMockup() {
   return (
     <div className="landing-editor" aria-label="Contoh pembuatan soal dari materi">
