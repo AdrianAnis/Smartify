@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { MailIcon, LockIcon } from "lucide-react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
-import { AuthAlert, AuthDivider, AuthField, AuthFooter, AuthTextLink, PasswordField } from "@/components/auth/AuthFields";
+import { AuthAlert, AuthDivider, AuthField, AuthSubmitButton, AuthTextLink, PasswordField } from "@/components/auth/AuthFields";
 
 interface LoginFormProps {
   redirectTo: string;
@@ -48,6 +47,11 @@ export default function LoginForm({ redirectTo, initialError = "" }: LoginFormPr
     <AuthLayout
       formTitle="Masuk ke Smartify"
       formDescription="Lanjutkan menyusun dan menjalankan kuis untuk kelasmu."
+      footer={
+        <>
+          Belum punya akun? <AuthTextLink href="/auth/register">Daftar</AuthTextLink>
+        </>
+      }
     >
       {error && <AuthAlert tone="error">{error}</AuthAlert>}
 
@@ -55,7 +59,6 @@ export default function LoginForm({ redirectTo, initialError = "" }: LoginFormPr
         <AuthField
           id="email"
           label="Email"
-          icon={MailIcon}
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -67,7 +70,6 @@ export default function LoginForm({ redirectTo, initialError = "" }: LoginFormPr
         <PasswordField
           id="password"
           label="Password"
-          icon={LockIcon}
           labelAction={
             <span className="text-sm">
               <AuthTextLink href="/auth/forgot-password">Lupa password?</AuthTextLink>
@@ -75,23 +77,16 @@ export default function LoginForm({ redirectTo, initialError = "" }: LoginFormPr
           }
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password akun kamu"
           autoComplete="current-password"
           required
         />
 
-        <button type="submit" disabled={loading} className="btn-primary w-full">
-          {loading ? "Memproses..." : "Masuk"}
-        </button>
+        <AuthSubmitButton loading={loading}>Masuk</AuthSubmitButton>
       </form>
 
       <AuthDivider label="atau" />
 
       <GoogleLoginButton href={`/api/auth/google?redirect=${encodeURIComponent(redirectTo)}`} />
-
-      <AuthFooter>
-        Belum punya akun? <AuthTextLink href="/auth/register">Daftar</AuthTextLink>
-      </AuthFooter>
     </AuthLayout>
   );
 }
