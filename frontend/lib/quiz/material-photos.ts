@@ -1,0 +1,2 @@
+export const MAX_MATERIAL_PHOTOS = 10;
+export const MAX_MATERIAL_PHOTO_BYTES = 2 * 1024 * 1024;

@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth/auth-service";
 import { checkRateLimit, rulesFor, tooManyRequests } from "@/lib/auth/rate-limit";
-import { PdfTextError, extractPdfText } from "@/lib/ai/pdf-text";
+import { extractPdfText } from "@/lib/ai/pdf-text";
 import { extractPdfImages } from "@/lib/ai/pdf-images";
+import { extractPhotosText } from "@/lib/ai/photo-text";
+import { SourceTextError } from "@/lib/ai/source-text";
+import { VisionError, isVisionConfigured } from "@/lib/ai/google-vision";
+import type { AiImage } from "@/lib/ai/provider";
 import {
   DIFFICULTIES,
   QUIZ_TYPES,
@@ -15,6 +19,7 @@ import { createQuizWithQuestions } from "@/lib/quiz/create-quiz";
 import { isAnswerMode } from "@/lib/quiz/labels";
 import { getActiveSubscription } from "@/lib/subscription/plans";
 import { QuotaLimitError, runWithGenerationQuota } from "@/lib/subscription/quota.server";
+import { MAX_MATERIAL_PHOTOS, MAX_MATERIAL_PHOTO_BYTES } from "@/lib/quiz/material-photos";
 
 export const maxDuration = 60;
 
@@ -26,6 +31,35 @@ function badRequest(error: string) {
 
 function subscriptionLimit(error: string) {
   return NextResponse.json({ error, code: "SUBSCRIPTION_LIMIT" }, { status: 403 });
+}
+
+type Material =
+  | { kind: "pdf"; buffer: Uint8Array; name: string; size: number }
+  | { kind: "photos"; photos: Uint8Array[] };
+
+const isJpeg = (bytes: Uint8Array) => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+
+async function readMaterial(formData: FormData): Promise<Material | { error: string }> {
+  const photos = formData.getAll("photos").filter((entry): entry is File => entry instanceof File && entry.size > 0);
+
+  if (photos.length > 0) {
+    if (photos.length > MAX_MATERIAL_PHOTOS) return { error: `Maksimal ${MAX_MATERIAL_PHOTOS} foto per kuis` };
+    if (photos.some((photo) => photo.size > MAX_MATERIAL_PHOTO_BYTES)) {
+      return { error: "Ukuran tiap foto maksimal 2 MB" };
+    }
+    const buffers = await Promise.all(photos.map(async (photo) => new Uint8Array(await photo.arrayBuffer())));
+    if (!buffers.every(isJpeg)) return { error: "Foto harus berformat JPG" };
+    return { kind: "photos", photos: buffers };
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Unggah materi PDF atau foto halaman buku" };
+  if (file.size > MAX_FILE_SIZE) return { error: "Ukuran file maksimal 10 MB" };
+  const buffer = new Uint8Array(await file.arrayBuffer());
+  if (new TextDecoder("latin1").decode(buffer.subarray(0, 5)) !== "%PDF-") {
+    return { error: "File harus berupa PDF" };
+  }
+  return { kind: "pdf", buffer, name: file.name, size: file.size };
 }
 
 function toInt(value: FormDataEntryValue | null) {
@@ -41,7 +75,6 @@ export async function POST(request: NextRequest) {
     }
 
     const formData = await request.formData();
-    const file = formData.get("file");
     const title = String(formData.get("title") ?? "").trim();
     const type = String(formData.get("type") ?? "") as QuizType;
     const difficulty = String(formData.get("difficulty") ?? "") as Difficulty;
@@ -51,9 +84,8 @@ export async function POST(request: NextRequest) {
     let isianCount = toInt(formData.get("isianCount"));
     const answerMode = formData.get("answerMode") ?? "digital";
 
-    if (!(file instanceof File) || file.size === 0) {
-      return badRequest("Materi PDF wajib diunggah");
-    }
+    const material = await readMaterial(formData);
+    if ("error" in material) return badRequest(material.error);
     if (!title || title.length > 150) {
       return badRequest("Judul kuis wajib diisi (maksimal 150 karakter)");
     }
@@ -77,14 +109,6 @@ export async function POST(request: NextRequest) {
     if (totalQuestions < 1) return badRequest("Jumlah soal minimal 1");
     if (type === "campuran" && (pilganCount < 1 || isianCount < 1)) {
       return badRequest("Soal campuran butuh minimal 1 pilihan ganda dan 1 isian singkat");
-    }
-
-    if (file.size > MAX_FILE_SIZE) {
-      return badRequest("Ukuran file maksimal 10 MB");
-    }
-    const buffer = new Uint8Array(await file.arrayBuffer());
-    if (new TextDecoder("latin1").decode(buffer.subarray(0, 5)) !== "%PDF-") {
-      return badRequest("File harus berupa PDF");
     }
 
     const limit = await checkRateLimit(rulesFor("generate", request, user.email));
@@ -115,13 +139,22 @@ export async function POST(request: NextRequest) {
       return subscriptionLimit("Tingkat kesulitan Sulit hanya tersedia untuk paket Pro.");
     }
 
-    const images = await extractPdfImages(buffer);
+    if (material.kind === "photos" && !isVisionConfigured()) {
+      return NextResponse.json({ error: "Unggah foto belum tersedia. Gunakan file PDF dulu." }, { status: 503 });
+    }
 
     let sourceText: string;
+    let images: AiImage[] = [];
     try {
-      sourceText = await extractPdfText(buffer);
+      if (material.kind === "pdf") {
+        images = await extractPdfImages(material.buffer);
+        sourceText = await extractPdfText(material.buffer);
+      } else {
+        sourceText = await extractPhotosText(material.photos);
+      }
     } catch (error) {
-      if (error instanceof PdfTextError) return badRequest(error.message);
+      if (error instanceof SourceTextError) return badRequest(error.message);
+      if (error instanceof VisionError) return NextResponse.json({ error: error.message }, { status: 502 });
       throw error;
     }
 
@@ -145,7 +178,7 @@ export async function POST(request: NextRequest) {
         kkm,
         pilganCount,
         isianCount,
-        file: { name: file.name, size: file.size },
+        file: material.kind === "pdf" ? { name: material.name, size: material.size } : undefined,
         questions,
         images,
       });

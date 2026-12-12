@@ -1,23 +1,28 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { IconCheck, IconDevice, IconPaper, IconUpload } from "@/components/icons/SmartifyIcons";
+import { IconCheck, IconClose, IconDevice, IconPaper, IconUpload } from "@/components/icons/SmartifyIcons";
 import { WizardProgress } from "@/components/ui/WizardProgress";
 import { ChoiceCard } from "@/components/ui/ChoiceCard";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { usePlanSummary } from "@/lib/subscription/use-plan-summary";
 import { DIFFICULTY_LABELS, QUIZ_TYPE_LABELS, type AnswerMode } from "@/lib/quiz/labels";
+import { MAX_MATERIAL_PHOTOS } from "@/lib/quiz/material-photos";
+import { PhotoReadError, compressPhoto } from "@/lib/quiz/compress-photo";
 
 type QuizType = "pilihan_ganda" | "isian_singkat" | "campuran";
 type Difficulty = "easy" | "medium" | "hard";
+type MaterialKind = "pdf" | "photos";
+type MaterialPhoto = { file: File; url: string };
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const STEPS = ["Unggah materi", "Atur soal", "Cara menjawab"];
 const LOADING_STEPS = [
   "Mengunggah materi",
-  "Membaca isi PDF",
+  "Membaca isi materi",
   "Menyusun soal per topik",
   "Membuat kunci jawaban dan penjelasan",
   "Menyimpan kuis",
@@ -91,12 +96,18 @@ export default function GenerateQuizPage() {
   const router = useRouter();
   const planState = usePlanSummary();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const photosRef = useRef<MaterialPhoto[]>([]);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const [step, setStep] = useState(0);
   const [showErrors, setShowErrors] = useState(false);
+  const [materialKind, setMaterialKind] = useState<MaterialKind>("pdf");
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState("");
+  const [photos, setPhotos] = useState<MaterialPhoto[]>([]);
+  const [photoError, setPhotoError] = useState("");
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [title, setTitle] = useState("");
   const [quizType, setQuizType] = useState<QuizType>("pilihan_ganda");
@@ -111,6 +122,12 @@ export default function GenerateQuizPage() {
   const [loadingStep, setLoadingStep] = useState(0);
   const [done, setDone] = useState(false);
   const [submitError, setSubmitError] = useState("");
+
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+
+  useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), []);
 
   if (planState.status === "loading") {
     return (
@@ -145,7 +162,7 @@ export default function GenerateQuizPage() {
             {planState.status === "error"
               ? "Muat ulang halaman ini sebentar lagi. Kalau masih gagal, buka halaman paket dan tagihan."
               : noPlan
-                ? "Pilih paket dulu supaya bisa membuat kuis dari materi PDF."
+                ? "Pilih paket dulu supaya bisa membuat kuis dari materi PDF atau foto."
                 : "Perpanjang atau naikkan paket supaya bisa membuat kuis lagi."}
           </p>
           <Link href="/dashboard/billing" className="btn-primary mt-6 w-full sm:w-auto">
@@ -163,7 +180,14 @@ export default function GenerateQuizPage() {
   const overLimit = maxQuestions !== null && totalQuestions > maxQuestions;
 
   const errors = {
-    file: !file ? "Pilih file PDF materi dulu." : "",
+    file:
+      materialKind === "pdf"
+        ? !file
+          ? "Pilih file PDF materi dulu."
+          : ""
+        : photos.length === 0
+          ? "Pilih minimal 1 foto halaman materi."
+          : "",
     title: !title.trim() ? "Tulis judul kuis." : "",
     pilgan: quizType !== "isian_singkat" && !inRange(pilganCount, 1, Number.MAX_SAFE_INTEGER) ? "Isi minimal 1 soal." : "",
     isian: quizType !== "pilihan_ganda" && !inRange(isianCount, 1, Number.MAX_SAFE_INTEGER) ? "Isi minimal 1 soal." : "",
@@ -205,8 +229,37 @@ export default function GenerateQuizPage() {
     setFile(selected);
   };
 
+  const selectPhotos = async (selected: FileList | null) => {
+    setPhotoError("");
+    if (!selected || selected.length === 0) return;
+    const slots = MAX_MATERIAL_PHOTOS - photos.length;
+    const picked = Array.from(selected).slice(0, slots);
+    if (selected.length > slots) {
+      setPhotoError(`Maksimal ${MAX_MATERIAL_PHOTOS} foto. Hanya ${picked.length} foto pertama yang ditambahkan.`);
+    }
+    if (picked.length === 0) return;
+
+    setPreparingPhotos(true);
+    try {
+      const compressed = await Promise.all(picked.map(compressPhoto));
+      setPhotos((current) => [...current, ...compressed.map((photo) => ({ file: photo, url: URL.createObjectURL(photo) }))]);
+    } catch (err) {
+      setPhotoError(err instanceof PhotoReadError ? err.message : "Foto belum bisa diproses. Coba pilih foto lain.");
+    } finally {
+      setPreparingPhotos(false);
+    }
+  };
+
+  const removePhoto = (index: number) => {
+    setPhotoError("");
+    setPhotos((current) => {
+      URL.revokeObjectURL(current[index].url);
+      return current.filter((_, i) => i !== index);
+    });
+  };
+
   const handleGenerate = async () => {
-    if (!file || !stepValid[0] || !stepValid[1]) return;
+    if (!stepValid[0] || !stepValid[1]) return;
     setSubmitError("");
     setDone(false);
     setLoading(true);
@@ -218,7 +271,8 @@ export default function GenerateQuizPage() {
 
     try {
       const formData = new FormData();
-      formData.append("file", file);
+      if (materialKind === "pdf" && file) formData.append("file", file);
+      if (materialKind === "photos") photos.forEach((photo) => formData.append("photos", photo.file));
       formData.append("title", title.trim());
       formData.append("type", quizType);
       formData.append("difficulty", difficulty);
@@ -245,7 +299,7 @@ export default function GenerateQuizPage() {
 
   const fieldError = (key: keyof typeof errors) => (showErrors && errors[key] ? errors[key] : undefined);
   const summaryRows = [
-    { label: "Materi", value: file?.name ?? "" },
+    { label: "Materi", value: materialKind === "pdf" ? file?.name ?? "" : `${photos.length} foto halaman` },
     { label: "Judul", value: title.trim() },
     { label: "Jenis soal", value: QUIZ_TYPE_LABELS[quizType] },
     { label: "Jumlah soal", value: `${totalQuestions} soal` },
@@ -272,63 +326,169 @@ export default function GenerateQuizPage() {
 
         {step === 0 && (
           <div className="mt-5">
-            <p className="text-base text-muted">Pilih materi pelajaran dalam bentuk PDF. Smartify menyusun soal dari isinya.</p>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/pdf,.pdf"
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={(e) => {
-                selectFile(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-            {file ? (
-              <div className="mt-5 flex flex-col gap-4 rounded-md border border-primary bg-primary-tint p-5 sm:flex-row sm:items-center">
-                <IconPaper className="h-8 w-8 shrink-0 text-primary-strong" aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <p className="break-all text-base font-semibold text-foreground">{file.name}</p>
-                  <p className="text-base text-muted">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
-                </div>
-                <button type="button" onClick={() => fileInputRef.current?.click()} className="btn-outline w-full sm:w-auto">
-                  Ganti file
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={(e) => {
-                  e.preventDefault();
-                  setIsDragging(false);
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setIsDragging(false);
-                  selectFile(e.dataTransfer.files[0]);
-                }}
-                aria-describedby={fieldError("file") || fileError ? "file-error" : "file-hint"}
-                className={`focus-ring mt-5 flex w-full flex-col items-center rounded-md border-2 border-dashed px-6 py-10 text-center transition-colors ${
-                  isDragging ? "border-primary bg-primary-tint" : "border-field-border hover:border-primary"
-                }`}
-              >
-                <IconUpload className="h-8 w-8 text-primary-strong" aria-hidden="true" />
-                <span className="mt-3 text-lg font-semibold text-foreground">Pilih file PDF</span>
-                <span id="file-hint" className="mt-1 text-base text-muted">
-                  Atau tarik file ke kotak ini. Maksimal 10 MB.
-                </span>
-              </button>
-            )}
-            {(fileError || fieldError("file")) && <FieldError id="file-error" message={fileError || errors.file} />}
-            <p className="mt-5 text-base text-muted">
-              Hasil paling bagus dari PDF berisi teks, bukan hasil foto atau pindaian.
+            <p className="text-base text-muted">
+              Pilih materi pelajaran dari file PDF atau foto halaman buku. Smartify menyusun soal dari isinya.
             </p>
+            <fieldset className="mt-5">
+              <legend className="sr-only">Bentuk materi</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <ChoiceCard
+                  name="material"
+                  value="pdf"
+                  checked={materialKind === "pdf"}
+                  onSelect={() => setMaterialKind("pdf")}
+                  title="File PDF"
+                  description="Materi yang sudah berbentuk file."
+                />
+                <ChoiceCard
+                  name="material"
+                  value="photos"
+                  checked={materialKind === "photos"}
+                  onSelect={() => setMaterialKind("photos")}
+                  title="Foto halaman buku"
+                  description={`Foto dari buku cetak, maksimal ${MAX_MATERIAL_PHOTOS} halaman.`}
+                />
+              </div>
+            </fieldset>
+            {materialKind === "pdf" ? (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onChange={(e) => {
+                    selectFile(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                {file ? (
+                  <div className="mt-5 flex flex-col gap-4 rounded-md border border-primary bg-primary-tint p-5 sm:flex-row sm:items-center">
+                    <IconPaper className="h-8 w-8 shrink-0 text-primary-strong" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <p className="break-all text-base font-semibold text-foreground">{file.name}</p>
+                      <p className="text-base text-muted">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                    </div>
+                    <button type="button" onClick={() => fileInputRef.current?.click()} className="btn-outline w-full sm:w-auto">
+                      Ganti file
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragging(true);
+                    }}
+                    onDragLeave={(e) => {
+                      e.preventDefault();
+                      setIsDragging(false);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDragging(false);
+                      selectFile(e.dataTransfer.files[0]);
+                    }}
+                    aria-describedby={fieldError("file") || fileError ? "file-error" : "file-hint"}
+                    className={`focus-ring mt-5 flex w-full flex-col items-center rounded-md border-2 border-dashed px-6 py-10 text-center transition-colors ${
+                      isDragging ? "border-primary bg-primary-tint" : "border-field-border hover:border-primary"
+                    }`}
+                  >
+                    <IconUpload className="h-8 w-8 text-primary-strong" aria-hidden="true" />
+                    <span className="mt-3 text-lg font-semibold text-foreground">Pilih file PDF</span>
+                    <span id="file-hint" className="mt-1 text-base text-muted">
+                      Atau tarik file ke kotak ini. Maksimal 10 MB.
+                    </span>
+                  </button>
+                )}
+                {(fileError || fieldError("file")) && <FieldError id="file-error" message={fileError || errors.file} />}
+                <p className="mt-5 text-base text-muted">
+                  Hasil paling bagus dari PDF berisi teks. Kalau PDF-nya hasil scan, pilih Foto halaman buku.
+                </p>
+              </>
+            ) : (
+              <>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onChange={(e) => {
+                    void selectPhotos(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+                {photos.length > 0 && (
+                  <>
+                    <p className="mt-5 text-base font-semibold text-foreground">
+                      {photos.length} dari {MAX_MATERIAL_PHOTOS} foto
+                    </p>
+                    <ol className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5">
+                      {photos.map((photo, index) => (
+                        <li key={photo.url} className="relative overflow-hidden rounded-md border border-border bg-soft">
+                          <Image
+                            src={photo.url}
+                            alt={`Halaman ${index + 1}`}
+                            width={240}
+                            height={320}
+                            unoptimized
+                            className="aspect-[3/4] w-full object-cover"
+                          />
+                          <span className="absolute left-1.5 top-1.5 rounded-sm bg-card px-1.5 text-sm font-semibold text-foreground">
+                            {index + 1}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removePhoto(index)}
+                            aria-label={`Hapus foto halaman ${index + 1}`}
+                            className="focus-ring absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-md bg-card text-foreground hover:text-danger-text"
+                          >
+                            <IconClose className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                )}
+                {photos.length < MAX_MATERIAL_PHOTOS &&
+                  (photos.length === 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      disabled={preparingPhotos}
+                      aria-describedby={fieldError("file") || photoError ? "photo-error" : "photo-hint"}
+                      className="focus-ring mt-5 flex w-full flex-col items-center rounded-md border-2 border-dashed border-field-border px-6 py-10 text-center transition-colors hover:border-primary"
+                    >
+                      <IconUpload className="h-8 w-8 text-primary-strong" aria-hidden="true" />
+                      <span className="mt-3 text-lg font-semibold text-foreground">
+                        {preparingPhotos ? "Menyiapkan foto..." : "Pilih foto"}
+                      </span>
+                      <span id="photo-hint" className="mt-1 text-base text-muted">
+                        Ambil dari kamera atau galeri. Satu halaman per foto.
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      disabled={preparingPhotos}
+                      className="btn-outline mt-4 w-full sm:w-auto"
+                    >
+                      {preparingPhotos ? "Menyiapkan foto..." : "Tambah foto"}
+                    </button>
+                  ))}
+                {(photoError || fieldError("file")) && <FieldError id="photo-error" message={photoError || errors.file} />}
+                <p className="mt-5 text-base text-muted">
+                  Foto tegak lurus dengan cahaya cukup, dan pastikan seluruh tulisan di halaman terlihat jelas.
+                </p>
+              </>
+            )}
           </div>
         )}
 
