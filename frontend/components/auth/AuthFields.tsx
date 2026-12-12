@@ -92,9 +92,17 @@ export function PasswordField({ id, label, icon, labelAction, hint, ...inputProp
   );
 }
 
-export function AuthSubmitButton({ loading, children }: { loading: boolean; children: ReactNode }) {
+export function AuthSubmitButton({
+  loading,
+  disabled = false,
+  children,
+}: {
+  loading: boolean;
+  disabled?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <button type="submit" disabled={loading} className="btn-primary w-full">
+    <button type="submit" disabled={loading || disabled} className="btn-primary w-full">
       {loading ? "Memproses..." : children}
     </button>
   );
@@ -132,8 +140,4 @@ export function AuthTextLink({ href, children }: { href: string; children: React
       {children}
     </Link>
   );
-}
-
-export function AuthFooter({ children }: { children: ReactNode }) {
-  return <p className="mt-7 text-center text-sm text-muted">{children}</p>;
 }

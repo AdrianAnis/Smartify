@@ -6,7 +6,7 @@ import Link from "next/link";
 import { MailIcon } from "lucide-react";
 import { onPasswordResetComplete } from "@/lib/auth/password-reset-broadcast";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AuthAlert, AuthField, AuthFooter, AuthTextLink } from "@/components/auth/AuthFields";
+import { AuthAlert, AuthField, AuthSubmitButton, AuthTextLink } from "@/components/auth/AuthFields";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -48,6 +48,13 @@ export default function ForgotPasswordPage() {
       formDescription={
         sent ? undefined : "Masukkan email yang terdaftar. Kami kirimkan tautan aman untuk membuat password baru."
       }
+      footer={
+        sent ? undefined : (
+          <>
+            Ingat password kamu? <AuthTextLink href="/auth/login">Masuk</AuthTextLink>
+          </>
+        )
+      }
     >
       {!sent ? (
         <>
@@ -57,7 +64,6 @@ export default function ForgotPasswordPage() {
             <AuthField
               id="email"
               label="Email"
-              icon={MailIcon}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -66,14 +72,8 @@ export default function ForgotPasswordPage() {
               required
             />
 
-            <button type="submit" disabled={loading} className="btn-primary w-full">
-              {loading ? "Mengirim..." : "Kirim tautan reset"}
-            </button>
+            <AuthSubmitButton loading={loading}>Kirim tautan reset</AuthSubmitButton>
           </form>
-
-          <AuthFooter>
-            Ingat password kamu? <AuthTextLink href="/auth/login">Masuk</AuthTextLink>
-          </AuthFooter>
         </>
       ) : (
         <div role="status">

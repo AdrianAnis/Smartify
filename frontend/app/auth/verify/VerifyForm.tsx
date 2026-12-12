@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AuthAlert, AuthTextLink } from "@/components/auth/AuthFields";
+import { AuthAlert, AuthSubmitButton, AuthTextLink } from "@/components/auth/AuthFields";
 
 interface VerifyFormProps {
   emailParam: string;
@@ -116,6 +116,7 @@ export default function VerifyForm({ emailParam: email }: VerifyFormProps) {
           masuk atau folder spam.
         </>
       }
+      footer={<AuthTextLink href="/auth/login">Kembali ke halaman masuk</AuthTextLink>}
     >
       {error && <AuthAlert tone="error">{error}</AuthAlert>}
       {success && <AuthAlert tone="success">{success}</AuthAlert>}
@@ -145,24 +146,20 @@ export default function VerifyForm({ emailParam: email }: VerifyFormProps) {
           </div>
         </fieldset>
 
-        <button type="submit" disabled={loading} className="btn-primary w-full">
-          {loading ? "Memproses..." : "Verifikasi email"}
-        </button>
+        <AuthSubmitButton loading={loading}>Verifikasi email</AuthSubmitButton>
       </form>
 
-      <div className="mt-7 flex flex-col items-center gap-2 text-sm text-muted">
+      <p className="mt-6 text-center text-sm text-muted">
+        Belum menerima kode?{" "}
         <button
           type="button"
           onClick={handleResendCode}
           disabled={loading}
-          className="focus-ring min-h-11 rounded-md px-3 font-semibold text-primary-strong underline-offset-4 hover:underline disabled:opacity-50"
+          className="focus-ring inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-primary-strong underline-offset-4 hover:underline disabled:opacity-50"
         >
           Kirim ulang kode
         </button>
-        <p>
-          <AuthTextLink href="/auth/login">Kembali ke halaman masuk</AuthTextLink>
-        </p>
-      </div>
+      </p>
     </AuthLayout>
   );
 }

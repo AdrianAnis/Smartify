@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { LockIcon } from "lucide-react";
 import { broadcastPasswordResetComplete } from "@/lib/auth/password-reset-broadcast";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AuthAlert, AuthFooter, AuthTextLink, PasswordField } from "@/components/auth/AuthFields";
+import { AuthAlert, AuthSubmitButton, AuthTextLink, PasswordField } from "@/components/auth/AuthFields";
 
 interface ResetPasswordFormProps {
   token: string;
@@ -61,6 +60,11 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     <AuthLayout
       formTitle="Atur password baru"
       formDescription="Setelah diubah, akun kamu akan keluar dari semua perangkat."
+      footer={
+        <>
+          Ingat password kamu? <AuthTextLink href="/auth/login">Masuk</AuthTextLink>
+        </>
+      }
     >
       {!token ? (
         <>
@@ -78,35 +82,29 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
             <PasswordField
               id="password"
               label="Password baru"
-              icon={LockIcon}
+              hint="Minimal 8 karakter."
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimal 8 karakter"
               autoComplete="new-password"
+              minLength={8}
               required
             />
 
             <PasswordField
               id="confirmPassword"
               label="Konfirmasi password baru"
-              icon={LockIcon}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Ulangi password baru"
               autoComplete="new-password"
               required
             />
 
-            <button type="submit" disabled={loading || !!success} className="btn-primary w-full">
-              {loading ? "Menyimpan..." : "Simpan password baru"}
-            </button>
+            <AuthSubmitButton loading={loading} disabled={!!success}>
+              Simpan password baru
+            </AuthSubmitButton>
           </form>
         </>
       )}
-
-      <AuthFooter>
-        Ingat password kamu? <AuthTextLink href="/auth/login">Masuk</AuthTextLink>
-      </AuthFooter>
     </AuthLayout>
   );
 }
