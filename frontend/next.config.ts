@@ -13,6 +13,7 @@ const backendUrl = process.env.BACKEND_URL ?? "http://localhost:8080";
 const nextConfig: NextConfig = {
   output: "standalone",
   agentRules: false,
+  experimental: { agentUpgrade: false },
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

@@ -109,6 +109,7 @@ export default function VerifyForm({ emailParam: email }: VerifyFormProps) {
 
   return (
     <AuthLayout
+      showcase
       formTitle="Verifikasi email"
       formDescription={
         <>

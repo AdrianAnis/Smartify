@@ -45,6 +45,7 @@ export default function LoginForm({ redirectTo, initialError = "" }: LoginFormPr
 
   return (
     <AuthLayout
+      showcase
       formTitle="Masuk ke Smartify"
       formDescription="Lanjutkan menyusun dan menjalankan kuis untuk kelasmu."
       footer={

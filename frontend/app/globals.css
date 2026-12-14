@@ -11,6 +11,7 @@
   --primary-deep: #0052bd;
   --primary-tint: #e7f3fe;
   --primary-foreground: #ffffff;
+  --secondary: #f59e0b;
   --hero: #eaf5fe;
   --soft: #f7fbff;
   --muted: #475569;
@@ -44,6 +45,7 @@
   --color-primary-strong: var(--primary-strong);
   --color-primary-deep: var(--primary-deep);
   --color-primary-tint: var(--primary-tint);
+  --color-secondary: var(--secondary);
   --color-hero: var(--hero);
   --color-soft: var(--soft);
   --color-field-border: var(--field-border);

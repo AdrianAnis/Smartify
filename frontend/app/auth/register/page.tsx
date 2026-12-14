@@ -50,6 +50,7 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout
+      showcase
       formTitle="Buat akun guru"
       formDescription="Satu akun untuk menyusun kuis, menjalankannya di kelas, dan membaca hasilnya."
       footer={

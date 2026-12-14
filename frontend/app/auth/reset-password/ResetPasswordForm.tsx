@@ -58,6 +58,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
   return (
     <AuthLayout
+      showcase
       formTitle="Atur password baru"
       formDescription="Setelah diubah, akun kamu akan keluar dari semua perangkat."
       footer={

@@ -44,6 +44,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout
+      showcase
       formTitle={sent ? undefined : "Atur ulang password"}
       formDescription={
         sent ? undefined : "Masukkan email yang terdaftar. Kami kirimkan tautan aman untuk membuat password baru."
