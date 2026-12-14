@@ -27,7 +27,7 @@ export function WaveBackground() {
       >
         <defs>
           <linearGradient id="ribbon-a" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#2a9edd" stopOpacity="0.55" />
+            <stop offset="0%" stopColor="#15a9fb" stopOpacity="0.55" />
             <stop offset="45%" stopColor="#7fb6ff" stopOpacity="0.3" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
           </linearGradient>

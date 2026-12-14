@@ -12,7 +12,7 @@ export function LandingFooter() {
                 src="/logo_smartify.svg"
                 alt="Smartify"
                 width={130}
-                height={32}
+                height={30}
               />
             </Link>
             <p>

@@ -22,7 +22,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
           {collapsed ? (
             <Image src="/icon_smartify.svg" alt="Smartify, ke Beranda" width={32} height={32} priority className="h-8 w-8" />
           ) : (
-            <Image src="/logo_smartify.svg" alt="Smartify, ke Beranda" width={112} height={27} priority className="h-[27px] w-auto" />
+            <Image src="/logo_smartify.svg" alt="Smartify, ke Beranda" width={116} height={27} priority className="h-[27px] w-auto" />
           )}
         </Link>
       </div>

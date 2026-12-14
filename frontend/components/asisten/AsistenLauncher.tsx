@@ -72,7 +72,7 @@ export function AsistenLauncher({ open, onOpenChange, width, onWidthChange, onRe
           type="button"
           onClick={() => onOpenChange(true)}
           aria-haspopup="dialog"
-          className="focus-ring fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-md border border-primary-strong bg-primary-strong px-4 text-base font-semibold text-primary-foreground shadow-[0_12px_28px_-12px_rgba(15,74,110,0.6)] transition-colors hover:bg-[#0f4a6e] lg:bottom-6 lg:right-6"
+          className="focus-ring fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-md border border-primary-strong bg-primary-strong px-4 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-deep lg:bottom-6 lg:right-6"
         >
           <IconAssistant className="h-5 w-5" aria-hidden="true" />
           Asisten

@@ -25,7 +25,7 @@ export function ActionCard({
   return (
     <article
       className={`flex flex-col rounded-md border bg-card p-5 sm:p-6 ${
-        primary ? "border-primary shadow-[0_16px_40px_-24px_rgba(27,118,173,.45)]" : "border-border"
+        primary ? "border-primary shadow-[0_16px_40px_-24px_rgba(10,133,238,.45)]" : "border-border"
       }`}
     >
       <div className="flex items-start gap-4">
