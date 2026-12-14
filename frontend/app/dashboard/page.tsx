@@ -11,6 +11,7 @@ import { usePlanSummary, type PlanSummary } from "@/lib/subscription/use-plan-su
 import { PLAN_BY_CODE, formatEndsAt } from "@/lib/subscription/plans";
 import { useAttention } from "@/lib/dashboard/use-attention";
 import type { AttentionEntry } from "@/lib/dashboard/attention";
+import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 
 const RECENT_LIMIT = 5;
 const LOW_QUOTA_THRESHOLD = 2;
@@ -131,7 +132,7 @@ function UpgradeCard() {
           <ul className="mt-3 space-y-1.5 text-base text-foreground">
             <li>{pro.generatePerPeriod} kuis per bulan, sampai {pro.maxQuestionsPerGenerate} soal per kuis</li>
             <li>Soal campuran pilihan ganda dan isian, tingkat sulit</li>
-            <li>Kisi-kisi, remedial otomatis, dan pemeriksaan lembar jawaban kertas</li>
+            <li>{PAPER_CHECK_ENABLED ? "Kisi-kisi, remedial otomatis, dan pemeriksaan lembar jawaban kertas" : "Kisi-kisi dan remedial otomatis"}</li>
           </ul>
         </div>
         <Link href="/payment/checkout?paket=pro_monthly" className="btn-outline w-full shrink-0 md:w-auto">
@@ -195,7 +196,9 @@ export default function HomePage() {
             Perlu perhatian
           </h2>
           {attentionState.status === "error" && (
-            <p className="mt-3 text-base text-muted">Info pemeriksaan kertas dan remedial belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.</p>
+            <p className="mt-3 text-base text-muted">
+              {PAPER_CHECK_ENABLED ? "Info pemeriksaan kertas dan remedial" : "Info remedial"} belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.
+            </p>
           )}
           {attention.length === 0 ? (
             <p className="mt-3 rounded-md border border-border bg-card px-5 py-4 text-base text-muted">

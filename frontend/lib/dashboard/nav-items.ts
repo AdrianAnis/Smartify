@@ -9,6 +9,7 @@ import {
   IconSettings,
   type IconComponent,
 } from "@/components/icons/SmartifyIcons";
+import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 
 export interface NavItem {
   name: string;
@@ -38,7 +39,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { name: "Kisi-kisi", href: "/dashboard/kisi-kisi", icon: IconBlueprint, exact: false },
       { name: "Remedial", href: "/dashboard/remedial", icon: IconRemedial, exact: false },
-      { name: "Pemeriksaan kertas", href: "/dashboard/pemeriksaan-kertas", icon: IconPaperCheck, exact: false },
+      ...(PAPER_CHECK_ENABLED
+        ? [{ name: "Pemeriksaan kertas", href: "/dashboard/pemeriksaan-kertas", icon: IconPaperCheck, exact: false }]
+        : []),
     ],
   },
   {

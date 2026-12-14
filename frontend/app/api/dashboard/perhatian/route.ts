@@ -3,6 +3,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getUserFromRequest } from "@/lib/auth/auth-service";
 import { getActiveSubscription, planHasFeature } from "@/lib/subscription/plans";
 import type { AttentionEntry } from "@/lib/dashboard/attention";
+import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 
 const QUIZ_SCAN_LIMIT = 50;
 
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
       expiredAt: user.expired_at,
       periodStartedAt: user.period_started_at,
     });
-    const canPaper = Boolean(subscription && planHasFeature(subscription.plan, "paperCheck"));
+    const canPaper = PAPER_CHECK_ENABLED && Boolean(subscription && planHasFeature(subscription.plan, "paperCheck"));
     const canRemedial = Boolean(subscription && planHasFeature(subscription.plan, "remedial"));
     if (!canPaper && !canRemedial) return NextResponse.json({ items: [] });
 

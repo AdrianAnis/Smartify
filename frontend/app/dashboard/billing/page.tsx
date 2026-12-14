@@ -8,6 +8,7 @@ import { PlanPickerModal } from "@/components/billing/PlanPickerModal";
 import { formatRupiah } from "@/lib/subscription/plan-features";
 import { formatEndsAt, formatLongDate, periodUnit, resolvePlan } from "@/lib/subscription/plans";
 import { parseNext, type NextPeriod, type QuotaLine } from "@/lib/subscription/use-plan-summary";
+import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 
 interface Transaction {
   internalRef: string;
@@ -250,7 +251,7 @@ export default function BillingPage() {
                 ) : (
                   `${generation.used} generate terpakai periode ini.`
                 )}
-                {plan && plan.paperChecksPerPeriod !== 0 && (
+                {PAPER_CHECK_ENABLED && plan && plan.paperChecksPerPeriod !== 0 && (
                   <span className="mt-2 block">
                     Pemeriksaan kertas: {data.paper.remaining ?? "tanpa batas"} dari {data.paper.limit ?? "tanpa batas"}
                   </span>

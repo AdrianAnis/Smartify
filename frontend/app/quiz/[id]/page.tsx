@@ -30,6 +30,7 @@ import {
 import { EDITABLE_STATUSES } from "@/lib/quiz/editable";
 import type { QuizDetail, QuizSoal } from "@/lib/quiz/types";
 import { DeleteQuizButton } from "./DeleteQuizButton";
+import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 
 type DetailTab = "soal" | "hasil" | "pengaturan";
 
@@ -113,21 +114,25 @@ function buildActions(id: string, kuis: QuizDetail, summary: ResultSummary | nul
   const withKisi = (actions: QuizAction[]) => (kuis.total_soal > 0 ? [...actions, kisiKisi] : actions);
 
   if (kuis.mode_jawaban === "kertas") {
-    const paperCheck: QuizAction = {
-      key: "paper-check",
-      title: "Periksa kertas jawaban",
-      description: "Foto lembar jawaban siswa, Smartify membaca dan menilai setiap nomor untuk kamu tinjau.",
-      actionLabel: "Periksa kertas",
-      icon: IconPaperCheck,
-      href: `/dashboard/pemeriksaan-kertas/${id}`,
-    };
+    const paperCheck: QuizAction[] = PAPER_CHECK_ENABLED
+      ? [
+          {
+            key: "paper-check",
+            title: "Periksa kertas jawaban",
+            description: "Foto lembar jawaban siswa, Smartify membaca dan menilai setiap nomor untuk kamu tinjau.",
+            actionLabel: "Periksa kertas",
+            icon: IconPaperCheck,
+            href: `/dashboard/pemeriksaan-kertas/${id}`,
+          },
+        ]
+      : [];
     if (kuis.status === "draft") {
-      return withKisi([{ ...reviewQuestions, description: "Periksa soal dulu sebelum dicetak untuk kelas." }, paperCheck, downloadPaper]);
+      return withKisi([{ ...reviewQuestions, description: "Periksa soal dulu sebelum dicetak untuk kelas." }, ...paperCheck, downloadPaper]);
     }
-    if (kuis.status === "selesai") return withKisi([viewResult, ...remedial, paperCheck]);
+    if (kuis.status === "selesai") return withKisi([viewResult, ...remedial, ...paperCheck]);
     return withKisi([
       { ...downloadPaper, title: "Cetak soal untuk kelas", description: "Unduh naskah, cetak, lalu bagikan ke siswa." },
-      paperCheck,
+      ...paperCheck,
       reviewQuestions,
     ]);
   }
@@ -262,9 +267,12 @@ function QuestionList({ id, kuis, soal }: { id: string; kuis: QuizDetail; soal: 
 
 function ResultPanel({ id, kuis, summary }: { id: string; kuis: QuizDetail; summary: ResultSummary | null }) {
   if (!summary || summary.finishedStudents === 0) {
+    const paperText = PAPER_CHECK_ENABLED
+      ? "Hasil kuis kertas muncul di sini setelah lembar jawaban diperiksa."
+      : "Kuis kertas dinilai sendiri oleh guru, hasilnya tidak tercatat di sini.";
     const text =
       kuis.mode_jawaban === "kertas"
-        ? "Hasil kuis kertas akan muncul di sini setelah fitur pemeriksaan kertas tersedia."
+        ? paperText
         : "Belum ada siswa yang menyelesaikan kuis ini. Hasil muncul di sini setelah kuis dijalankan di kelas.";
     return <p className="rounded-md border border-border bg-card px-5 py-4 text-base text-muted">{text}</p>;
   }

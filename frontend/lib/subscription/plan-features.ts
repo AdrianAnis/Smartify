@@ -1,5 +1,6 @@
 import { ASISTEN_ENABLED } from "@/lib/asisten/feature";
 import { periodUnit, type PlanDefinition } from "./plans";
+import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 
 export interface PlanFeatureRow {
   label: string;
@@ -48,10 +49,14 @@ export function describePlanFeatures(plan: PlanDefinition): PlanFeatureRow[] {
           },
         ]
       : []),
-    {
-      label: quotaLabel(plan.paperChecksPerPeriod, "Pemeriksa kertas", period),
-      included: plan.paperChecksPerPeriod !== 0,
-    },
+    ...(PAPER_CHECK_ENABLED
+      ? [
+          {
+            label: quotaLabel(plan.paperChecksPerPeriod, "Pemeriksa kertas", period),
+            included: plan.paperChecksPerPeriod !== 0,
+          },
+        ]
+      : []),
   ];
 }
 
