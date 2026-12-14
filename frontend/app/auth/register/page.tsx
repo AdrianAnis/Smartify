@@ -51,8 +51,7 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       showcase
-      formTitle="Buat akun guru"
-      formDescription="Satu akun untuk menyusun kuis, menjalankannya di kelas, dan membaca hasilnya."
+      formTitle="Daftar Sekarang"
       footer={
         <>
           Sudah punya akun? <AuthTextLink href="/auth/login">Masuk</AuthTextLink>
@@ -61,7 +60,7 @@ export default function RegisterPage() {
     >
       {error && <AuthAlert tone="error">{error}</AuthAlert>}
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4 short:space-y-3">
         <AuthField
           id="fullName"
           label="Nama lengkap"

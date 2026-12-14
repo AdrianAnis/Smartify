@@ -32,8 +32,8 @@
 .landing-skip { position: fixed; top: -100px; left: 16px; z-index: 100; padding: 12px 20px; background: var(--lp-dark); color: var(--lp-white); border-radius: var(--lp-r); }
 .landing-skip:focus { top: 16px; }
 
-.landing-page .landing-button { min-height: 48px; padding: 12px 22px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(180deg, var(--lp-light) 0%, var(--lp-dark) 100%); color: var(--lp-white); border: 1px solid var(--lp-dark); border-radius: var(--lp-r); font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background .2s, box-shadow .2s, transform .15s, border-color .2s; }
-.landing-page .landing-button:hover { background: linear-gradient(180deg, var(--lp-light) 0%, var(--lp-dark-hover) 100%); border-color: var(--lp-dark-hover); transform: translateY(-1px); }
+.landing-page .landing-button { min-height: 48px; padding: 12px 22px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: var(--lp-white); border: 1px solid var(--primary); border-radius: var(--lp-r); font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background .2s, box-shadow .2s, transform .15s, border-color .2s; }
+.landing-page .landing-button:hover { background: var(--lp-dark); border-color: var(--lp-dark); transform: translateY(-1px); }
 .landing-page .landing-button:active:not(:disabled) { transform: translateY(1px); }
 .landing-page .landing-button-outline { background: var(--lp-white); color: var(--lp-dark); border: 1px solid var(--lp-light); box-shadow: none; }
 .landing-page .landing-button-outline:hover { background: var(--lp-tint); border-color: var(--lp-dark); color: var(--lp-dark-hover); box-shadow: none; transform: translateY(-1px); }

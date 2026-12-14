@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant short (@media (max-height: 820px));
+
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
@@ -119,13 +121,13 @@ body {
   }
 
   .btn-primary {
-    background: linear-gradient(180deg, var(--primary-light) 0%, var(--primary-strong) 100%);
+    background: var(--primary);
     color: var(--primary-foreground);
-    border: 1px solid var(--primary-strong);
+    border: 1px solid var(--primary);
   }
   .btn-primary:hover:not(:disabled) {
-    background: linear-gradient(180deg, var(--primary) 0%, var(--primary-deep) 100%);
-    border-color: var(--primary-deep);
+    background: var(--primary-strong);
+    border-color: var(--primary-strong);
     transform: translateY(-1px);
   }
   .btn-primary:active:not(:disabled) {

@@ -65,20 +65,11 @@ export function AuthBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" className="h-full w-full">
-        <defs>
-          <radialGradient id="auth-glow">
-            <stop offset="0%" stopColor="var(--secondary)" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="var(--secondary)" stopOpacity="0" />
-          </radialGradient>
-        </defs>
         <g stroke="#ffffff" strokeOpacity="0.14" strokeWidth="1.5">
           <path d="M360-40C340 230 700 420 1480 360" />
           <path d="M390-40C380 210 760 370 1480 300" />
           <path d="M420-40C425 185 820 320 1480 240" />
         </g>
-        <circle cx="70" cy="330" r="70" fill="url(#auth-glow)" />
-        <circle cx="1360" cy="640" r="90" fill="url(#auth-glow)" />
-        <circle cx="620" cy="860" r="120" fill="url(#auth-glow)" />
       </svg>
     </div>
   );
@@ -90,7 +81,7 @@ export function AuthShowcase() {
       <p className="text-[34px] font-bold leading-[1.15] tracking-[-0.02em] xl:text-[40px]">
         Soal tersusun otomatis.
         <br />
-        <span className="text-secondary">Kelas berjalan lebih cerdas.</span>
+        Kelas berjalan lebih cerdas.
       </p>
       <p className="mt-5 max-w-[480px] text-base leading-relaxed text-white/85">
         Buat kuis dari topik atau materi, jalankan langsung di kelas, lalu baca hasil belajar siswa tanpa menghitung manual.

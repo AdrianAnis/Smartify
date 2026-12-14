@@ -23,7 +23,7 @@ interface FieldShellProps {
 function FieldShell({ id, label, labelAction, hint, children }: FieldShellProps) {
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-3">
+      <div className="mb-2 flex items-center justify-between gap-3 short:mb-1">
         <label htmlFor={id} className="text-sm font-semibold text-foreground">
           {label}
         </label>
@@ -31,7 +31,7 @@ function FieldShell({ id, label, labelAction, hint, children }: FieldShellProps)
       </div>
       <div className="relative">{children}</div>
       {hint && (
-        <p id={`${id}-hint`} className="mt-2 text-sm text-muted">
+        <p id={`${id}-hint`} className="mt-2 text-sm text-muted short:mt-1">
           {hint}
         </p>
       )}
@@ -123,7 +123,7 @@ export function AuthAlert({ tone, children }: { tone: "error" | "success"; child
 
 export function AuthDivider({ label }: { label: string }) {
   return (
-    <div className="my-6 flex items-center gap-4 text-sm text-muted">
+    <div className="my-5 flex items-center gap-4 text-sm text-muted short:my-3">
       <span className="h-px flex-1 bg-border" aria-hidden="true" />
       {label}
       <span className="h-px flex-1 bg-border" aria-hidden="true" />
