@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { QuizStatusChip } from "@/components/quiz/QuizStatusChip";
-import { ANSWER_MODE_LABELS } from "@/lib/quiz/labels";
 import { formatQuizDate, type QuizListItem } from "@/lib/dashboard/use-quiz-list";
 
-export const QUIZ_ROW_COLUMNS = "md:grid-cols-[minmax(0,1fr)_96px_168px_72px_124px]";
+export const QUIZ_ROW_COLUMNS = "md:grid-cols-[minmax(0,1fr)_168px_72px_124px]";
 
 export function QuizRowHeader() {
   return (
@@ -12,7 +11,6 @@ export function QuizRowHeader() {
       className={`hidden gap-4 border-b border-border bg-soft px-5 py-3 text-base font-semibold text-muted md:grid ${QUIZ_ROW_COLUMNS}`}
     >
       <span>Judul</span>
-      <span>Jenis</span>
       <span>Status</span>
       <span>Soal</span>
       <span className="text-right">Dibuat</span>
@@ -30,7 +28,6 @@ export function QuizRow({ quiz, href }: { quiz: QuizListItem; href?: string }) {
         {quiz.judul}
       </span>
       <span className="flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-muted md:contents">
-        <span>{ANSWER_MODE_LABELS[quiz.mode_jawaban]}</span>
         <span>
           <QuizStatusChip status={quiz.status} />
         </span>

@@ -99,7 +99,7 @@ export function SheetReview({ detail, sheet, onChange }: SheetReviewProps) {
         </p>
       )}
 
-      <ol className="divide-y divide-border rounded-md border border-border" aria-label="Jawaban per nomor">
+      <ol className="divide-y divide-border rounded-xl border border-border" aria-label="Jawaban per nomor">
         {sheet.nomor.map((item) => {
           const soal = soalById.get(item.soalId);
           return (
@@ -147,14 +147,14 @@ export function SheetReview({ detail, sheet, onChange }: SheetReviewProps) {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {photos.map((url, index) => (
-              <a key={url} href={url} target="_blank" rel="noreferrer" className="focus-ring block rounded-md border border-border">
+              <a key={url} href={url} target="_blank" rel="noreferrer" className="focus-ring block rounded-xl border border-border">
                 <Image
                   unoptimized
                   src={url}
                   alt={`Foto ${index + 1} lembar ${sheet.siswa ?? "tanpa nama"}`}
                   width={600}
                   height={800}
-                  className="aspect-[3/4] h-auto w-full rounded-md bg-soft object-contain"
+                  className="aspect-[3/4] h-auto w-full rounded-xl bg-soft object-contain"
                 />
               </a>
             ))}

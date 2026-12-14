@@ -108,7 +108,7 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
     return (
       <div>
         {header(1)}
-        <div className="mt-8 rounded-md border border-border bg-card px-6 py-12 text-center">
+        <div className="mt-8 rounded-xl border border-border bg-card px-6 py-12 text-center">
           <h2 className="text-lg font-semibold text-foreground">Belum ada nilai siswa di kuis ini</h2>
           <p className="mx-auto mt-2 max-w-md text-base text-muted">Remedial butuh nilai siswa. Pilih kuis lain yang sudah dikerjakan siswa.</p>
         </div>
@@ -151,7 +151,7 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
 
           <fieldset className="mt-5">
             <legend className="sr-only">Daftar siswa</legend>
-            <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
               {data.students.map((student, index) => {
                 const id = `siswa-${index}`;
                 return (
@@ -243,7 +243,7 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
   return (
     <div>
       {header(2)}
-      <section aria-labelledby="settings-title" className="mt-8 rounded-md border border-border bg-card p-5 sm:p-8">
+      <section aria-labelledby="settings-title" className="mt-8 rounded-xl border border-border bg-card p-5 sm:p-8">
         <h2 id="settings-title" className="text-xl font-bold text-foreground">
           Atur soal remedial untuk {selected.size} siswa
         </h2>

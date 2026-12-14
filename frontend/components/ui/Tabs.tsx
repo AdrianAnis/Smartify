@@ -12,10 +12,11 @@ interface TabsProps<T extends string> {
   tabs: TabItem<T>[];
   active: T;
   onChange: (id: T) => void;
+  actions?: ReactNode;
   children: ReactNode;
 }
 
-export function Tabs<T extends string>({ label, tabs, active, onChange, children }: TabsProps<T>) {
+export function Tabs<T extends string>({ label, tabs, active, onChange, actions, children }: TabsProps<T>) {
   const baseId = useId();
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const activeIndex = tabs.findIndex((tab) => tab.id === active);
@@ -37,33 +38,36 @@ export function Tabs<T extends string>({ label, tabs, active, onChange, children
 
   return (
     <div>
-      <div role="tablist" aria-label={label} className="flex overflow-x-auto shadow-[inset_0_-1px_0_var(--border)]">
-        {tabs.map((tab, index) => {
-          const selected = tab.id === active;
-          return (
-            <button
-              key={tab.id}
-              ref={(node) => {
-                buttonRefs.current[index] = node;
-              }}
-              id={`${baseId}-tab-${tab.id}`}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls={`${baseId}-panel`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onChange(tab.id)}
-              onKeyDown={handleKeyDown}
-              className={`focus-ring min-h-12 shrink-0 whitespace-nowrap border-b-2 px-5 text-base transition-colors ${
-                selected
-                  ? "border-primary-strong font-semibold text-foreground"
-                  : "border-transparent font-medium text-muted hover:border-field-border hover:text-foreground"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" aria-label={label} className="flex overflow-x-auto">
+          {tabs.map((tab, index) => {
+            const selected = tab.id === active;
+            return (
+              <button
+                key={tab.id}
+                ref={(node) => {
+                  buttonRefs.current[index] = node;
+                }}
+                id={`${baseId}-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`${baseId}-panel`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => onChange(tab.id)}
+                onKeyDown={handleKeyDown}
+                className={`focus-ring min-h-12 shrink-0 whitespace-nowrap border-b-2 px-5 text-base transition-colors ${
+                  selected
+                    ? "border-primary-strong font-semibold text-foreground"
+                    : "border-transparent font-medium text-muted hover:border-field-border hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+        {actions}
       </div>
       <div
         id={`${baseId}-panel`}

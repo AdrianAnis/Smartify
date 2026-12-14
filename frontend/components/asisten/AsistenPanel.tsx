@@ -33,7 +33,7 @@ export function AsistenPanel({ kuisId, onNavigate }: AsistenPanelProps) {
 
   return (
     <div className="p-5">
-      <div className="rounded-md border border-border bg-hero p-5">
+      <div className="rounded-xl border border-border bg-hero p-5">
         <p className="text-lg font-bold text-foreground">Asisten AI tersedia di paket Pro</p>
         <p className="mt-2 text-base leading-7 text-foreground">{FEATURE_PITCH.asisten}</p>
         {plan.status === "error" && (

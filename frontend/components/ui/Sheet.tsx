@@ -37,7 +37,7 @@ export function Sheet({ open, title, onClose, children, tall = false }: SheetPro
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`absolute inset-x-0 bottom-0 flex flex-col rounded-t-md border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-16px_40px_-20px_rgba(15,23,42,0.35)] ${
+        className={`absolute inset-x-0 bottom-0 flex flex-col rounded-t-xl border-t border-border bg-card pb-[env(safe-area-inset-bottom)] ${
           tall ? "h-[92dvh]" : "max-h-[85dvh]"
         }`}
       >

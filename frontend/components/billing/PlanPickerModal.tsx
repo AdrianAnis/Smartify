@@ -38,7 +38,7 @@ export function PlanPickerModal({ isOpen, onClose, currentPlanId }: PlanPickerMo
         role="dialog"
         aria-modal="true"
         aria-labelledby="plan-picker-title"
-        className="relative max-h-[90dvh] w-full max-w-6xl overflow-y-auto rounded-md border border-border bg-card shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)]"
+        className="relative max-h-[90dvh] w-full max-w-6xl overflow-y-auto rounded-xl border border-border bg-card"
       >
         <div className="brand-dots flex items-start justify-between gap-4 border-b border-border px-5 py-6 sm:px-8">
           <div>

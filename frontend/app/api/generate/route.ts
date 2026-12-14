@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { QUIZ_TITLE_MAX_LENGTH } from "@/lib/quiz/editable";
 import { getUserFromRequest } from "@/lib/auth/auth-service";
 import { checkRateLimit, rulesFor, tooManyRequests } from "@/lib/auth/rate-limit";
 import { extractPdfText } from "@/lib/ai/pdf-text";
@@ -16,7 +17,6 @@ import {
   type QuizType,
 } from "@/lib/quiz/generate-questions";
 import { createQuizWithQuestions } from "@/lib/quiz/create-quiz";
-import { isAnswerMode } from "@/lib/quiz/labels";
 import { getActiveSubscription } from "@/lib/subscription/plans";
 import { QuotaLimitError, runWithGenerationQuota } from "@/lib/subscription/quota.server";
 import { MAX_MATERIAL_PHOTOS, MAX_MATERIAL_PHOTO_BYTES } from "@/lib/quiz/material-photos";
@@ -82,11 +82,10 @@ export async function POST(request: NextRequest) {
     const kkm = toInt(formData.get("kkm"));
     let pilganCount = toInt(formData.get("pilganCount"));
     let isianCount = toInt(formData.get("isianCount"));
-    const answerMode = formData.get("answerMode") ?? "digital";
 
     const material = await readMaterial(formData);
     if ("error" in material) return badRequest(material.error);
-    if (!title || title.length > 150) {
+    if (!title || title.length > QUIZ_TITLE_MAX_LENGTH) {
       return badRequest("Judul kuis wajib diisi (maksimal 150 karakter)");
     }
     if (!QUIZ_TYPES.includes(type)) return badRequest("Jenis soal tidak valid");
@@ -97,7 +96,6 @@ export async function POST(request: NextRequest) {
       return badRequest("Durasi harus 1 sampai 180 menit");
     }
     if (!(kkm >= 0 && kkm <= 100)) return badRequest("KKM harus 0 sampai 100");
-    if (!isAnswerMode(answerMode)) return badRequest("Pilih cara siswa menjawab: di HP/laptop atau di kertas");
 
     if (type === "pilihan_ganda") isianCount = 0;
     if (type === "isian_singkat") pilganCount = 0;
@@ -172,7 +170,6 @@ export async function POST(request: NextRequest) {
         guruId: user.user_id,
         title,
         type,
-        answerMode,
         difficulty,
         durasiMenit,
         kkm,

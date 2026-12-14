@@ -189,19 +189,15 @@ export function TeacherMonitorClient({
     <div className="space-y-6">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-              Monitor kuis
-            </p>
+          <h1 className="line-clamp-1 text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{kuis.judul}</h1>
+          <div className="mt-2 flex items-center gap-3">
+            <p className="text-base text-muted">Monitor kuis</p>
             {isQuizEnded && (
               <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
                 Sesi berakhir
               </span>
             )}
           </div>
-          <h1 className="mt-1 line-clamp-1 text-2xl font-bold tracking-tight text-gray-900">
-            {kuis.judul}
-          </h1>
         </div>
 
         <div className="flex items-center gap-4">
@@ -221,7 +217,7 @@ export function TeacherMonitorClient({
           {isQuizEnded ? (
             <Link
               href={`/quiz/${kuisId}/result`}
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex h-12 items-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <Trophy className="h-4 w-4" />
               Buka laporan hasil
@@ -234,7 +230,7 @@ export function TeacherMonitorClient({
                 setEndDialogOpen(true);
               }}
               id="btn-akhiri-kuis"
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-danger-strong px-6 text-base font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
+              className="inline-flex h-12 items-center gap-2 rounded-md bg-danger-strong px-6 text-base font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
             >
               <StopCircle className="h-4 w-4" />
               Akhiri kuis
@@ -243,7 +239,7 @@ export function TeacherMonitorClient({
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-y-6 rounded-xl bg-card p-6 shadow-sm sm:grid-cols-4 sm:gap-y-0">
+      <dl className="grid grid-cols-2 gap-y-6 rounded-xl bg-card p-6 border border-border sm:grid-cols-4 sm:gap-y-0">
         {statItems.map((item, index) => (
           <div
             key={item.label}
@@ -260,7 +256,7 @@ export function TeacherMonitorClient({
         ))}
       </dl>
 
-      <div className="overflow-hidden rounded-xl bg-card shadow-sm">
+      <div className="overflow-hidden rounded-xl bg-card border border-border">
         <div className="flex items-center justify-between gap-2 px-6 py-5">
           <h2 className="text-base font-semibold text-gray-900">Progres siswa</h2>
           <span className="text-xs text-gray-400">Diperbarui otomatis</span>
@@ -347,11 +343,11 @@ export function TeacherMonitorClient({
                               {Number.isInteger(p.score) ? p.score : Number(p.score.toFixed(1))}
                             </span>
                             {p.statusKelulusan === "lulus" ? (
-                              <span className="rounded-xl bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-text">
+                              <span className="rounded-md bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-text">
                                 Lulus
                               </span>
                             ) : (
-                              <span className="rounded-xl bg-danger-subtle px-2 py-0.5 text-xs font-semibold text-danger-text">
+                              <span className="rounded-md bg-danger-subtle px-2 py-0.5 text-xs font-semibold text-danger-text">
                                 Remedial
                               </span>
                             )}

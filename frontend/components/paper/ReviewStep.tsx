@@ -61,7 +61,7 @@ export function ReviewStep({ detail, onChange, onAddSheets }: ReviewStepProps) {
   return (
     <div className="mt-8 space-y-6">
       {processing && (
-        <section aria-labelledby="progress-title" className="rounded-md border border-border bg-hero p-5 sm:p-6">
+        <section aria-labelledby="progress-title" className="rounded-xl border border-border bg-hero p-5 sm:p-6">
           <h2 id="progress-title" className="text-xl font-bold text-foreground">
             Smartify sedang membaca lembar jawaban
           </h2>
@@ -97,7 +97,7 @@ export function ReviewStep({ detail, onChange, onAddSheets }: ReviewStepProps) {
           )}
         </div>
 
-        <ul className="mt-4 divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+        <ul className="mt-4 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {sheets.map((sheet, index) => {
             const open = openId === sheet.id;
             return (
@@ -142,7 +142,7 @@ export function ReviewStep({ detail, onChange, onAddSheets }: ReviewStepProps) {
       </section>
 
       {!processing && (
-        <section aria-labelledby="save-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
+        <section aria-labelledby="save-title" className="rounded-xl border border-border bg-card p-5 sm:p-6">
           <h2 id="save-title" className="text-xl font-bold text-foreground">
             Simpan hasil ke kuis
           </h2>
@@ -189,7 +189,7 @@ export function ReviewStep({ detail, onChange, onAddSheets }: ReviewStepProps) {
 
 export function SavedPanel({ quizId }: { quizId: string }) {
   return (
-    <section aria-labelledby="saved-title" className="mt-8 rounded-md border border-border bg-card px-6 py-10 text-center">
+    <section aria-labelledby="saved-title" className="mt-8 rounded-xl border border-border bg-card px-6 py-10 text-center">
       <h2 id="saved-title" className="text-xl font-bold text-foreground">
         Hasil pemeriksaan sudah tersimpan
       </h2>

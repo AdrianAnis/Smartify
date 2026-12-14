@@ -32,7 +32,7 @@ export default async function WaitingRoomPage({
   const kuisId = kuis.kuis_id;
 
   if (!["published", "waiting"].includes(kuis.status)) {
-    redirect(`/quiz/${id}/preview`);
+    redirect(`/quiz/${id}`);
   }
 
   const appUrl = process.env.APP_URL ?? "http://localhost:3000";

@@ -164,7 +164,7 @@ export default function StudentWaitingPage({
           jumlahPeserta={jumlahPeserta}
         />
 
-        <div role="status" className="flex items-start gap-3 rounded-md border border-primary! p-4">
+        <div role="status" className="flex items-start gap-3 rounded-xl border border-primary! p-4">
           <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
           <div className="min-w-0">
             <p className="text-base font-semibold text-foreground">Menunggu guru memulai kuis</p>

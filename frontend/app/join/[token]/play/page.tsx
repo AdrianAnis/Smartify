@@ -71,7 +71,7 @@ function QuestionListPanel({
   onClose?: () => void;
 }) {
   return (
-    <section aria-label="Daftar Soal" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <section aria-label="Daftar Soal" className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-card-foreground">Daftar Soal</h3>
@@ -497,7 +497,7 @@ export default function StudentQuizPlayPage({
           </div>
         </header>
         <main className="mx-auto flex w-full max-w-6xl flex-1 items-start gap-6 p-4 sm:p-6">
-          <div className="min-w-0 flex-1 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+          <div className="min-w-0 flex-1 rounded-xl border border-border bg-card p-6 sm:p-8">
             <div className="flex items-center justify-between gap-2">
               <div className="flex gap-2">
                 <Skeleton className="h-5 w-24" />
@@ -513,7 +513,7 @@ export default function StudentQuizPlayPage({
               ))}
             </div>
           </div>
-          <div className="hidden w-72 shrink-0 rounded-2xl border border-border bg-card p-5 shadow-sm lg:block">
+          <div className="hidden w-72 shrink-0 rounded-xl border border-border bg-card p-5 lg:block">
             <Skeleton className="h-5 w-28" />
             <Skeleton className="mt-2 h-3 w-36" />
             <div className="mt-4 grid grid-cols-5 gap-2">
@@ -531,7 +531,7 @@ export default function StudentQuizPlayPage({
   if (error || !kuis || questions.length === 0) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 text-center">
           <AlertCircle className="mx-auto h-12 w-12 text-danger" />
           <h1 className="mt-3 text-lg font-bold text-card-foreground">Gagal Memuat Kuis</h1>
           <p className="mt-2 text-sm text-muted">{error || "Soal tidak tersedia"}</p>
@@ -603,7 +603,7 @@ export default function StudentQuizPlayPage({
             </p>
           )}
 
-          <article className="overflow-hidden rounded-md border border-border bg-card shadow-sm">
+          <article className="overflow-hidden rounded-xl border border-border bg-card">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-primary-tint px-5 py-3 sm:px-8">
               <p className="text-base font-bold text-primary-strong">
                 Soal {currentIndex + 1} dari {questions.length}
@@ -681,7 +681,7 @@ export default function StudentQuizPlayPage({
           {unsavedCount > 0 && (
             <p
               role="status"
-              className="mt-4 flex items-center gap-2 rounded-xl border border-warning/30 bg-warning-subtle px-4 py-3 text-sm text-warning-text"
+              className="mt-4 flex items-center gap-2 rounded-md border border-warning/30 bg-warning-subtle px-4 py-3 text-sm text-warning-text"
             >
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
               {unsavedCount} jawaban belum tersimpan. Periksa koneksi internet, jawaban akan dikirim ulang saat dikumpulkan.
@@ -738,7 +738,7 @@ export default function StudentQuizPlayPage({
             role="dialog"
             aria-modal="true"
             aria-label="Daftar Soal"
-            className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto rounded-t-xl bg-background p-3 shadow-xl sm:max-w-md sm:rounded-xl sm:p-4"
+            className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto rounded-t-xl bg-background p-3 sm:max-w-md sm:rounded-xl sm:p-4"
           >
             <QuestionListPanel
               questions={questions}

@@ -44,7 +44,7 @@ export function AksiCard({ aksi, onChange, onNavigate }: AksiCardProps) {
   const title = aksi.jenis === "buat_kisi_kisi" ? "Buat kisi-kisi" : "Buat kuis remedial";
 
   return (
-    <div className="mt-3 rounded-md border border-field-border bg-card p-4">
+    <div className="mt-3 rounded-xl border border-field-border bg-card p-4">
       <p className="text-base font-semibold text-foreground">{title}</p>
       <p className="mt-1 text-base leading-6 text-foreground">{aksi.ringkasan}</p>
 

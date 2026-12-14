@@ -36,11 +36,6 @@ export type AnswerMode = "digital" | "kertas";
 
 const ANSWER_MODES: AnswerMode[] = ["digital", "kertas"];
 
-export const ANSWER_MODE_LABELS: Record<AnswerMode, string> = {
-  digital: "Digital",
-  kertas: "Kertas",
-};
-
 export function isAnswerMode(value: unknown): value is AnswerMode {
   return typeof value === "string" && (ANSWER_MODES as string[]).includes(value);
 }

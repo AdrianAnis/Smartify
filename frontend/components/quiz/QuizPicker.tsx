@@ -24,7 +24,7 @@ export function QuizPicker({ filter, hrefFor, emptyTitle, emptyDescription }: Qu
   const eligible = state.quizzes.filter(filter);
   if (eligible.length === 0) {
     return (
-      <div className="rounded-md border border-border bg-card px-6 py-12 text-center">
+      <div className="rounded-xl border border-border bg-card px-6 py-12 text-center">
         <h2 className="text-lg font-semibold text-foreground">{emptyTitle}</h2>
         <p className="mx-auto mt-2 max-w-md text-base text-muted">{emptyDescription}</p>
         <Link href="/dashboard/kuis" className="btn-outline mt-6">
@@ -50,7 +50,7 @@ export function QuizPicker({ filter, hrefFor, emptyTitle, emptyDescription }: Qu
         placeholder="Ketik judul kuis"
         className="field-input px-4 sm:max-w-md"
       />
-      <div className="mt-4 overflow-hidden rounded-md border border-border bg-card">
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
         <QuizRowHeader />
         {visible.length === 0 ? (
           <p className="px-5 py-6 text-base text-muted">Tidak ada kuis dengan judul &ldquo;{query.trim()}&rdquo;.</p>

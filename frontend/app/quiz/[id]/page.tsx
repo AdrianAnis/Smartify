@@ -3,41 +3,34 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { ArrowRightIcon } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
-  IconBlueprint,
-  IconCheck,
   IconDevice,
   IconPaper,
   IconPaperCheck,
-  IconQuizzes,
-  IconRemedial,
-  IconResult,
   type IconComponent,
 } from "@/components/icons/SmartifyIcons";
-import { ActionCard } from "@/components/ui/ActionCard";
 import { RemedialRoster } from "@/components/remedial/RemedialRoster";
 import { Tabs } from "@/components/ui/Tabs";
-import { QuestionFigure } from "@/components/quiz/QuestionFigure";
 import { QuizStatusChip } from "@/components/quiz/QuizStatusChip";
+import { QuestionList } from "@/components/quiz/QuestionList";
 import { QuizDetailSkeleton } from "@/components/quiz/QuizDetailSkeleton";
 import {
-  ANSWER_MODE_LABELS,
   DIFFICULTY_LABELS,
-  QUESTION_TYPE_LABELS,
   QUIZ_TYPE_LABELS,
   toAnswerMode,
 } from "@/lib/quiz/labels";
 import { EDITABLE_STATUSES } from "@/lib/quiz/editable";
 import type { QuizDetail, QuizSoal } from "@/lib/quiz/types";
-import { DeleteQuizButton } from "./DeleteQuizButton";
+import { QuizMenu } from "./QuizMenu";
 import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 
-type DetailTab = "soal" | "hasil" | "pengaturan";
+type DetailTab = "soal" | "hasil";
 
 const DETAIL_TABS: { id: DetailTab; label: string }[] = [
   { id: "soal", label: "Soal" },
   { id: "hasil", label: "Hasil" },
-  { id: "pengaturan", label: "Pengaturan" },
 ];
 
 interface ResultSummary {
@@ -50,222 +43,65 @@ interface ResultSummary {
 
 interface QuizAction {
   key: string;
-  title: string;
-  description: string;
   actionLabel: string;
-  icon: IconComponent;
+  icon?: IconComponent;
   href: string;
   download?: boolean;
+  primary?: boolean;
 }
 
-const MAX_ACTIONS = 4;
-
-function buildActions(id: string, kuis: QuizDetail, summary: ResultSummary | null): QuizAction[] {
+function buildQuestionActions(id: string, kuis: QuizDetail): QuizAction[] {
   const base = `/quiz/${id}`;
-  const reviewQuestions: QuizAction = {
-    key: "review",
-    title: "Periksa soal",
-    description: "Baca soal hasil AI, ubah yang kurang pas, lalu setujui.",
-    actionLabel: "Periksa soal",
-    icon: IconQuizzes,
-    href: `${base}/preview`,
-  };
   const downloadPaper: QuizAction = {
     key: "paper",
-    title: "Unduh naskah soal",
-    description: "Dokumen Word berisi semua soal, siap dicetak.",
-    actionLabel: "Unduh naskah (.docx)",
+    actionLabel: "Unduh",
     icon: IconPaper,
     href: `/api/quiz/${id}/export?format=docx`,
     download: true,
   };
-  const viewResult: QuizAction = {
-    key: "result",
-    title: "Lihat hasil kelas",
-    description:
-      summary && summary.finishedStudents > 0
-        ? `${summary.finishedStudents} siswa selesai, rata-rata nilai ${summary.avgScore}.`
-        : "Nilai siswa, soal yang paling banyak salah, dan saran tindak lanjut.",
-    actionLabel: "Buka hasil",
-    icon: IconResult,
-    href: `${base}/result`,
-  };
-  const kisiKisi: QuizAction = {
-    key: "kisi-kisi",
-    title: "Buat kisi-kisi",
-    description: "Indikator dan level kognitif setiap soal, unduh sebagai Word atau Excel.",
-    actionLabel: "Buat kisi-kisi",
-    icon: IconBlueprint,
-    href: `/dashboard/kisi-kisi/${id}`,
-  };
-  const remedial: QuizAction[] =
-    kuis.status === "selesai" && summary && summary.remedialCount > 0
-      ? [
-          {
-            key: "remedial",
-            title: "Buat remedial",
-            description: `${summary.remedialCount} siswa di bawah KKM. Buat soal baru dari topik yang paling banyak salah.`,
-            actionLabel: "Buat remedial",
-            icon: IconRemedial,
-            href: `/dashboard/remedial/${id}`,
-          },
-        ]
-      : [];
-  const withKisi = (actions: QuizAction[]) => (kuis.total_soal > 0 ? [...actions, kisiKisi] : actions);
+  const withKisi = (actions: QuizAction[]): QuizAction[] =>
+    kuis.total_soal > 0 ? [{ key: "kisi-kisi", actionLabel: "Buat kisi-kisi", href: `/dashboard/kisi-kisi/${id}` }, ...actions] : actions;
 
   if (kuis.mode_jawaban === "kertas") {
     const paperCheck: QuizAction[] = PAPER_CHECK_ENABLED
-      ? [
-          {
-            key: "paper-check",
-            title: "Periksa kertas jawaban",
-            description: "Foto lembar jawaban siswa, Smartify membaca dan menilai setiap nomor untuk kamu tinjau.",
-            actionLabel: "Periksa kertas",
-            icon: IconPaperCheck,
-            href: `/dashboard/pemeriksaan-kertas/${id}`,
-          },
-        ]
+      ? [{ key: "paper-check", actionLabel: "Periksa kertas", icon: IconPaperCheck, href: `/dashboard/pemeriksaan-kertas/${id}` }]
       : [];
-    if (kuis.status === "draft") {
-      return withKisi([{ ...reviewQuestions, description: "Periksa soal dulu sebelum dicetak untuk kelas." }, ...paperCheck, downloadPaper]);
-    }
-    if (kuis.status === "selesai") return withKisi([viewResult, ...remedial, ...paperCheck]);
-    return withKisi([
-      { ...downloadPaper, title: "Cetak soal untuk kelas", description: "Unduh naskah, cetak, lalu bagikan ke siswa." },
-      ...paperCheck,
-      reviewQuestions,
-    ]);
+    return withKisi([...paperCheck, downloadPaper]);
   }
 
   switch (kuis.status) {
-    case "draft":
-      return withKisi([reviewQuestions, downloadPaper]);
     case "published":
-      return withKisi([
-        {
-          key: "start",
-          title: "Mulai di kelas",
-          description: "Tampilkan kode dan QR di layar. Siswa bergabung dari HP tanpa perlu akun.",
-          actionLabel: "Buka ruang tunggu",
-          icon: IconDevice,
-          href: `${base}/waiting-room`,
-        },
-        reviewQuestions,
-        downloadPaper,
-      ]);
+      return withKisi([{ key: "start", actionLabel: "Buka ruang tunggu", icon: IconDevice, href: `${base}/waiting-room` }, downloadPaper]);
     case "waiting":
-      return withKisi([
-        {
-          key: "waiting",
-          title: "Ruang tunggu sedang dibuka",
-          description:
-            summary && summary.totalStudents > 0
-              ? `${summary.totalStudents} siswa sudah bergabung. Mulai kuis saat semua siap.`
-              : "Tampilkan kode di layar kelas supaya siswa bisa bergabung.",
-          actionLabel: "Lanjut ke ruang tunggu",
-          icon: IconDevice,
-          href: `${base}/waiting-room`,
-        },
-      ]);
+      return withKisi([{ key: "waiting", actionLabel: "Lanjut ke ruang tunggu", icon: IconDevice, href: `${base}/waiting-room` }]);
     case "ongoing":
-      return withKisi([
-        {
-          key: "monitor",
-          title: "Kuis sedang berjalan",
-          description: "Lihat siapa yang sudah selesai dan siapa yang keluar dari halaman kuis.",
-          actionLabel: "Pantau kelas",
-          icon: IconDevice,
-          href: `${base}/monitor`,
-        },
-      ]);
-    case "selesai":
-      return withKisi([
-        viewResult,
-        ...remedial,
-        {
-          key: "scores",
-          title: "Unduh nilai",
-          description: "File Excel berisi nilai semua siswa, siap disalin ke rapor.",
-          actionLabel: "Unduh nilai (.xlsx)",
-          icon: IconPaper,
-          href: `/api/quiz/${id}/export?format=xlsx`,
-          download: true,
-        },
-      ]);
+      return withKisi([{ key: "monitor", actionLabel: "Pantau kelas", icon: IconDevice, href: `${base}/monitor` }]);
     default:
-      return [reviewQuestions];
+      return withKisi([downloadPaper]);
   }
 }
 
+function buildResultActions(id: string, kuis: QuizDetail, summary: ResultSummary | null): QuizAction[] {
+  if (kuis.status === "draft" || !summary || summary.finishedStudents === 0) return [];
+  const finished = kuis.status === "selesai";
+
+  return [
+    ...(finished && summary.remedialCount > 0
+      ? [{ key: "remedial", actionLabel: "Buat remedial", href: `/dashboard/remedial/${id}` }]
+      : []),
+    ...(finished ? [{ key: "result", actionLabel: "Buka hasil lengkap", href: `/quiz/${id}/result`, primary: true }] : []),
+  ];
+}
+
 function nextStepText(kuis: QuizDetail) {
-  if (kuis.status === "draft") return "Langkah berikutnya: periksa soal, lalu setujui supaya siap dipakai.";
+  if (kuis.status === "draft") return "Periksa soal di bawah, ubah yang kurang pas, lalu tekan Publish Kuis.";
   if (kuis.mode_jawaban === "kertas") return "Siswa menjawab di kertas. Cetak naskah soal untuk kelas.";
-  if (kuis.status === "published") return "Soal sudah disetujui. Buka ruang tunggu saat kelas siap.";
+  if (kuis.status === "published") return "Kuis sudah dipublish. Buka ruang tunggu saat kelas siap.";
   if (kuis.status === "selesai") return "Kuis sudah selesai. Hasil kelas bisa dilihat dan diunduh.";
   return "Kuis sedang berjalan di kelas.";
 }
 
-function QuestionList({ id, kuis, soal }: { id: string; kuis: QuizDetail; soal: QuizSoal[] }) {
-  const editable = EDITABLE_STATUSES.includes(kuis.status);
-
-  if (soal.length === 0) {
-    return <p className="rounded-md border border-border bg-card px-5 py-4 text-base text-muted">Kuis ini belum punya soal.</p>;
-  }
-
-  return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-base text-muted">{soal.length} soal. Jawaban benar ditandai dengan tulisan &ldquo;Kunci&rdquo;.</p>
-        {editable && (
-          <Link href={`/quiz/${id}/preview`} className="btn-outline w-full sm:w-auto">
-            Ubah soal
-          </Link>
-        )}
-      </div>
-      <ol className="space-y-3">
-        {soal.map((item, index) => (
-          <li key={item.public_id} className="rounded-md border border-border bg-card p-5">
-            <p className="text-base font-semibold text-muted">
-              Soal {index + 1}, {QUESTION_TYPE_LABELS[item.tipe_soal] ?? item.tipe_soal}
-            </p>
-            <p className="mt-2 whitespace-pre-line text-lg leading-7 text-foreground">{item.teks_soal}</p>
-            <QuestionFigure src={item.gambar_url} />
-            {item.pilihan.length > 0 ? (
-              <ul className="mt-3 space-y-2">
-                {item.pilihan.map((option, optionIndex) => (
-                  <li
-                    key={option.public_id}
-                    className={`flex items-start gap-3 rounded-md border px-4 py-2.5 text-base ${
-                      option.is_benar ? "border-emerald-600 bg-emerald-50 text-foreground" : "border-border text-foreground"
-                    }`}
-                  >
-                    <span className="font-semibold">{String.fromCharCode(65 + optionIndex)}.</span>
-                    <span className="min-w-0 flex-1">{option.teks_pilihan}</span>
-                    {option.is_benar && (
-                      <span className="flex shrink-0 items-center gap-1 font-semibold text-emerald-800">
-                        <IconCheck className="h-4 w-4" aria-hidden="true" />
-                        Kunci
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              item.kunci_jawaban && (
-                <p className="mt-3 rounded-md border border-emerald-600 bg-emerald-50 px-4 py-2.5 text-base text-foreground">
-                  <span className="font-semibold text-emerald-800">Kunci: </span>
-                  {item.kunci_jawaban.jawaban_text}
-                </p>
-              )
-            )}
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-function ResultPanel({ id, kuis, summary }: { id: string; kuis: QuizDetail; summary: ResultSummary | null }) {
+function ResultPanel({ kuis, summary }: { kuis: QuizDetail; summary: ResultSummary | null }) {
   if (!summary || summary.finishedStudents === 0) {
     const paperText = PAPER_CHECK_ENABLED
       ? "Hasil kuis kertas muncul di sini setelah lembar jawaban diperiksa."
@@ -274,7 +110,7 @@ function ResultPanel({ id, kuis, summary }: { id: string; kuis: QuizDetail; summ
       kuis.mode_jawaban === "kertas"
         ? paperText
         : "Belum ada siswa yang menyelesaikan kuis ini. Hasil muncul di sini setelah kuis dijalankan di kelas.";
-    return <p className="rounded-md border border-border bg-card px-5 py-4 text-base text-muted">{text}</p>;
+    return <p className="text-base text-muted">{text}</p>;
   }
 
   const stats = [
@@ -285,61 +121,72 @@ function ResultPanel({ id, kuis, summary }: { id: string; kuis: QuizDetail; summ
   ];
 
   return (
-    <div>
+    <>
+      <p className="mb-4 text-base text-muted">
+        {kuis.status === "selesai"
+          ? "Ringkasan nilai siswa. Rincian per soal ada di hasil lengkap."
+          : "Nilai sementara, masih bisa berubah sampai kuis selesai."}
+      </p>
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-md border border-border bg-card p-5">
+          <div key={stat.label} className="rounded-xl border border-border bg-card p-5">
             <dt className="text-base text-muted">{stat.label}</dt>
             <dd className="mt-1 text-2xl font-bold tabular-nums text-foreground">{stat.value}</dd>
           </div>
         ))}
       </dl>
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-        {kuis.status === "selesai" && (
-          <Link href={`/quiz/${id}/result`} className="btn-outline w-full sm:w-auto">
-            Buka hasil lengkap
-          </Link>
-        )}
-        <a href={`/api/quiz/${id}/export?format=xlsx`} download className="btn-outline w-full sm:w-auto">
-          Unduh nilai (.xlsx)
-        </a>
-      </div>
-    </div>
+    </>
   );
 }
 
-function SettingsPanel({ id, kuis }: { id: string; kuis: QuizDetail }) {
-  const settings = [
-    { label: "Cara menjawab", value: kuis.mode_jawaban === "kertas" ? "Di kertas" : "Di HP atau laptop" },
+function ActionButtons({ actions }: { actions: QuizAction[] }) {
+  const mainKey = actions.find((action) => action.icon)?.key;
+
+  return actions.map(({ key, actionLabel, icon: Icon, href, download, primary }) => {
+    const variant = primary || key === mainKey ? "btn-primary" : Icon ? "btn-secondary" : "btn-outline";
+    const className = `${variant} w-full sm:w-auto`;
+    const content = (
+      <>
+        {Icon && <Icon className="h-5 w-5" aria-hidden="true" />}
+        {actionLabel}
+      </>
+    );
+    return download ? (
+      <a key={key} href={href} download className={className}>
+        {content}
+      </a>
+    ) : (
+      <Link key={key} href={href} className={className}>
+        {content}
+      </Link>
+    );
+  });
+}
+
+function QuizInfo({ kuis }: { kuis: QuizDetail }) {
+  const items = [
+    { label: "Jumlah soal", value: `${kuis.total_soal} soal` },
     { label: "Jenis soal", value: QUIZ_TYPE_LABELS[kuis.jenis_soal] ?? kuis.jenis_soal },
     { label: "Tingkat kesulitan", value: DIFFICULTY_LABELS[kuis.tingkat_kesulitan] ?? kuis.tingkat_kesulitan },
     { label: "Durasi", value: `${kuis.durasi_menit} menit` },
     { label: "KKM", value: String(kuis.kkm) },
-    { label: "Kode kuis", value: kuis.kode_kuis },
   ];
 
   return (
-    <div className="space-y-6">
-      <dl className="grid grid-cols-1 gap-x-8 gap-y-5 rounded-md border border-border bg-card p-6 sm:grid-cols-2 lg:grid-cols-3">
-        {settings.map((item) => (
-          <div key={item.label}>
-            <dt className="text-base text-muted">{item.label}</dt>
-            <dd className="mt-1 text-lg font-semibold text-foreground">{item.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <section aria-labelledby="delete-title" className="rounded-md border border-danger-border bg-card p-6">
-        <h3 id="delete-title" className="text-lg font-bold text-foreground">
-          Hapus kuis
-        </h3>
-        <p className="mt-1 text-base text-muted">
-          Soal, kunci jawaban, dan hasil siswa ikut terhapus. Kuis yang sedang berjalan tidak bisa dihapus.
-        </p>
-        <div className="mt-4">
-          <DeleteQuizButton id={id} judul={kuis.judul} status={kuis.status} />
+    <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 xl:grid-cols-6 brand-dots rounded-xl border border-border p-5 sm:p-6">
+      <div>
+        <dt className="text-base text-muted">Status</dt>
+        <dd className="mt-1">
+          <QuizStatusChip status={kuis.status} />
+        </dd>
+      </div>
+      {items.map((item) => (
+        <div key={item.label}>
+          <dt className="text-base text-muted">{item.label}</dt>
+          <dd className="mt-1 text-lg font-semibold text-foreground">{item.value}</dd>
         </div>
-      </section>
-    </div>
+      ))}
+    </dl>
   );
 }
 
@@ -352,6 +199,10 @@ export default function QuizDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [tab, setTab] = useState<DetailTab>("soal");
+  const [editing, setEditing] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -383,7 +234,7 @@ export default function QuizDetailPage() {
 
   if (error || !kuis) {
     return (
-      <div className="mx-auto mt-10 max-w-lg rounded-md border border-border bg-card p-8 text-center">
+      <div className="mx-auto mt-10 max-w-lg rounded-xl border border-border bg-card p-8 text-center">
         <h1 className="text-xl font-bold text-foreground">Kuis tidak dapat dibuka</h1>
         <p className="mt-2 text-base text-muted">{error || "Kuis tidak ditemukan"}</p>
         <Link href="/dashboard/kuis" className="btn-primary mt-6">
@@ -393,38 +244,40 @@ export default function QuizDetailPage() {
     );
   }
 
-  const actions = buildActions(id, kuis, summary).slice(0, MAX_ACTIONS);
+  const actions = tab === "soal" ? buildQuestionActions(id, kuis) : buildResultActions(id, kuis, summary);
+  const editable = EDITABLE_STATUSES.includes(kuis.status);
+
+  const handlePublish = async () => {
+    setPublishing(true);
+    setPublishError("");
+    try {
+      const res = await fetch(`/api/quiz/${id}/publish`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setKuis((prev) => (prev ? { ...prev, status: "published" } : prev));
+      setPublishOpen(false);
+    } catch (err) {
+      setPublishError(err instanceof Error ? err.message : "Gagal mempublish kuis");
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   return (
     <div>
       <header>
-        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{kuis.judul}</h1>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-muted">
-          <QuizStatusChip status={kuis.status} />
-          <span>{ANSWER_MODE_LABELS[kuis.mode_jawaban]}</span>
-          <span>{kuis.total_soal} soal</span>
-          <span>{kuis.durasi_menit} menit</span>
-        </div>
-        <p className="mt-4 max-w-2xl text-lg text-foreground">{nextStepText(kuis)}</p>
-      </header>
-
-      <section
-        aria-label="Yang bisa dilakukan"
-        className={`mt-6 grid gap-4 md:grid-cols-2 ${actions.length >= MAX_ACTIONS ? "2xl:grid-cols-4" : "xl:grid-cols-3"}`}
-      >
-        {actions.map((action, index) => (
-          <ActionCard
-            key={action.key}
-            title={action.title}
-            description={action.description}
-            actionLabel={action.actionLabel}
-            icon={action.icon}
-            href={action.href}
-            download={action.download}
-            primary={index === 0}
+        <div className="flex items-center gap-2">
+          <h1 className="min-w-0 text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{kuis.judul}</h1>
+          <QuizMenu
+            id={id}
+            judul={kuis.judul}
+            status={kuis.status}
+            onRenamed={(judul) => setKuis((prev) => (prev ? { ...prev, judul } : prev))}
           />
-        ))}
-      </section>
+        </div>
+        <p className="mt-2 text-base text-muted">{nextStepText(kuis)}</p>
+        <QuizInfo kuis={kuis} />
+      </header>
 
       {kuis.is_remedial && (
         <div className="mt-6">
@@ -433,12 +286,64 @@ export default function QuizDetailPage() {
       )}
 
       <div className="mt-10">
-        <Tabs label="Bagian kuis" tabs={DETAIL_TABS} active={tab} onChange={setTab}>
-          {tab === "soal" && <QuestionList id={id} kuis={kuis} soal={soal} />}
-          {tab === "hasil" && <ResultPanel id={id} kuis={kuis} summary={summary} />}
-          {tab === "pengaturan" && <SettingsPanel id={id} kuis={kuis} />}
+        <Tabs
+          label="Bagian kuis"
+          tabs={DETAIL_TABS}
+          active={tab}
+          onChange={setTab}
+          actions={
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <ActionButtons actions={actions} />
+            </div>
+          }
+        >
+          {tab === "soal" && (
+            <>
+              {!editable && <p className="mb-4 text-base text-muted">Soal tidak bisa diubah karena kuis sudah dibuka untuk siswa.</p>}
+              <QuestionList
+                quizId={id}
+                soal={soal}
+                editable={editable}
+                onEditingChange={setEditing}
+                onChange={(next) => {
+                  setSoal(next);
+                  setKuis((prev) => (prev ? { ...prev, total_soal: next.length } : prev));
+                }}
+              />
+            </>
+          )}
+          {tab === "hasil" && <ResultPanel kuis={kuis} summary={summary} />}
         </Tabs>
       </div>
+
+      {kuis.status === "draft" && soal.length > 0 && !editing && (
+        <div className="fixed inset-x-4 bottom-20 z-20 flex justify-end lg:inset-x-auto lg:bottom-6 lg:right-8">
+          <button
+            type="button"
+            onClick={() => {
+              setPublishError("");
+              setPublishOpen(true);
+            }}
+            className="btn-primary w-full sm:w-auto"
+          >
+            Publish Kuis
+            <ArrowRightIcon className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={publishOpen}
+        tone="primary"
+        title="Publish kuis?"
+        description={`Kuis "${kuis.judul}" dengan ${soal.length} soal akan siap dimainkan. Soal masih bisa diedit sampai ruang tunggu dibuka.`}
+        confirmLabel="Publish"
+        loadingLabel="Mempublish..."
+        loading={publishing}
+        error={publishError}
+        onConfirm={handlePublish}
+        onCancel={() => setPublishOpen(false)}
+      />
     </div>
   );
 }

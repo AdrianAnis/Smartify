@@ -28,7 +28,7 @@ function QuizIllustration() {
             width="236"
             height="32"
             rx="9"
-            fill={option.correct ? "#fef3c7" : "var(--input)"}
+            fill={option.correct ? "var(--secondary-tint)" : "var(--input)"}
             stroke={option.correct ? "var(--secondary)" : "none"}
             strokeWidth="2"
           />

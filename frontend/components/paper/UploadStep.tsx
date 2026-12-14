@@ -113,7 +113,7 @@ export function UploadStep({ detail, quota, onChange, onEditSetup }: UploadStepP
 
   return (
     <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <section aria-labelledby="upload-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
+      <section aria-labelledby="upload-title" className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <h2 id="upload-title" className="text-xl font-bold text-foreground">
           Unggah satu lembar
         </h2>
@@ -204,7 +204,7 @@ export function UploadStep({ detail, quota, onChange, onEditSetup }: UploadStepP
         {full && <p className="mt-3 text-base text-muted">Satu pemeriksaan maksimal {MAX_SHEETS_PER_CHECK} lembar.</p>}
       </section>
 
-      <section aria-labelledby="sheets-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
+      <section aria-labelledby="sheets-title" className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="sheets-title" className="text-xl font-bold text-foreground">
@@ -224,7 +224,7 @@ export function UploadStep({ detail, quota, onChange, onEditSetup }: UploadStepP
             Belum ada lembar. Unggah lembar pertama di sebelah kiri.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-border rounded-md border border-border">
+          <ul className="mt-4 divide-y divide-border rounded-xl border border-border">
             {sheets.map((sheet, index) => (
               <li key={sheet.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">

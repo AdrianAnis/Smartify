@@ -162,7 +162,7 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
     <div>
       <FeatureHeader title="Kisi-kisi" steps={KISI_STEPS} current={1} quizTitle={quiz.judul} changeHref="/dashboard/kisi-kisi" />
 
-      <section aria-labelledby="settings-title" className="mt-8 rounded-md border border-border bg-card p-5 sm:p-8">
+      <section aria-labelledby="settings-title" className="mt-8 rounded-xl border border-border bg-card p-5 sm:p-8">
         <h2 id="settings-title" className="text-xl font-bold text-foreground">
           Atur kisi-kisi untuk {quiz.total_soal} soal
         </h2>
@@ -223,7 +223,7 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
             Kisi-kisi tersimpan
           </h2>
           <p className="mt-1 text-base text-muted">Unduh lagi kapan saja tanpa memakai kuota.</p>
-          <ul className="mt-3 divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+          <ul className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {history.map((item) => (
               <li key={item.id} className="flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>

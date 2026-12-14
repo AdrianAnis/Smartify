@@ -7,7 +7,7 @@ export function KisiTablePreview({ isi, format }: { isi: KisiIsi; format: KisiFo
       role="region"
       aria-label="Tabel kisi-kisi, bisa digeser ke samping"
       tabIndex={0}
-      className="focus-ring overflow-x-auto rounded-md border border-border bg-card"
+      className="focus-ring overflow-x-auto rounded-xl border border-border bg-card"
     >
       <table className="w-full min-w-[720px] border-collapse text-left text-base">
         <thead className="bg-soft">

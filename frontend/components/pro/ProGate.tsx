@@ -36,7 +36,7 @@ export function ProGate({ feature, children }: { feature: ProFeature; children: 
   return (
     <div>
       <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{name}</h1>
-      <section aria-labelledby="pro-gate-title" className="mt-6 rounded-md border border-border bg-hero p-6 sm:p-8">
+      <section aria-labelledby="pro-gate-title" className="mt-6 rounded-xl border border-secondary/20 bg-secondary-tint p-6 sm:p-8">
         <h2 id="pro-gate-title" className="text-xl font-bold text-foreground">
           {name} tersedia di paket Pro
         </h2>
@@ -44,7 +44,7 @@ export function ProGate({ feature, children }: { feature: ProFeature; children: 
         {state.status === "error" && (
           <p className="mt-2 text-base text-muted">Paket kamu belum bisa diperiksa. Muat ulang halaman jika kamu sudah berlangganan Pro.</p>
         )}
-        <Link href="/payment/checkout?paket=pro" className="btn-primary mt-6 w-full sm:w-auto">
+        <Link href="/payment/checkout?paket=pro" className="btn-secondary mt-6 w-full sm:w-auto">
           Lihat paket Pro
         </Link>
       </section>

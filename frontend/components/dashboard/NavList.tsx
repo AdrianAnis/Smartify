@@ -30,15 +30,12 @@ export function NavList({ groups, pathname, collapsed = false, onNavigate }: Nav
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? item.name : undefined}
-                    className={`focus-ring relative flex min-h-12 items-center rounded-md text-base transition-colors ${rowLayout} ${
+                    className={`focus-ring flex min-h-12 items-center rounded-md text-base transition-colors ${rowLayout} ${
                       active
-                        ? "bg-primary-tint font-semibold text-primary-strong"
+                        ? "bg-primary font-semibold text-primary-foreground"
                         : "font-medium text-foreground hover:bg-soft"
                     }`}
                   >
-                    {active && (
-                      <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-r-sm bg-primary-strong" />
-                    )}
                     <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span className={labelClass}>{item.name}</span>
                   </Link>

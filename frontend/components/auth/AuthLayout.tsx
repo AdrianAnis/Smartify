@@ -27,7 +27,7 @@ export function AuthLayout({ children, formTitle, formDescription, footer, showc
 
   const card = (
     <div
-      className={`overflow-hidden border border-border bg-card ${showcase ? "rounded-[16px]" : "rounded-md shadow-[0_1px_2px_rgba(15,23,42,.06),0_16px_40px_-16px_rgba(15,23,42,.22)]"}`}
+      className="overflow-hidden rounded-xl border border-border bg-card"
     >
       <div className={showcase ? "px-6 py-6 sm:px-8 short:py-4" : "p-6 sm:p-8"}>
         {showcase && logo}
@@ -58,7 +58,7 @@ export function AuthLayout({ children, formTitle, formDescription, footer, showc
 
   if (showcase) {
     return (
-      <main className="relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden short:[&_.field-input]:min-h-11 short:[&_.btn-primary]:min-h-11 [&_.field-input]:rounded-[10px] [&_.btn-primary]:rounded-[10px] [&_a.min-h-12]:rounded-[10px] bg-[linear-gradient(160deg,var(--primary-strong)_0%,var(--primary-deep)_45%,#00306e_100%)] px-4 py-4 sm:px-6">
+      <main className="relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden short:[&_.field-input]:min-h-11 short:[&_.btn-primary]:min-h-11 bg-[linear-gradient(160deg,var(--primary-strong)_0%,var(--primary-deep)_45%,#00306e_100%)] px-4 py-4 sm:px-6">
         <AuthBackdrop />
         <div className="relative flex w-full max-w-[1180px] items-center justify-center gap-12 lg:justify-between">
           <AuthShowcase />

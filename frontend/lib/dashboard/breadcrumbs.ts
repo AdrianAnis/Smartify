@@ -6,7 +6,6 @@ export interface Crumb {
 }
 
 const QUIZ_SUBPAGES: Record<string, string> = {
-  preview: "Pratinjau soal",
   "waiting-room": "Ruang tunggu",
   monitor: "Pantau kelas",
   result: "Hasil kuis",

@@ -108,7 +108,6 @@ export async function createRemedialQuiz(input: CreateRemedialInput): Promise<st
       guruId: input.userId,
       title: `Remedial ${kuis.judul}`.slice(0, 150),
       type: remedialQuizType(kuis, pilganCount, isianCount),
-      answerMode: "digital",
       difficulty,
       durasiMenit: kuis.durasi_menit,
       kkm: kuis.kkm,

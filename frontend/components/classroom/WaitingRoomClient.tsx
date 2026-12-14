@@ -186,22 +186,17 @@ export function WaitingRoomClient({
 
   return (
     <div>
-      <div className="mb-6">
+      <div className="mb-4">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-            Ruang tunggu
-          </p>
-          <h1 className="mt-1 line-clamp-1 text-2xl font-bold tracking-tight text-gray-900">
-            {judul}
-          </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            {totalSoal} soal · {durasiMenit} menit · {difficultyLabel}
+          <h1 className="line-clamp-1 text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{judul}</h1>
+          <p className="mt-1 text-base text-muted">
+            Ruang tunggu. {totalSoal} soal, {durasiMenit} menit, {difficultyLabel}.
           </p>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-        <section className="rounded-xl bg-card p-6 shadow-sm sm:p-8">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+        <section className="rounded-xl bg-card p-5 border border-border">
           <div className="flex items-center gap-2 text-primary">
             <ScanLine className="h-5 w-5" />
             <h2 className="text-lg font-bold text-gray-900">Gabung dari HP</h2>
@@ -211,31 +206,31 @@ export function WaitingRoomClient({
             type="button"
             onClick={() => setQrEnlarged(true)}
             aria-label="Perbesar kode QR"
-            className="group mt-6 flex w-full flex-col items-center rounded-xl bg-gray-50 p-5 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group mt-4 flex w-full flex-col items-center rounded-xl bg-soft p-4 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span className="rounded-xl bg-white p-3 shadow-sm">
+            <span className="rounded-xl bg-white p-2.5 border border-border">
               <QRCodeCanvas
                 ref={qrCanvasRef}
                 value={joinUrl}
-                size={232}
+                size={192}
                 level="H"
                 fgColor={qrColor}
                 marginSize={1}
-                imageSettings={{ ...QR_LOGO, height: 44, width: 44 }}
+                imageSettings={{ ...QR_LOGO, height: 36, width: 36 }}
               />
             </span>
-            <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 transition-colors group-hover:text-gray-900">
+            <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 transition-colors group-hover:text-gray-900">
               <Maximize2 className="h-3.5 w-3.5" />
               Klik untuk memperbesar
             </span>
           </button>
 
-          <div className="mt-6 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => void handleCopyLink()}
               id="btn-salin-link"
-              className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gray-100 px-3 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-gray-100 px-3 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {copied ? (
                 <>
@@ -253,7 +248,7 @@ export function WaitingRoomClient({
               type="button"
               onClick={handleDownloadQr}
               id="btn-download-qr"
-              className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gray-100 px-3 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-gray-100 px-3 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Download className="h-4 w-4" />
               Download QR
@@ -261,19 +256,14 @@ export function WaitingRoomClient({
           </div>
         </section>
 
-        <section className="flex flex-col rounded-xl bg-card p-6 shadow-sm sm:p-8">
+        <section className="flex flex-col rounded-xl bg-card p-5 border border-border">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                <Users className="h-6 w-6 text-primary" />
-              </div>
-              <p className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold tabular-nums tracking-tight text-gray-900">
-                  {peserta.length}
-                </span>
-                <span className="text-base font-medium text-gray-500">Siswa bergabung</span>
-              </p>
-            </div>
+            <p className="flex items-baseline gap-2">
+              <span className="text-3xl font-bold tabular-nums tracking-tight text-gray-900">
+                {peserta.length}
+              </span>
+              <span className="text-base font-medium text-gray-500">Siswa bergabung</span>
+            </p>
 
             <div className="flex flex-col items-stretch gap-2 sm:items-end">
               <button
@@ -281,7 +271,7 @@ export function WaitingRoomClient({
                 onClick={handleStart}
                 disabled={isStarting || !hasPeserta}
                 id="btn-mulai-kuis"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isStarting ? (
                   <>
@@ -304,20 +294,20 @@ export function WaitingRoomClient({
           </div>
 
           {startError && (
-            <div className="mt-5 rounded-xl border border-danger-border bg-danger-subtle px-4 py-3 text-sm text-danger-text">
+            <div className="mt-5 rounded-md border border-danger-border bg-danger-subtle px-4 py-3 text-sm text-danger-text">
               {startError}
             </div>
           )}
 
-          <div className="mt-6 flex min-h-[320px] flex-1 rounded-xl bg-gray-50 p-5 sm:p-6">
+          <div className="mt-4 flex min-h-[240px] flex-1 rounded-xl bg-soft p-4 sm:p-5">
             {hasPeserta ? (
               <ul className="flex flex-wrap content-start gap-3">
                 {peserta.map((p) => (
                   <li
                     key={p.peserta_id}
-                    className="group inline-flex animate-[pop-in_220ms_ease-out] items-center gap-2.5 rounded-xl bg-white py-2 pl-2 pr-2 shadow-sm motion-reduce:animate-none"
+                    className="group inline-flex animate-[pop-in_220ms_ease-out] items-center gap-2.5 rounded-xl bg-white py-2 pl-2 pr-2 border border-border motion-reduce:animate-none"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-bold text-primary">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-bold text-primary">
                       {p.nama.charAt(0).toUpperCase()}
                     </span>
                     <span className="max-w-[14rem] truncate text-base font-semibold text-gray-900">
@@ -330,7 +320,7 @@ export function WaitingRoomClient({
                         setKickTarget(p);
                       }}
                       aria-label={`Keluarkan ${p.nama}`}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-danger-subtle hover:text-danger-strong focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger sm:opacity-0 sm:group-hover:opacity-100"
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition-all hover:bg-danger-subtle hover:text-danger-strong focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger sm:opacity-0 sm:group-hover:opacity-100"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -341,7 +331,7 @@ export function WaitingRoomClient({
               <div className="m-auto flex max-w-xs flex-col items-center text-center">
                 <span className="relative mb-5 flex h-16 w-16 items-center justify-center">
                   <span className="absolute inset-0 animate-ping rounded-full bg-primary/15 motion-reduce:animate-none" />
-                  <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
+                  <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-white">
                     <Users className="h-7 w-7 text-primary" />
                   </span>
                 </span>
@@ -371,13 +361,13 @@ export function WaitingRoomClient({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-xl sm:p-10"
+            className="relative flex flex-col items-center rounded-xl bg-white p-6 sm:p-10"
           >
             <button
               type="button"
               onClick={() => setQrEnlarged(false)}
               aria-label="Tutup"
-              className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <X className="h-5 w-5" />
             </button>

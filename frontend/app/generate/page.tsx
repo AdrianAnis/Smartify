@@ -1,15 +1,16 @@
 "use client";
 
+import { QUIZ_TITLE_MAX_LENGTH } from "@/lib/quiz/editable";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { IconCheck, IconClose, IconDevice, IconPaper, IconUpload } from "@/components/icons/SmartifyIcons";
+import { IconCheck, IconClose, IconPaper, IconUpload } from "@/components/icons/SmartifyIcons";
 import { WizardProgress } from "@/components/ui/WizardProgress";
 import { ChoiceCard } from "@/components/ui/ChoiceCard";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { usePlanSummary } from "@/lib/subscription/use-plan-summary";
-import { DIFFICULTY_LABELS, QUIZ_TYPE_LABELS, type AnswerMode } from "@/lib/quiz/labels";
+import { DIFFICULTY_LABELS, QUIZ_TYPE_LABELS } from "@/lib/quiz/labels";
 import { MAX_MATERIAL_PHOTOS } from "@/lib/quiz/material-photos";
 import { PhotoReadError, compressPhoto } from "@/lib/quiz/compress-photo";
 
@@ -19,7 +20,7 @@ type MaterialKind = "pdf" | "photos";
 type MaterialPhoto = { file: File; url: string };
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const STEPS = ["Unggah materi", "Atur soal", "Cara menjawab"];
+const STEPS = ["Unggah materi", "Atur soal", "Konfirmasi"];
 const LOADING_STEPS = [
   "Mengunggah materi",
   "Membaca isi materi",
@@ -116,7 +117,6 @@ export default function GenerateQuizPage() {
   const [isianCount, setIsianCount] = useState<number | null>(5);
   const [duration, setDuration] = useState<number | null>(45);
   const [kkm, setKkm] = useState<number | null>(75);
-  const [answerMode, setAnswerMode] = useState<AnswerMode>("digital");
 
   const [loading, setLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
@@ -150,7 +150,7 @@ export default function GenerateQuizPage() {
     return (
       <div>
         <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">Buat kuis</h1>
-        <div className="mt-6 rounded-md border border-border bg-card p-6 sm:p-8">
+        <div className="mt-6 rounded-xl border border-border bg-card p-6 sm:p-8">
           <h2 className="text-xl font-bold text-foreground">
             {planState.status === "error"
               ? "Info paket belum bisa dimuat"
@@ -280,7 +280,6 @@ export default function GenerateQuizPage() {
       formData.append("isianCount", String(isian));
       formData.append("duration", String(duration));
       formData.append("kkm", String(kkm));
-      formData.append("answerMode", answerMode);
 
       const res = await fetch("/api/generate", { method: "POST", body: formData });
       const data = await res.json();
@@ -319,7 +318,7 @@ export default function GenerateQuizPage() {
         <WizardProgress steps={STEPS} current={step} />
       </div>
 
-      <section aria-labelledby="step-title" className="mt-6 rounded-md border border-border bg-card p-5 sm:p-8">
+      <section aria-labelledby="step-title" className="mt-6 rounded-xl border border-border bg-card p-5 sm:p-8">
         <h2 id="step-title" ref={headingRef} tabIndex={-1} className="text-xl font-bold text-foreground outline-none">
           {STEPS[step]}
         </h2>
@@ -365,7 +364,7 @@ export default function GenerateQuizPage() {
                   }}
                 />
                 {file ? (
-                  <div className="mt-5 flex flex-col gap-4 rounded-md border border-primary bg-primary-tint p-5 sm:flex-row sm:items-center">
+                  <div className="mt-5 flex flex-col gap-4 rounded-xl border border-primary bg-primary-tint p-5 sm:flex-row sm:items-center">
                     <IconPaper className="h-8 w-8 shrink-0 text-primary-strong" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <p className="break-all text-base font-semibold text-foreground">{file.name}</p>
@@ -393,7 +392,7 @@ export default function GenerateQuizPage() {
                       selectFile(e.dataTransfer.files[0]);
                     }}
                     aria-describedby={fieldError("file") || fileError ? "file-error" : "file-hint"}
-                    className={`focus-ring mt-5 flex w-full flex-col items-center rounded-md border-2 border-dashed px-6 py-10 text-center transition-colors ${
+                    className={`focus-ring mt-5 flex w-full flex-col items-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
                       isDragging ? "border-primary bg-primary-tint" : "border-field-border hover:border-primary"
                     }`}
                   >
@@ -431,7 +430,7 @@ export default function GenerateQuizPage() {
                     </p>
                     <ol className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5">
                       {photos.map((photo, index) => (
-                        <li key={photo.url} className="relative overflow-hidden rounded-md border border-border bg-soft">
+                        <li key={photo.url} className="relative overflow-hidden rounded-xl border border-border bg-soft">
                           <Image
                             src={photo.url}
                             alt={`Halaman ${index + 1}`}
@@ -463,7 +462,7 @@ export default function GenerateQuizPage() {
                       onClick={() => photoInputRef.current?.click()}
                       disabled={preparingPhotos}
                       aria-describedby={fieldError("file") || photoError ? "photo-error" : "photo-hint"}
-                      className="focus-ring mt-5 flex w-full flex-col items-center rounded-md border-2 border-dashed border-field-border px-6 py-10 text-center transition-colors hover:border-primary"
+                      className="focus-ring mt-5 flex w-full flex-col items-center rounded-xl border-2 border-dashed border-field-border px-6 py-10 text-center transition-colors hover:border-primary"
                     >
                       <IconUpload className="h-8 w-8 text-primary-strong" aria-hidden="true" />
                       <span className="mt-3 text-lg font-semibold text-foreground">
@@ -502,7 +501,7 @@ export default function GenerateQuizPage() {
                 id="title"
                 type="text"
                 value={title}
-                maxLength={150}
+                maxLength={QUIZ_TITLE_MAX_LENGTH}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Ulangan Harian Biologi, Fotosintesis"
                 aria-invalid={Boolean(fieldError("title"))}
@@ -589,33 +588,9 @@ export default function GenerateQuizPage() {
 
         {step === 2 && (
           <div className="mt-5 space-y-6">
-            <fieldset>
-              <legend className="mb-3 text-base text-muted">Pilih bagaimana siswa mengerjakan kuis ini.</legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <ChoiceCard
-                  name="answer-mode"
-                  value="digital"
-                  checked={answerMode === "digital"}
-                  onSelect={() => setAnswerMode("digital")}
-                  title="Di HP atau laptop"
-                  description="Siswa bergabung pakai kode. Nilai keluar otomatis begitu siswa selesai."
-                  icon={<IconDevice className="h-6 w-6" aria-hidden="true" />}
-                />
-                <ChoiceCard
-                  name="answer-mode"
-                  value="kertas"
-                  checked={answerMode === "kertas"}
-                  onSelect={() => setAnswerMode("kertas")}
-                  title="Di kertas"
-                  description="Kamu mencetak soal dan membagikannya. Cocok untuk kelas tanpa HP."
-                  icon={<IconPaper className="h-6 w-6" aria-hidden="true" />}
-                />
-              </div>
-            </fieldset>
-
             <div>
-              <h3 className="text-lg font-bold text-foreground">Periksa sekali lagi</h3>
-              <dl className="mt-3 divide-y divide-border rounded-md border border-border">
+              <p className="text-base text-muted">Periksa sekali lagi sebelum kuis dibuat.</p>
+              <dl className="mt-3 divide-y divide-border rounded-xl border border-border">
                 {summaryRows.map((row) => (
                   <div key={row.label} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:justify-between sm:gap-6">
                     <dt className="text-base text-muted">{row.label}</dt>
@@ -663,7 +638,7 @@ export default function GenerateQuizPage() {
 
       {loading && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-4">
-          <div role="status" aria-live="polite" className="w-full max-w-md overflow-hidden rounded-md border border-border bg-card p-6 sm:p-8">
+          <div role="status" aria-live="polite" className="w-full max-w-md overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-8">
             <div className="h-1.5 rounded-sm bg-primary-tint">
               <div
                 className="h-full rounded-sm bg-primary transition-[width] duration-500 ease-out motion-reduce:transition-none"

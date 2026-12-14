@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
+import { useId } from "react";
+import { ChevronDownIcon, LogOutIcon } from "lucide-react";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useLogout } from "@/lib/auth/use-logout";
+import { useDismissable } from "@/lib/hooks/use-dismissable";
 
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/);
@@ -14,32 +15,13 @@ function getInitials(name: string) {
 export function AccountMenu() {
   const user = useCurrentUser();
   const { logout, loggingOut } = useLogout();
-  const [open, setOpen] = useState(false);
   const menuId = useId();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handlePointer = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    };
-    document.addEventListener("pointerdown", handlePointer);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointer);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [open]);
+  const { open, setOpen, containerRef, buttonRef } = useDismissable();
 
   if (!user) return null;
 
   const firstName = user.nama.trim().split(/\s+/)[0];
+  const initials = getInitials(user.nama);
 
   return (
     <div ref={containerRef} className="relative">
@@ -50,31 +32,36 @@ export function AccountMenu() {
         aria-expanded={open}
         aria-controls={menuId}
         aria-label={`Akun ${user.nama}`}
-        className="focus-ring flex min-h-12 items-center gap-2 rounded-md px-1.5 transition-colors hover:bg-soft md:pr-3"
+        className="focus-ring flex min-h-12 items-center gap-2 rounded-md py-1 pl-1 pr-1 transition-colors hover:bg-soft md:pr-3"
       >
-        <span
-          aria-hidden="true"
-          className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-primary-tint text-base font-bold text-primary-strong"
-        >
-          {getInitials(user.nama)}
+        <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+          {initials}
         </span>
         <span aria-hidden="true" className="hidden max-w-[10rem] truncate text-base font-semibold text-foreground md:block">
           {firstName}
         </span>
+        <ChevronDownIcon aria-hidden="true" className={`hidden h-4 w-4 text-muted transition-transform md:block ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
         <div
           id={menuId}
-          className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-md border border-border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,.06),0_16px_40px_-16px_rgba(15,23,42,.22)]"
+          className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-card"
         >
-          <p className="truncate text-base font-semibold text-foreground">{user.nama}</p>
-          <p className="truncate text-base text-muted">{user.email}</p>
-          <div className="mt-4 flex flex-col gap-2">
-            <Link href="/dashboard/pengaturan" onClick={() => setOpen(false)} className="btn-outline w-full">
-              Pengaturan akun
-            </Link>
-            <button type="button" onClick={logout} disabled={loggingOut} className="btn-danger w-full">
+          <div className="flex items-center gap-3 border-b border-border bg-hero p-4">
+            <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground">
+              {initials}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-base font-bold text-foreground">{user.nama}</p>
+              <p className="truncate text-sm text-muted" title={user.email}>
+                {user.email}
+              </p>
+            </div>
+          </div>
+          <div className="p-2">
+            <button type="button" onClick={logout} disabled={loggingOut} className="focus-ring flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-base font-semibold text-danger-text transition-colors hover:bg-danger-subtle">
+              <LogOutIcon aria-hidden="true" className="h-5 w-5" />
               {loggingOut ? "Sedang keluar..." : "Keluar"}
             </button>
           </div>

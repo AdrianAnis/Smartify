@@ -8,7 +8,7 @@ export function LoadError({ title, message, onRetry }: LoadErrorProps) {
   return (
     <div
       role="alert"
-      className="flex flex-col gap-4 rounded-md border border-danger-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-4 rounded-xl border border-danger-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
     >
       <div>
         <p className="text-lg font-semibold text-danger-text">{title}</p>

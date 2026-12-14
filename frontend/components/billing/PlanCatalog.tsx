@@ -57,7 +57,7 @@ function TierCard({
   const weekly = cadence === "weekly";
 
   return (
-    <article className={`flex flex-col rounded-md border p-6 ${isCurrent ? "border-primary bg-primary-tint/40" : "border-border bg-card"}`}>
+    <article className={`flex flex-col rounded-xl border p-6 ${isCurrent ? "border-primary bg-primary-tint/40" : "border-border bg-card"}`}>
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-xl font-bold text-primary-strong">{monthly.name}</h3>
         {isCurrent && <span className="text-base font-semibold text-primary-strong">Paket saat ini</span>}
@@ -82,7 +82,7 @@ function TierCard({
 function EnterpriseCard({ isCurrent }: { isCurrent: boolean }) {
   const plan = PLAN_BY_CODE.enterprise;
   return (
-    <article className={`flex flex-col rounded-md border p-6 ${isCurrent ? "border-primary bg-primary-tint/40" : "border-border bg-card"}`}>
+    <article className={`flex flex-col rounded-xl border p-6 ${isCurrent ? "border-primary bg-primary-tint/40" : "border-border bg-card"}`}>
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-xl font-bold text-primary-strong">{plan.name}</h3>
         {isCurrent && <span className="text-base font-semibold text-primary-strong">Paket saat ini</span>}

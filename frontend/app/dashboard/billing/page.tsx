@@ -85,11 +85,11 @@ function BillingSkeleton() {
   return (
     <div aria-busy="true" aria-live="polite">
       <span className="sr-only">Memuat data paket dan tagihan...</span>
-      <div className="rounded-md border border-border bg-hero p-6 sm:p-8">
+      <div className="rounded-xl border border-border bg-hero p-6 sm:p-8">
         <Skeleton className="h-8 w-56" />
         <Skeleton className="mt-3 h-5 w-80 max-w-full" />
       </div>
-      <div className="mt-6 grid overflow-hidden rounded-md border border-border bg-card md:grid-cols-3">
+      <div className="mt-6 grid overflow-hidden rounded-xl border border-border bg-card md:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="px-6 py-6">
             <Skeleton className="h-4 w-24" />
@@ -165,7 +165,7 @@ export default function BillingPage() {
     <div>
       <section
         aria-labelledby="billing-title"
-        className="brand-dots rounded-md border border-border px-6 py-7 sm:px-8 sm:py-9"
+        className="brand-dots rounded-xl border border-border px-6 py-7 sm:px-8 sm:py-9"
       >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
@@ -186,7 +186,7 @@ export default function BillingPage() {
       {error || !data || !generation ? (
         <div
           role="alert"
-          className="mt-6 flex flex-col gap-4 rounded-md border border-danger-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
+          className="mt-6 flex flex-col gap-4 rounded-xl border border-danger-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
             <p className="font-semibold text-danger-text">Data tagihan gagal dimuat</p>
@@ -202,7 +202,7 @@ export default function BillingPage() {
             <h2 id="subscription-title" className="sr-only">
               Ringkasan langganan
             </h2>
-            <dl className="grid divide-y divide-border overflow-hidden rounded-md border border-border bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
+            <dl className="grid divide-y divide-border overflow-hidden rounded-xl border border-border bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
               <SummaryCell label="Paket" value={plan ? plan.name : "Belum berlangganan"}>
                 {plan
                   ? plan.priceIdr === null
@@ -285,14 +285,14 @@ export default function BillingPage() {
             </div>
 
             {data.transactions.length === 0 ? (
-              <div className="mt-4 rounded-md border border-border bg-card px-6 py-10 text-center">
+              <div className="mt-4 rounded-xl border border-border bg-card px-6 py-10 text-center">
                 <p className="font-semibold text-foreground">Belum ada transaksi</p>
                 <p className="mx-auto mt-1 max-w-md text-base text-muted">
                   Setiap pembayaran paket lewat QRIS tercatat di sini lengkap dengan nomor referensi dan statusnya.
                 </p>
               </div>
             ) : (
-              <div className="mt-4 overflow-hidden rounded-md border border-border bg-card">
+              <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
                 <div
                   aria-hidden="true"
                   className="hidden grid-cols-[180px_minmax(0,1fr)_minmax(0,1.2fr)_120px_112px] gap-4 border-b border-border bg-soft px-5 py-3 text-base font-semibold text-muted md:grid"

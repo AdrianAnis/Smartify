@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 function RowsSkeleton({ rows }: { rows: number }) {
   return (
-    <div className="overflow-hidden rounded-md border border-border bg-card">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="flex flex-col gap-3 border-b border-border px-5 py-4 last:border-b-0 md:flex-row md:items-center md:gap-6">
           <Skeleton className="h-5 w-3/4 md:w-1/2" />

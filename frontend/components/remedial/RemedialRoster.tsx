@@ -59,7 +59,7 @@ export function RemedialRoster({ quizId }: { quizId: string }) {
   };
 
   return (
-    <section aria-labelledby="remedial-roster-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
+    <section aria-labelledby="remedial-roster-title" className="rounded-xl border border-border bg-card p-5 sm:p-6">
       <h2 id="remedial-roster-title" className="text-xl font-bold text-foreground">
         Peserta remedial
       </h2>

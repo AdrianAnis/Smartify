@@ -13,7 +13,7 @@ export function PlanButton() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="btn-outline px-4">
+      <button type="button" onClick={() => setOpen(true)} className="btn-secondary min-h-10 px-4 py-2">
         {plan ? `Paket ${plan.name}` : "Pilih paket"}
       </button>
       <PlanPickerModal isOpen={open} onClose={() => setOpen(false)} currentPlanId={plan?.id ?? null} />

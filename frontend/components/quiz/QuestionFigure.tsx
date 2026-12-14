@@ -9,7 +9,7 @@ export function QuestionFigure({ src, className = "mt-3" }: { src: string | null
       width={768}
       height={576}
       unoptimized
-      className={`h-auto max-h-80 w-auto max-w-full rounded-md border border-border ${className}`}
+      className={`h-auto max-h-80 w-auto max-w-full rounded-xl border border-border ${className}`}
     />
   );
 }

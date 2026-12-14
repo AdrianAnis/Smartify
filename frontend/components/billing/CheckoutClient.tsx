@@ -147,7 +147,7 @@ function QrPanel({
   const canRestart = closed ? transaction.status !== "review" : !transaction && error !== null;
 
   return (
-    <section aria-label="Kode QRIS" className="rounded-md border border-border bg-card px-5 py-6 text-center">
+    <section aria-label="Kode QRIS" className="rounded-xl border border-border bg-card px-5 py-6 text-center">
       {!transaction && !error && (
         <div aria-busy="true">
           <span className="sr-only">Membuat kode QRIS...</span>
@@ -158,7 +158,7 @@ function QrPanel({
       {payable && transaction.qrString && (
         <>
           <p className="text-3xl font-bold tabular-nums text-primary-strong">{formatRupiah(transaction.amount)}</p>
-          <div className="mx-auto mt-4 w-full max-w-[280px] rounded-md bg-white p-3">
+          <div className="mx-auto mt-4 w-full max-w-[280px] rounded-xl bg-white p-3">
             <QRCodeSVG value={transaction.qrString} size={256} level="M" title="Kode QRIS pembayaran" className="h-auto w-full" />
           </div>
           <p className="mt-4 text-base text-foreground">Scan dengan aplikasi bank atau e-wallet kamu.</p>

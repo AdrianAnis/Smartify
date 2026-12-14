@@ -90,7 +90,7 @@ export function SetupStep({ quizId, soal, detail, onSaved }: SetupStepProps) {
 
   return (
     <div className="mt-8 grid gap-6 xl:grid-cols-2">
-      <section aria-labelledby="soal-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
+      <section aria-labelledby="soal-title" className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="soal-title" className="text-xl font-bold text-foreground">
@@ -114,7 +114,7 @@ export function SetupStep({ quizId, soal, detail, onSaved }: SetupStepProps) {
         </div>
         <fieldset className="mt-4" disabled={locked}>
           <legend className="sr-only">Daftar soal</legend>
-          <ul className="max-h-[28rem] divide-y divide-border overflow-y-auto rounded-md border border-border">
+          <ul className="max-h-[28rem] divide-y divide-border overflow-y-auto rounded-xl border border-border">
             {soal.map((item) => (
               <li key={item.id}>
                 <label htmlFor={`soal-${item.id}`} className="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-soft">
@@ -141,7 +141,7 @@ export function SetupStep({ quizId, soal, detail, onSaved }: SetupStepProps) {
         </p>
       </section>
 
-      <section aria-labelledby="siswa-title" className="rounded-md border border-border bg-card p-5 sm:p-6">
+      <section aria-labelledby="siswa-title" className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <h2 id="siswa-title" className="text-xl font-bold text-foreground">
           Daftar siswa
         </h2>

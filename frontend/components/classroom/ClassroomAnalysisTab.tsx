@@ -24,7 +24,7 @@ export function ClassroomAnalysisTab({ kuisId }: { kuisId: string }) {
         const res = await fetch("/api/ai/classroom-analysis", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kuisId: Number(kuisId) }),
+          body: JSON.stringify({ kuisId }),
         });
         const data = await res.json().catch(() => ({}));
 
@@ -49,18 +49,61 @@ export function ClassroomAnalysisTab({ kuisId }: { kuisId: string }) {
     loadAnalysis();
   }, [kuisId, attempt]);
 
+  if (analysis) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h2 className="text-xl font-bold text-foreground">
+            {analysis.topics.length > 0 ? "Materi yang perlu diulang" : "Pemahaman siswa sudah baik"}
+          </h2>
+          <p className="mt-2 text-base text-muted">{analysis.summary}</p>
+        </div>
+
+        <ol className="space-y-4">
+          {analysis.topics.map((item, index) => (
+            <li key={item.materi} className="rounded-xl border border-border bg-card p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-xl font-bold text-foreground">
+                  {index + 1}. {item.materi}
+                </h3>
+                <span className="rounded-md bg-danger-subtle px-3 py-1 text-base font-semibold text-danger-text">
+                  {item.error_percentage}% siswa salah
+                </span>
+              </div>
+
+              <h4 className="mt-5 text-base font-bold text-muted">Kenapa siswa salah</h4>
+              <p className="mt-1 max-w-3xl text-lg leading-relaxed text-muted">{item.why_difficult}</p>
+
+              <h4 className="mt-5 text-base font-bold text-primary-strong">Cara menjelaskan ulang</h4>
+              <p className="mt-1 max-w-3xl text-lg leading-relaxed text-foreground">{item.strategy}</p>
+
+              {item.students && item.students.length > 0 && (
+                <>
+                  <h4 className="mt-5 text-base font-bold text-muted">Siswa yang perlu dibantu</h4>
+                  <p className="mt-1 max-w-3xl text-lg leading-relaxed text-foreground">
+                    {item.students.map((student) => student.nama).join(", ")}
+                  </p>
+                </>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
+
   return (
     <div>
-      <div className="rounded-xl bg-white p-6 shadow-sm overflow-hidden">
+      <div className="rounded-xl bg-card p-6 border border-border overflow-hidden">
         {locked && !loading && (
           <div className="text-center py-8">
-            <h3 className="text-gray-900 font-bold mb-2">AI Insight butuh paket aktif</h3>
-            <p className="text-sm text-gray-500 max-w-md mx-auto mb-4">
+            <h3 className="text-lg text-foreground font-bold mb-2">AI Insight butuh paket aktif</h3>
+            <p className="text-base text-muted max-w-md mx-auto mb-4">
               Pilih paket Starter atau Pro untuk melihat materi yang paling banyak belum dipahami siswa beserta strategi perbaikannya.
             </p>
             <Link
               href="/dashboard/billing"
-              className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="btn-primary"
             >
               Pilih paket
             </Link>
@@ -68,7 +111,7 @@ export function ClassroomAnalysisTab({ kuisId }: { kuisId: string }) {
         )}
 
         {error && (
-          <div className="mb-4 flex flex-col gap-3 rounded-xl bg-danger-subtle p-4 text-sm font-medium text-danger-text sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-4 flex flex-col gap-3 rounded-xl bg-danger-subtle p-4 text-base font-medium text-danger-text sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -76,7 +119,7 @@ export function ClassroomAnalysisTab({ kuisId }: { kuisId: string }) {
             <button
               type="button"
               onClick={retry}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="btn-outline shrink-0"
             >
               <RotateCw className="h-4 w-4" />
               Coba lagi
@@ -86,8 +129,8 @@ export function ClassroomAnalysisTab({ kuisId }: { kuisId: string }) {
 
         {pendingMessage && !loading && (
           <div className="text-center py-8">
-            <h3 className="text-gray-900 font-bold mb-2">Belum Ada Analisis</h3>
-            <p className="text-sm text-gray-500 max-w-md mx-auto">
+            <h3 className="text-lg text-foreground font-bold mb-2">Belum Ada Analisis</h3>
+            <p className="text-base text-muted max-w-md mx-auto">
               {pendingMessage}
             </p>
           </div>
@@ -95,8 +138,8 @@ export function ClassroomAnalysisTab({ kuisId }: { kuisId: string }) {
 
         {!analysis && !pendingMessage && !error && !loading && !locked && (
           <div className="text-center py-8">
-            <h3 className="text-gray-900 font-bold mb-2">Belum Ada Analisis</h3>
-            <p className="text-sm text-gray-500 max-w-md mx-auto">
+            <h3 className="text-lg text-foreground font-bold mb-2">Belum Ada Analisis</h3>
+            <p className="text-base text-muted max-w-md mx-auto">
               Analisis akan digenerate otomatis ketika seluruh siswa telah menyelesaikan kuis ini.
             </p>
           </div>
@@ -105,7 +148,7 @@ export function ClassroomAnalysisTab({ kuisId }: { kuisId: string }) {
         {loading && (
           <div className="space-y-8" aria-busy="true">
             <div className="space-y-2">
-              <p className="text-sm text-gray-500">Smartify menganalisis pola jawaban siswa...</p>
+              <p className="text-base text-muted">Smartify menganalisis pola jawaban siswa...</p>
               <Skeleton className="h-5 w-64" />
               <Skeleton className="h-4 w-full max-w-lg" />
             </div>
@@ -113,7 +156,7 @@ export function ClassroomAnalysisTab({ kuisId }: { kuisId: string }) {
               <div key={i} className="space-y-4">
                 <Skeleton className="h-6 w-56" />
                 <Skeleton className="h-5 w-40" />
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="space-y-4">
                   <div className="space-y-2">
                     <Skeleton className="h-4 w-40" />
                     <Skeleton className="h-4 w-full" />
@@ -127,66 +170,6 @@ export function ClassroomAnalysisTab({ kuisId }: { kuisId: string }) {
                 </div>
               </div>
             ))}
-          </div>
-        )}
-
-        {analysis && (
-          <div className="space-y-8 animate-in fade-in duration-500">
-            <div>
-              <h3 className="font-bold text-gray-900 text-base mb-1">
-                {analysis.topics.length > 0 ? "Materi yang Perlu Mendapat Perhatian" : "Pemahaman Siswa Sudah Baik"}
-              </h3>
-              <p className="text-sm text-gray-500">{analysis.summary}</p>
-            </div>
-
-            <div className="space-y-8">
-              {analysis.topics.map((item, idx) => (
-                <div key={idx} className="space-y-4 pt-6 first:border-0 first:pt-0">
-                  <div>
-                    <h4 className="font-bold text-gray-900 text-lg">
-                      {String(idx + 1).padStart(2, '0')} — {item.materi}
-                    </h4>
-                    <p className="text-sm text-gray-500 mt-1">
-                      <span className="font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-xl">{item.error_percentage}% siswa menjawab salah</span>
-                    </p>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <h5 className="font-bold text-gray-800 text-sm">Mengapa siswa kesulitan?</h5>
-                      <p className="text-sm text-gray-600 leading-relaxed">
-                        {item.why_difficult}
-                      </p>
-                    </div>
-
-                    <div className="space-y-2">
-                      <h5 className="font-bold text-gray-800 text-sm">Strategi menjelaskan</h5>
-                      <p className="text-sm text-gray-600 leading-relaxed">
-                        {item.strategy}
-                      </p>
-                    </div>
-                  </div>
-
-                  {item.students && item.students.length > 0 && (
-                    <div className="space-y-2">
-                      <h5 className="font-bold text-gray-800 text-sm">
-                        Siswa yang perlu penguatan ({item.students.length})
-                      </h5>
-                      <div className="flex flex-wrap gap-2">
-                        {item.students.map((student) => (
-                          <span
-                            key={student.nama}
-                            className="rounded-xl bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700"
-                          >
-                            {student.nama} · {student.salah}/{student.total} salah
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
           </div>
         )}
       </div>

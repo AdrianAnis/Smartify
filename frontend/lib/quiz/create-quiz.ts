@@ -1,7 +1,6 @@
 import { randomInt } from "crypto";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Difficulty, GeneratedQuestion, QuizType } from "./generate-questions";
-import type { AnswerMode } from "./labels";
 import { publishQuestionImages, type QuestionImage } from "./question-images.server";
 import { addToRoster } from "@/lib/remedial/data.server";
 
@@ -13,7 +12,6 @@ export interface CreateQuizInput {
   guruId: number;
   title: string;
   type: QuizType;
-  answerMode: AnswerMode;
   difficulty: Difficulty;
   durasiMenit: number;
   kkm: number;
@@ -45,7 +43,6 @@ async function insertKuis(input: CreateQuizInput) {
         total_soal: input.questions.length,
         status: "draft",
         kode_kuis: generateQuizCode(),
-        ...(input.answerMode === "kertas" ? { mode_jawaban: "kertas" } : {}),
         ...(input.remedial ? { parent_kuis_id: input.remedial.parentKuisId } : {}),
       })
       .select("kuis_id, public_id")

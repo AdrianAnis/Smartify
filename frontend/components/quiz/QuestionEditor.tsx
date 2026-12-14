@@ -13,7 +13,7 @@ interface QuestionEditorProps {
 }
 
 const fieldClass =
-  "w-full rounded-xl bg-input px-4 py-3 text-sm text-card-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
+  "w-full rounded-md bg-input px-4 py-3 text-sm text-card-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
 
 export function QuestionEditor({
   quizId,
@@ -80,7 +80,7 @@ export function QuestionEditor({
       <h3 className="mb-5 text-lg font-bold text-gray-800">Edit Soal {index + 1}.</h3>
 
       {error && (
-        <div className="mb-4 rounded-xl border border-danger-border bg-danger-subtle px-4 py-3 text-sm text-danger-text">
+        <div className="mb-4 rounded-md border border-danger-border bg-danger-subtle px-4 py-3 text-sm text-danger-text">
           {error}
         </div>
       )}
@@ -112,7 +112,7 @@ export function QuestionEditor({
                 return (
                   <div
                     key={p.public_id}
-                    className={`flex items-center gap-3 rounded-xl border p-2 pr-3 ${
+                    className={`flex items-center gap-3 rounded-md border p-2 pr-3 ${
                       checked ? "border-emerald-300 bg-emerald-50" : "border-gray-100 bg-card"
                     }`}
                   >
@@ -147,7 +147,7 @@ export function QuestionEditor({
                           ),
                         )
                       }
-                      className="min-w-0 flex-1 rounded-xl bg-input px-3 py-2 text-sm text-card-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="min-w-0 flex-1 rounded-md bg-input px-3 py-2 text-sm text-card-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                   </div>
                 );
@@ -230,14 +230,14 @@ export function QuestionEditor({
           type="button"
           onClick={onCancel}
           disabled={saving}
-          className="rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-medium text-card-foreground hover:bg-input disabled:opacity-50"
+          className="rounded-md border border-border bg-card px-5 py-2.5 text-sm font-medium text-card-foreground hover:bg-input disabled:opacity-50"
         >
           Batal
         </button>
         <button
           type="submit"
           disabled={saving}
-          className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
+          className="rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
         >
           {saving ? "Menyimpan..." : "Simpan perubahan"}
         </button>
