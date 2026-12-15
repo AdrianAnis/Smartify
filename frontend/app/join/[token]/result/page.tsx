@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, ChevronUp, Flag, X } from "lucide-react";
+import { Check, Flag, X } from "lucide-react";
 import { AuthBackdrop } from "@/components/auth/AuthShowcase";
 import { Confetti } from "@/components/quiz/Confetti";
 import { QuestionFigure } from "@/components/quiz/QuestionFigure";
-import { ResultIllustration } from "@/components/quiz/ResultIllustration";
 import { ScoreCalculating } from "@/components/quiz/ScoreCalculating";
 import { useCountUp } from "@/lib/hooks/use-count-up";
 
@@ -38,6 +38,8 @@ interface ResultData {
 
 const REVEAL_DELAY_MS = 2600;
 const COUNT_UP_MS = 1800;
+const RING_RADIUS = 88;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 function formatScore(value: number) {
   return Number.isInteger(value) ? value : Number(value.toFixed(1));
@@ -127,8 +129,9 @@ export default function StudentQuizResultPage({
   const correctCount = result.correctCount;
   const incorrectCount = Math.max(0, result.totalSoal - correctCount);
   const displayScore = animatedScore >= result.score ? formatScore(result.score) : Math.round(animatedScore);
+  const correctPercent = result.totalSoal > 0 ? (correctCount / result.totalSoal) * 100 : 0;
   const stats = [
-    { label: "Batas lulus", value: String(result.kkm), icon: Flag, badge: "bg-primary", tone: "text-foreground" },
+    { label: "Batas lulus", value: String(result.kkm), icon: Flag, badge: "bg-warning", tone: "text-foreground" },
     { label: "Benar", value: String(correctCount), icon: Check, badge: "bg-success", tone: "text-success-text" },
     { label: "Salah", value: String(incorrectCount), icon: X, badge: "bg-danger", tone: "text-danger-text" },
   ];
@@ -141,35 +144,40 @@ export default function StudentQuizResultPage({
         className="pointer-events-none fixed inset-0 z-30 animate-[flash-out_700ms_ease-out_both] bg-white motion-reduce:hidden"
       />
       <AuthBackdrop />
-      <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-5xl">
-        <div className="flex flex-1 flex-col justify-center gap-8 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:gap-12">
-          <section className="lg:w-96 lg:shrink-0">
-            <ResultIllustration passed={isLulus} />
-            <div className="animate-[rise-in_600ms_ease-out_400ms_backwards] rounded-3xl bg-card px-4 pb-4 pt-16 text-center text-foreground motion-reduce:animate-none">
-              <h2 className="break-words text-xl font-bold">{result.judul}</h2>
-              <p className="mt-1 text-base text-muted">Kuis selesai</p>
-              <dl className="mt-4 grid grid-cols-3 divide-x divide-border border-t border-border pt-4">
-                {stats.map((item) => (
-                  <div key={item.label} className="flex flex-col items-center px-2">
-                    <div className="flex items-center gap-2">
-                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white ${item.badge}`}>
-                        <item.icon className="h-3 w-3" strokeWidth={3.5} aria-hidden="true" />
-                      </span>
-                      <dd className={`text-3xl font-bold tabular-nums ${item.tone}`}>{item.value}</dd>
-                    </div>
-                    <dt className="mt-1 text-sm text-muted">{item.label}</dt>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </section>
-
+      <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col justify-center lg:max-w-5xl">
+        <header className="flex justify-center px-4 pt-8">
+          <Image src="/logo_smartify_white.svg" alt="Smartify" width={150} height={35} priority />
+        </header>
+        <div className="flex flex-col gap-8 px-4 pb-8 pt-8 sm:px-6 lg:flex-row lg:items-center lg:gap-16">
           <section className="flex flex-col items-center text-center lg:flex-1">
-            <div className="animate-[rise-in_600ms_ease-out_300ms_backwards] motion-reduce:animate-none">
-              <p className="text-xl text-white/90">Nilai Kamu</p>
-              <p className="mt-1 animate-[score-pop_500ms_ease-out_1800ms_backwards] text-8xl font-bold leading-none tabular-nums tracking-tight motion-reduce:animate-none sm:text-9xl lg:text-8xl">
-                {displayScore}
-              </p>
+            <p className="text-base text-white/85">Hasil kuis</p>
+            <h2 className="mt-1 break-words text-xl font-bold">{result.judul}</h2>
+            <div className="mt-6">
+              <div className="relative mx-auto h-56 w-56 sm:h-64 sm:w-64">
+                <svg viewBox="0 0 200 200" fill="none" aria-hidden="true" className="h-full w-full">
+                  <circle cx="100" cy="100" r={RING_RADIUS} stroke="#ffffff" strokeOpacity="0.2" strokeWidth="14" />
+                  <circle
+                    cx="100"
+                    cy="100"
+                    r={RING_RADIUS}
+                    stroke="#ffffff"
+                    strokeWidth="14"
+                    strokeLinecap="round"
+                    strokeDasharray={RING_LENGTH}
+                    strokeDashoffset={RING_LENGTH * (1 - Math.min(animatedScore, 100) / 100)}
+                    transform="rotate(-90 100 100)"
+                  />
+                  <g transform={`rotate(${result.kkm * 3.6} 100 100)`}>
+                    <line x1="100" y1="2" x2="100" y2="26" stroke="var(--warning)" strokeWidth="5" strokeLinecap="round" />
+                  </g>
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <p className="text-base text-white/85">Nilai Kamu</p>
+                  <p className="animate-[score-pop_500ms_ease-out_1800ms_backwards] text-7xl font-bold leading-none tabular-nums tracking-tight motion-reduce:animate-none sm:text-8xl">
+                    {displayScore}
+                  </p>
+                </div>
+              </div>
             </div>
             <h1 className="mt-5 animate-[rise-in_600ms_ease-out_1900ms_backwards] break-words text-2xl font-bold leading-tight motion-reduce:animate-none sm:text-3xl">
               {isLulus ? `Selamat ${result.nama}, kamu lulus!` : `${result.nama}, kamu perlu remedial`}
@@ -179,13 +187,43 @@ export default function StudentQuizResultPage({
                 ? "Nilaimu sudah mencapai batas lulus. Pertahankan semangat belajarmu ya."
                 : "Belum mencapai batas lulus. Pelajari pembahasannya, gurumu akan memberi arahan."}
             </p>
+          </section>
+
+          <section className="animate-[rise-in_600ms_ease-out_400ms_backwards] rounded-3xl bg-card p-5 text-foreground motion-reduce:animate-none lg:w-96 lg:shrink-0">
+            <p className="text-base font-semibold">
+              {correctCount} dari {result.totalSoal} soal benar
+            </p>
+            <div
+              role="img"
+              aria-label={`${correctCount} benar, ${incorrectCount} salah`}
+              className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full bg-border"
+            >
+              <span className="bg-success" style={{ width: `${correctPercent}%` }} />
+              <span className="bg-danger" style={{ width: `${100 - correctPercent}%` }} />
+            </div>
+            <dl className="mt-5 grid grid-cols-3 divide-x divide-border">
+              {stats.map((item) => (
+                <div key={item.label} className="flex flex-col items-center px-2">
+                  <div className="flex items-center gap-2">
+                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white ${item.badge}`}>
+                      <item.icon className="h-3 w-3" strokeWidth={3.5} aria-hidden="true" />
+                    </span>
+                    <dd className={`text-3xl font-bold tabular-nums ${item.tone}`}>{item.value}</dd>
+                  </div>
+                  <dt className="mt-1 text-sm text-muted">{item.label}</dt>
+                </div>
+              ))}
+            </dl>
             {result.reviewAvailable ? (
-              <button type="button" onClick={toggleReview} className="btn-outline mt-6 w-full max-w-xs animate-[rise-in_600ms_ease-out_2300ms_backwards] motion-reduce:animate-none">
+              <button
+                type="button"
+                onClick={toggleReview}
+                className="btn-primary mt-5 w-full animate-[rise-in_600ms_ease-out_2300ms_backwards] motion-reduce:animate-none"
+              >
                 {showReview ? "Sembunyikan pembahasan" : "Lihat jawaban dan pembahasan"}
-                {showReview ? <ChevronUp className="h-5 w-5" /> : <ArrowRight className="h-5 w-5" />}
               </button>
             ) : (
-              <p className="mt-6 text-sm text-white/85">Pembahasan soal tersedia setelah guru mengakhiri kuis.</p>
+              <p className="mt-5 text-sm text-muted">Pembahasan soal tersedia setelah guru mengakhiri kuis.</p>
             )}
           </section>
         </div>
