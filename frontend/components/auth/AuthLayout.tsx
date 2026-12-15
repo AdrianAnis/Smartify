@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { AuthBackdrop, AuthShowcase } from "./AuthShowcase";
+import { AuthBackdrop, AuthShowcase, type ShowcaseCopy } from "./AuthShowcase";
 
 export interface AuthLayoutProps {
   children: ReactNode;
@@ -9,9 +9,10 @@ export interface AuthLayoutProps {
   formDescription?: ReactNode;
   footer?: ReactNode;
   showcase?: boolean;
+  showcaseCopy?: ShowcaseCopy;
 }
 
-export function AuthLayout({ children, formTitle, formDescription, footer, showcase = false }: AuthLayoutProps) {
+export function AuthLayout({ children, formTitle, formDescription, footer, showcase = false, showcaseCopy }: AuthLayoutProps) {
   const logo = (
     <Link href="/" className={`focus-ring mx-auto flex w-fit rounded-md ${showcase ? "mb-6 short:mb-5" : "mb-8"}`}>
       <Image
@@ -58,10 +59,10 @@ export function AuthLayout({ children, formTitle, formDescription, footer, showc
 
   if (showcase) {
     return (
-      <main className="relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden short:[&_.field-input]:min-h-11 short:[&_.btn-primary]:min-h-11 bg-[linear-gradient(160deg,var(--primary-strong)_0%,var(--primary-deep)_45%,#00306e_100%)] px-4 py-4 sm:px-6">
+      <main className="relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden short:[&_.field-input]:min-h-11 short:[&_.btn-primary]:min-h-11 brand-night px-4 py-4 sm:px-6">
         <AuthBackdrop />
         <div className="relative flex w-full max-w-[1180px] items-center justify-center gap-12 lg:justify-between">
-          <AuthShowcase />
+          <AuthShowcase copy={showcaseCopy} />
           <div className="w-full max-w-[440px] shrink-0">{card}</div>
         </div>
       </main>

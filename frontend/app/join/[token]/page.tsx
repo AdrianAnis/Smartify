@@ -3,6 +3,7 @@
 import { use, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import { STUDENT_SHOWCASE_COPY } from "@/components/auth/AuthShowcase";
 import { QuizFacts } from "@/components/quiz/QuizFacts";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { AlertCircle, Loader2, ArrowRight } from "lucide-react";
@@ -97,7 +98,7 @@ export default function JoinPage({
 
   if (isLoading) {
     return (
-      <AuthLayout>
+      <AuthLayout showcase showcaseCopy={STUDENT_SHOWCASE_COPY}>
         <div className="space-y-4" aria-busy="true">
           <Skeleton className="mx-auto h-8 w-52" />
           <Skeleton className="mx-auto h-4 w-64" />
@@ -113,7 +114,7 @@ export default function JoinPage({
 
   if (error && !kuisInfo) {
     return (
-      <AuthLayout formTitle="Tidak bisa bergabung" formDescription={error}>
+      <AuthLayout showcase showcaseCopy={STUDENT_SHOWCASE_COPY} formTitle="Tidak bisa bergabung" formDescription={error}>
         <p className="text-sm text-muted">Minta gurumu mengirim tautan atau kode QR yang baru.</p>
       </AuthLayout>
     );
@@ -121,6 +122,8 @@ export default function JoinPage({
 
   return (
     <AuthLayout
+      showcase
+      showcaseCopy={STUDENT_SHOWCASE_COPY}
       formTitle={kuisInfo?.judul}
       formDescription="Tulis namamu, lalu tunggu guru memulai kuis."
     >
@@ -173,8 +176,6 @@ export default function JoinPage({
           )}
         </button>
       </form>
-
-      <p className="mt-4 text-center text-sm text-muted-foreground">Tidak perlu membuat akun.</p>
     </AuthLayout>
   );
 }

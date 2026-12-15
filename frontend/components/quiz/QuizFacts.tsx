@@ -1,16 +1,14 @@
-import { BookOpen, Clock, Users } from "lucide-react";
+import { BookOpen, Clock } from "lucide-react";
 
 interface QuizFactsProps {
   totalSoal: number;
   durasiMenit: number;
-  jumlahPeserta?: number;
 }
 
-export function QuizFacts({ totalSoal, durasiMenit, jumlahPeserta }: QuizFactsProps) {
+export function QuizFacts({ totalSoal, durasiMenit }: QuizFactsProps) {
   const facts = [
     { icon: BookOpen, label: "Soal", value: totalSoal },
     { icon: Clock, label: "Menit", value: durasiMenit },
-    ...(jumlahPeserta === undefined ? [] : [{ icon: Users, label: "Peserta", value: jumlahPeserta }]),
   ];
 
   return (

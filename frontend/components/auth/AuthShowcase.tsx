@@ -75,16 +75,31 @@ export function AuthBackdrop() {
   );
 }
 
-export function AuthShowcase() {
+export interface ShowcaseCopy {
+  headline: [string, string];
+  description: string;
+}
+
+const TEACHER_COPY: ShowcaseCopy = {
+  headline: ["Soal tersusun otomatis.", "Kelas berjalan lebih cerdas."],
+  description: "Buat kuis dari topik atau materi, jalankan langsung di kelas, lalu baca hasil belajar siswa tanpa menghitung manual.",
+};
+
+export const STUDENT_SHOWCASE_COPY: ShowcaseCopy = {
+  headline: ["Siap mengerjakan?", "Tenang, fokus, jawab."],
+  description: "Tunggu gurumu memulai, lalu jawab soalnya. Tidak perlu membuat akun.",
+};
+
+export function AuthShowcase({ copy = TEACHER_COPY }: { copy?: ShowcaseCopy }) {
   return (
     <div className="hidden w-full max-w-[560px] text-white lg:block">
       <p className="text-[34px] font-bold leading-[1.15] tracking-[-0.02em] xl:text-[40px]">
-        Soal tersusun otomatis.
+        {copy.headline[0]}
         <br />
-        Kelas berjalan lebih cerdas.
+        {copy.headline[1]}
       </p>
       <p className="mt-5 max-w-[480px] text-base leading-relaxed text-white/85">
-        Buat kuis dari topik atau materi, jalankan langsung di kelas, lalu baca hasil belajar siswa tanpa menghitung manual.
+        {copy.description}
       </p>
       <QuizIllustration />
     </div>

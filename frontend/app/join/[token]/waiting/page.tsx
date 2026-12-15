@@ -1,11 +1,12 @@
 "use client";
 
-import { use, useEffect, useState, useCallback } from "react";
+import { use, useEffect, useState, useCallback, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase/client";
-import { Clock, Loader2, Save, ShieldAlert } from "lucide-react";
-import { AuthLayout } from "@/components/auth/AuthLayout";
-import { QuizFacts } from "@/components/quiz/QuizFacts";
+import { Loader2, ShieldAlert } from "lucide-react";
+import { AuthBackdrop } from "@/components/auth/AuthShowcase";
+import { NameSlides } from "@/components/classroom/NameSlides";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { MAX_TAB_VIOLATIONS } from "@/lib/classroom/rules";
 
@@ -14,6 +15,17 @@ interface WaitingQuizInfo {
   totalSoal: number;
   durasiMenit: number;
 }
+
+function Lobby({ children }: { children: ReactNode }) {
+  return (
+    <main className="brand-night relative flex min-h-dvh w-full flex-col overflow-x-hidden px-4 py-4 text-white sm:px-6 sm:py-6">
+      <AuthBackdrop />
+      <div className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col">{children}</div>
+    </main>
+  );
+}
+
+const COUNTDOWN_START = 3;
 
 export default function StudentWaitingPage({
   params,
@@ -25,9 +37,10 @@ export default function StudentWaitingPage({
   const [kuisId, setKuisId] = useState<number | null>(null);
   const [sesiId, setSesiId] = useState<number | null>(null);
   const [nama, setNama] = useState("");
-  const [jumlahPeserta, setJumlahPeserta] = useState(0);
+  const [namaPeserta, setNamaPeserta] = useState<string[]>([]);
   const [quizInfo, setQuizInfo] = useState<WaitingQuizInfo | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
 
   const redirectToResultWhenReady = useCallback(
     async (t: string) => {
@@ -68,7 +81,7 @@ export default function StudentWaitingPage({
 
         setKuisId(data.kuisId);
         setSesiId(data.sesiId);
-        setJumlahPeserta(data.jumlahPeserta ?? 0);
+        setNamaPeserta(data.namaPeserta ?? []);
         setQuizInfo({ judul: data.judul, totalSoal: data.totalSoal, durasiMenit: data.durasiMenit });
 
         const meRes = await fetch(`/api/join/${t}/me`);
@@ -93,13 +106,13 @@ export default function StudentWaitingPage({
         if (data.isRegistered === false) {
           router.replace(`/join/${t}?kicked=1`);
         } else if (data.status === "ongoing") {
-          router.replace(`/join/${t}/play`);
+          setCountdown((current) => current ?? COUNTDOWN_START);
         } else if (data.status === "selesai" || data.status === "finished") {
           await redirectToResultWhenReady(t);
         } else if (res.status === 404) {
           router.replace(`/join/${t}`);
-        } else if (typeof data.jumlahPeserta === "number") {
-          setJumlahPeserta(data.jumlahPeserta);
+        } else if (Array.isArray(data.namaPeserta)) {
+          setNamaPeserta(data.namaPeserta);
         }
       } catch (error) {
         console.error("Failed to sync waiting-room quiz status:", error);
@@ -133,57 +146,73 @@ export default function StudentWaitingPage({
     };
   }, [kuisId, sesiId, token, syncQuizStatus]);
 
-  if (!isReady || !quizInfo) {
+  useEffect(() => {
+    if (countdown === null) return;
+    if (countdown <= 0) {
+      router.replace(`/join/${token}/play`);
+      return;
+    }
+    const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [countdown, router, token]);
+
+  if (countdown !== null) {
     return (
-      <AuthLayout>
-        <div className="space-y-4" aria-busy="true">
-          <Skeleton className="mx-auto h-8 w-44" />
-          <Skeleton className="mx-auto h-4 w-56" />
-          <Skeleton className="mt-6 h-36 w-full" />
-          <Skeleton className="h-20 w-full" />
+      <Lobby>
+        <div role="status" aria-live="assertive" className="flex flex-1 flex-col items-center justify-center text-center">
+          <p className="text-xl font-semibold">Kuis dimulai</p>
+          <p
+            key={countdown}
+            className="mt-4 animate-[pop-in_600ms_ease-out] text-[10rem] font-bold leading-none tabular-nums motion-reduce:animate-none"
+          >
+            {countdown}
+          </p>
         </div>
-      </AuthLayout>
+      </Lobby>
     );
   }
 
-  const rules = [
-    {
-      icon: ShieldAlert,
-      text: `Jangan pindah tab atau membuka aplikasi lain. Pada pelanggaran ke-${MAX_TAB_VIOLATIONS}, jawabanmu langsung dikumpulkan.`,
-    },
-    { icon: Save, text: "Jawabanmu tersimpan otomatis setiap kali dipilih atau diketik." },
-    { icon: Clock, text: "Kalau waktu habis, jawaban dikumpulkan sendiri." },
-  ];
+  if (!isReady || !quizInfo) {
+    return (
+      <Lobby>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4" aria-busy="true">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-5 w-48" />
+          <Skeleton className="mt-6 h-28 w-full max-w-md" />
+        </div>
+      </Lobby>
+    );
+  }
 
   return (
-    <AuthLayout formTitle={nama ? `Halo, ${nama}!` : "Halo!"} formDescription={quizInfo.judul}>
-      <div className="space-y-5">
-        <QuizFacts
-          totalSoal={quizInfo.totalSoal}
-          durasiMenit={quizInfo.durasiMenit}
-          jumlahPeserta={jumlahPeserta}
-        />
+    <Lobby>
+      <header className="flex justify-center pt-2">
+        <Image src="/logo_smartify_white.svg" alt="Smartify" width={150} height={35} priority />
+      </header>
 
-        <div role="status" className="flex items-start gap-3 rounded-xl border border-primary! p-4">
-          <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
-          <div className="min-w-0">
-            <p className="text-base font-semibold text-foreground">Menunggu guru memulai kuis</p>
-            <p className="mt-0.5 text-sm text-muted">Soal akan terbuka sendiri, tidak perlu dimuat ulang.</p>
-          </div>
-        </div>
+      <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+        <p className="break-words text-base text-white/85">{quizInfo.judul}</p>
+        <p className="mt-1 text-sm tabular-nums text-white/70">
+          {quizInfo.totalSoal} soal, {quizInfo.durasiMenit} menit
+        </p>
+        <h1 className="mt-2 break-words text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-5xl">
+          {nama ? `Kamu sudah masuk, ${nama}!` : "Kamu sudah masuk!"}
+        </h1>
+        <p role="status" className="mt-4 flex items-center gap-2 text-base font-semibold">
+          <Loader2 className="h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          Menunggu guru memulai kuis
+        </p>
 
-        <div>
-          <h2 className="text-sm font-bold text-foreground">Sebelum mulai</h2>
-          <ul className="mt-3 space-y-3">
-            {rules.map((rule) => (
-              <li key={rule.text} className="flex items-start gap-3 text-sm text-muted">
-                <rule.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                {rule.text}
-              </li>
-            ))}
-          </ul>
+        <h2 className="mt-10 text-sm font-semibold text-white/85">{namaPeserta.length} siswa di ruang tunggu</h2>
+        <div className="mt-4 w-full">
+          <NameSlides names={namaPeserta} selfName={nama} />
         </div>
       </div>
-    </AuthLayout>
+
+      <p className="flex items-start gap-3 rounded-xl bg-card p-4 text-sm text-foreground">
+        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+        Jangan pindah tab atau membuka aplikasi lain. Pada pelanggaran ke-{MAX_TAB_VIOLATIONS}, jawabanmu langsung dikumpulkan.
+      </p>
+    </Lobby>
   );
 }

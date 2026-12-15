@@ -219,6 +219,10 @@ body {
       radial-gradient(circle, rgba(10, 133, 238, .16) 1.4px, transparent 1.4px) 0 0 / 26px 26px,
       var(--hero);
   }
+
+  .brand-night {
+    background: linear-gradient(160deg, var(--primary-strong) 0%, var(--primary-deep) 45%, #00306e 100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -283,4 +287,89 @@ input[list]::-webkit-calendar-picker-indicator {
 @media (prefers-reduced-motion: reduce) {
   .ribbon-float-a,
   .ribbon-float-b { animation: none; }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes trophy-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-90px) scale(0.5) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(8px) scale(1.08) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes flash-out {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: 440;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes confetti-fall {
+  from {
+    transform: translateY(-10vh) rotate(0deg);
+  }
+  to {
+    transform: translateY(110vh) rotate(720deg);
+  }
+}
+
+@keyframes score-pop {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes tear-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
 }

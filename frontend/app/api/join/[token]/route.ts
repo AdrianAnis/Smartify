@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getActiveSesiByToken } from "@/lib/classroom/session";
-import { joinAsParticipant, getParticipantByToken } from "@/lib/classroom/participant";
+import { joinAsParticipant, getParticipantByToken, listParticipants } from "@/lib/classroom/participant";
 import { PARTICIPANT_COOKIE } from "@/lib/classroom/session";
 import { publishQuizRealtimeEvent } from "@/lib/classroom/realtime";
 import { checkRateLimit, rulesFor, tooManyRequests } from "@/lib/auth/rate-limit";
@@ -67,10 +67,7 @@ export async function GET(
       );
     }
 
-    const { count } = await supabaseServer
-      .from("peserta_kuis")
-      .select("peserta_id", { count: "exact", head: true })
-      .eq("kuis_id", sesi.kuis_id);
+    const participants = await listParticipants(sesi.kuis_id);
 
     return NextResponse.json({
       sesiId: sesi.sesi_id,
@@ -79,7 +76,8 @@ export async function GET(
       totalSoal: kuis.total_soal,
       durasiMenit: kuis.durasi_menit,
       status: kuis.status,
-      jumlahPeserta: count ?? 0,
+      jumlahPeserta: participants.length,
+      namaPeserta: currentParticipant && kuis.status === "waiting" ? participants.map((p) => p.nama) : [],
       isRegistered: Boolean(currentParticipant),
       participant: currentParticipant
         ? {
