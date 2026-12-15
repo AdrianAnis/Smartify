@@ -2,27 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  Check,
-  CheckCircle2,
-  ChevronUp,
-  ShieldAlert,
-  Trophy,
-  X,
-  XCircle,
-} from "lucide-react";
+import { ArrowRight, Check, ChevronUp, Flag, X } from "lucide-react";
+import { AuthBackdrop } from "@/components/auth/AuthShowcase";
+import { Confetti } from "@/components/quiz/Confetti";
 import { QuestionFigure } from "@/components/quiz/QuestionFigure";
-import { Skeleton } from "@/components/ui/Skeleton";
-
-interface LeaderboardEntry {
-  rank: number;
-  pesertaId: number;
-  nama: string;
-  score: number;
-  statusKelulusan: string;
-  isCurrentStudent: boolean;
-}
+import { ResultIllustration } from "@/components/quiz/ResultIllustration";
+import { ScoreCalculating } from "@/components/quiz/ScoreCalculating";
+import { useCountUp } from "@/lib/hooks/use-count-up";
 
 interface ReviewQuestion {
   soalId: number;
@@ -44,15 +30,14 @@ interface ResultData {
   totalSoal: number;
   score: number;
   statusKelulusan: "lulus" | "remedial";
-  tabViolations: number;
   gradedAt: string;
-  rank: number;
-  totalParticipants: number;
-  leaderboard: LeaderboardEntry[];
   correctCount: number;
   reviewAvailable: boolean;
   reviewQuestions: ReviewQuestion[];
 }
+
+const REVEAL_DELAY_MS = 2600;
+const COUNT_UP_MS = 1800;
 
 function formatScore(value: number) {
   return Number.isInteger(value) ? value : Number(value.toFixed(1));
@@ -70,6 +55,9 @@ export default function StudentQuizResultPage({
   const [error, setError] = useState("");
   const [showReview, setShowReview] = useState(false);
   const reviewRef = useRef<HTMLDivElement>(null);
+  const [waited, setWaited] = useState(false);
+  const revealed = waited && result !== null;
+  const animatedScore = useCountUp(revealed ? (result?.score ?? 0) : 0, COUNT_UP_MS);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,6 +88,12 @@ export default function StudentQuizResultPage({
     };
   }, [params]);
 
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = setTimeout(() => setWaited(true), reduceMotion ? 0 : REVEAL_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
   function toggleReview() {
     const next = !showReview;
     setShowReview(next);
@@ -108,38 +102,7 @@ export default function StudentQuizResultPage({
     }
   }
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background" aria-busy="true">
-        <header className="bg-card">
-          <div className="mx-auto max-w-4xl space-y-2 px-4 py-4 sm:px-6">
-            <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-6 w-56" />
-          </div>
-        </header>
-        <div className="mx-auto mt-6 max-w-4xl space-y-6 px-4 sm:mt-8 sm:px-6">
-          <section className="rounded-xl bg-card p-5 border border-border sm:p-8">
-            <div className="flex flex-col items-center py-4">
-              <Skeleton className="h-6 w-40" />
-              <Skeleton className="mt-5 h-20 w-40" />
-              <Skeleton className="mt-4 h-4 w-32" />
-            </div>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-20 w-full" />
-              ))}
-            </div>
-          </section>
-          <section className="space-y-3 rounded-xl bg-card p-5 border border-border sm:p-6">
-            <Skeleton className="h-5 w-48" />
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full" />
-            ))}
-          </section>
-        </div>
-      </div>
-    );
-  }
+  if (isLoading) return <ScoreCalculating durationMs={REVEAL_DELAY_MS} />;
 
   if (error || !result) {
     return (
@@ -158,198 +121,127 @@ export default function StudentQuizResultPage({
     );
   }
 
+  if (!revealed) return <ScoreCalculating durationMs={REVEAL_DELAY_MS} />;
+
   const isLulus = result.statusKelulusan === "lulus";
   const correctCount = result.correctCount;
   const incorrectCount = Math.max(0, result.totalSoal - correctCount);
-  const displayScore = formatScore(result.score);
+  const displayScore = animatedScore >= result.score ? formatScore(result.score) : Math.round(animatedScore);
   const stats = [
-    { icon: CheckCircle2, tone: "text-success-text", label: "Benar", value: `${correctCount} soal` },
-    { icon: XCircle, tone: "text-danger-text", label: "Salah", value: `${incorrectCount} soal` },
-    { icon: Trophy, tone: "text-primary", label: "Peringkat", value: `${result.rank} dari ${result.totalParticipants}` },
-    { icon: ShieldAlert, tone: "text-warning-text", label: "Pindah tab", value: `${result.tabViolations} kali` },
+    { label: "Batas lulus", value: String(result.kkm), icon: Flag, badge: "bg-primary", tone: "text-foreground" },
+    { label: "Benar", value: String(correctCount), icon: Check, badge: "bg-success", tone: "text-success-text" },
+    { label: "Salah", value: String(incorrectCount), icon: X, badge: "bg-danger", tone: "text-danger-text" },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 bg-card">
-        <div className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-muted">Kuis selesai</p>
-            <h1 className="line-clamp-1 text-lg font-bold text-foreground sm:text-xl">
-              {result.judul}
-            </h1>
-          </div>
-        </div>
-      </header>
+    <main className="brand-night relative flex min-h-dvh flex-col overflow-x-hidden text-white">
+      {isLulus && <Confetti />}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-30 animate-[flash-out_700ms_ease-out_both] bg-white motion-reduce:hidden"
+      />
+      <AuthBackdrop />
+      <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-5xl">
+        <div className="flex flex-1 flex-col justify-center gap-8 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:gap-12">
+          <section className="lg:w-96 lg:shrink-0">
+            <ResultIllustration passed={isLulus} />
+            <div className="animate-[rise-in_600ms_ease-out_400ms_backwards] rounded-3xl bg-card px-4 pb-4 pt-16 text-center text-foreground motion-reduce:animate-none">
+              <h2 className="break-words text-xl font-bold">{result.judul}</h2>
+              <p className="mt-1 text-base text-muted">Kuis selesai</p>
+              <dl className="mt-4 grid grid-cols-3 divide-x divide-border border-t border-border pt-4">
+                {stats.map((item) => (
+                  <div key={item.label} className="flex flex-col items-center px-2">
+                    <div className="flex items-center gap-2">
+                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white ${item.badge}`}>
+                        <item.icon className="h-3 w-3" strokeWidth={3.5} aria-hidden="true" />
+                      </span>
+                      <dd className={`text-3xl font-bold tabular-nums ${item.tone}`}>{item.value}</dd>
+                    </div>
+                    <dt className="mt-1 text-sm text-muted">{item.label}</dt>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
 
-      <div className="mx-auto mt-6 max-w-4xl space-y-6 px-4 pb-28 sm:mt-8 sm:px-6 sm:pb-12">
-        <section className="overflow-hidden rounded-xl border border-border bg-card">
-          <div className={`px-5 py-8 text-center ${isLulus ? "bg-success-subtle" : "bg-primary-tint"}`}>
-            <h2 className={`text-xl font-bold sm:text-2xl ${isLulus ? "text-success-text" : "text-primary-strong"}`}>
+          <section className="flex flex-col items-center text-center lg:flex-1">
+            <div className="animate-[rise-in_600ms_ease-out_300ms_backwards] motion-reduce:animate-none">
+              <p className="text-xl text-white/90">Nilai Kamu</p>
+              <p className="mt-1 animate-[score-pop_500ms_ease-out_1800ms_backwards] text-8xl font-bold leading-none tabular-nums tracking-tight motion-reduce:animate-none sm:text-9xl lg:text-8xl">
+                {displayScore}
+              </p>
+            </div>
+            <h1 className="mt-5 animate-[rise-in_600ms_ease-out_1900ms_backwards] break-words text-2xl font-bold leading-tight motion-reduce:animate-none sm:text-3xl">
               {isLulus ? `Selamat ${result.nama}, kamu lulus!` : `${result.nama}, kamu perlu remedial`}
-            </h2>
-            <p className="mt-4 text-7xl font-bold leading-none tabular-nums tracking-tight text-foreground sm:text-8xl">
-              {displayScore}
+            </h1>
+            <p className="mt-2 max-w-md animate-[rise-in_600ms_ease-out_2100ms_backwards] text-balance text-base text-white/85 motion-reduce:animate-none">
+              {isLulus
+                ? "Nilaimu sudah mencapai batas lulus. Pertahankan semangat belajarmu ya."
+                : "Belum mencapai batas lulus. Pelajari pembahasannya, gurumu akan memberi arahan."}
             </p>
-            <p className="mt-3 text-base text-muted">
-              Nilaimu dari 100. Batas lulus (KKM) {result.kkm}.
-            </p>
-          </div>
-
-          <dl className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 sm:p-6">
-            {stats.map((item) => (
-              <div key={item.label} className="rounded-xl bg-soft p-4">
-                <dt className="flex items-center gap-2 text-sm text-muted">
-                  <item.icon className={`h-4 w-4 shrink-0 ${item.tone}`} aria-hidden="true" />
-                  {item.label}
-                </dt>
-                <dd className="mt-1 text-xl font-bold tabular-nums text-foreground">{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section className="overflow-hidden rounded-xl bg-card border border-border">
-          <div className="px-5 py-4 sm:px-8">
-            <h2 className="text-sm font-semibold text-foreground">
-              Peringkat kelas ({result.leaderboard.length} peserta)
-            </h2>
-          </div>
-          <ul className="divide-y divide-border border-t border-border text-sm">
-            {result.leaderboard.map((item) => (
-              <li
-                key={item.pesertaId}
-                className={`flex items-center justify-between gap-3 px-5 py-3 sm:px-8 ${
-                  item.isCurrentStudent ? "bg-primary/10 font-semibold" : ""
-                }`}
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      item.rank === 1
-                        ? "bg-amber-100 text-amber-700"
-                        : item.rank === 2
-                          ? "bg-gray-200 text-gray-700"
-                          : item.rank === 3
-                            ? "bg-amber-50 text-amber-800"
-                            : "text-muted"
-                    }`}
-                  >
-                    {item.rank}
-                  </span>
-                  <span className="truncate text-foreground">
-                    {item.nama} {item.isCurrentStudent && "(Kamu)"}
-                  </span>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="font-bold tabular-nums text-foreground">{formatScore(item.score)}</span>
-                  <span
-                    className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
-                      item.statusKelulusan === "lulus"
-                        ? "bg-success-subtle text-success-text"
-                        : "bg-danger-subtle text-danger-text"
-                    }`}
-                  >
-                    {item.statusKelulusan === "lulus" ? "Lulus" : "Remedial"}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {!result.reviewAvailable && (
-          <p className="text-center text-sm text-muted sm:text-right">
-            Pembahasan soal tersedia setelah guru mengakhiri kuis.
-          </p>
-        )}
-
-        {result.reviewAvailable && (
-          <div className="hidden sm:flex sm:justify-end">
-            <button
-              type="button"
-              onClick={toggleReview}
-              className="btn-primary"
-            >
-              {showReview ? "Sembunyikan pembahasan" : "Lihat jawaban dan pembahasan"}
-              {showReview ? <ChevronUp className="h-5 w-5" /> : <ArrowRight className="h-5 w-5" />}
-            </button>
-          </div>
-        )}
+            {result.reviewAvailable ? (
+              <button type="button" onClick={toggleReview} className="btn-outline mt-6 w-full max-w-xs animate-[rise-in_600ms_ease-out_2300ms_backwards] motion-reduce:animate-none">
+                {showReview ? "Sembunyikan pembahasan" : "Lihat jawaban dan pembahasan"}
+                {showReview ? <ChevronUp className="h-5 w-5" /> : <ArrowRight className="h-5 w-5" />}
+              </button>
+            ) : (
+              <p className="mt-6 text-sm text-white/85">Pembahasan soal tersedia setelah guru mengakhiri kuis.</p>
+            )}
+          </section>
+        </div>
 
         {showReview && (
-          <div ref={reviewRef} className="scroll-mt-24 space-y-4">
-            <h2 className="text-lg font-bold text-foreground">Jawaban dan pembahasan</h2>
-            {result.reviewQuestions.map((q, idx) => (
-              <article key={q.soalId} className="space-y-3 rounded-xl bg-card p-5 border border-border">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-bold text-foreground">Soal {idx + 1}.</span>
-                    <span className="rounded-md bg-input px-2 py-0.5 text-xs font-medium text-muted">
-                      {q.topik}
-                    </span>
+          <section className="px-4 pb-8 sm:px-6">
+            <div ref={reviewRef} className="scroll-mt-4 space-y-4 rounded-3xl bg-card p-4 text-foreground sm:p-6">
+              <h2 className="text-lg font-bold text-foreground">Jawaban dan pembahasan</h2>
+              {result.reviewQuestions.map((q, idx) => (
+                <article key={q.soalId} className="space-y-3 rounded-xl bg-card p-5 border border-border">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold text-foreground">Soal {idx + 1}.</span>
+                      <span className="rounded-md bg-input px-2 py-0.5 text-xs font-medium text-muted">
+                        {q.topik}
+                      </span>
+                    </div>
+                    {q.isBenar ? (
+                      <span className="shrink-0 rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-semibold text-success-text">Benar</span>
+                    ) : (
+                      <span className="shrink-0 rounded-full bg-danger-subtle px-2.5 py-0.5 text-xs font-semibold text-danger-text">Salah</span>
+                    )}
                   </div>
-                  {q.isBenar ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-semibold text-success-text">
-                      <Check className="h-3.5 w-3.5" />
-                      Benar
-                    </span>
-                  ) : (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-danger-subtle px-2.5 py-0.5 text-xs font-semibold text-danger-text">
-                      <X className="h-3.5 w-3.5" />
-                      Salah
-                    </span>
-                  )}
-                </div>
 
-                <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{q.teksSoal}</p>
-                <QuestionFigure src={q.gambarUrl} className="" />
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{q.teksSoal}</p>
+                  <QuestionFigure src={q.gambarUrl} className="" />
 
-                <div className="space-y-1.5 rounded-xl bg-soft p-3.5 text-sm">
-                  <div className="flex gap-2">
-                    <span className="w-28 shrink-0 font-medium text-muted">Jawabanmu:</span>
-                    <span
-                      className={`font-semibold ${q.isBenar ? "text-success-text" : "text-danger-text"}`}
-                    >
-                      {q.studentAnswer || "(Tidak dijawab)"}
-                    </span>
-                  </div>
-                  {!q.isBenar && q.correctAnswer && (
+                  <div className="space-y-1.5 rounded-xl bg-soft p-3.5 text-sm">
                     <div className="flex gap-2">
-                      <span className="w-28 shrink-0 font-medium text-muted">Kunci jawaban:</span>
-                      <span className="font-semibold text-success-text">{q.correctAnswer}</span>
+                      <span className="w-28 shrink-0 font-medium text-muted">Jawabanmu:</span>
+                      <span
+                        className={`font-semibold ${q.isBenar ? "text-success-text" : "text-danger-text"}`}
+                      >
+                        {q.studentAnswer || "(Tidak dijawab)"}
+                      </span>
+                    </div>
+                    {!q.isBenar && q.correctAnswer && (
+                      <div className="flex gap-2">
+                        <span className="w-28 shrink-0 font-medium text-muted">Kunci jawaban:</span>
+                        <span className="font-semibold text-success-text">{q.correctAnswer}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {q.penjelasan && (
+                    <div className="rounded-md bg-success-subtle p-3.5 text-sm leading-relaxed text-success-text">
+                      <span className="mb-0.5 block font-semibold">Penjelasan</span>
+                      {q.penjelasan}
                     </div>
                   )}
-                </div>
-
-                {q.penjelasan && (
-                  <div className="rounded-md bg-success-subtle p-3.5 text-sm leading-relaxed text-success-text">
-                    <span className="mb-0.5 block font-semibold">Penjelasan</span>
-                    {q.penjelasan}
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          </section>
         )}
       </div>
-
-      {result.reviewAvailable && (
-        <div className="fixed inset-x-0 bottom-0 z-30 bg-card/95 p-4 backdrop-blur sm:hidden">
-          <button
-            type="button"
-            onClick={toggleReview}
-            className="btn-primary w-full"
-          >
-            {showReview ? "Sembunyikan pembahasan" : "Lihat jawaban dan pembahasan"}
-            {showReview ? (
-              <ChevronUp className="h-5 w-5 shrink-0" />
-            ) : (
-              <ArrowRight className="h-5 w-5 shrink-0" />
-            )}
-          </button>
-        </div>
-      )}
-    </div>
+    </main>
   );
 }

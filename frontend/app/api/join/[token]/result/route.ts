@@ -56,33 +56,11 @@ export async function GET(
       .eq("kuis_id", sesi.kuis_id)
       .single();
 
-    const { data: allHasil } = await supabaseServer
-      .from("hasil_kuis")
-      .select("peserta_id, score, status_kelulusan, peserta_kuis(nama)")
-      .eq("kuis_id", sesi.kuis_id)
-      .order("score", { ascending: false });
-
-    const leaderboard = (allHasil ?? []).map((h, idx) => {
-      const pName = Array.isArray(h.peserta_kuis)
-        ? (h.peserta_kuis[0] as { nama: string })?.nama
-        : (h.peserta_kuis as { nama: string } | null)?.nama;
-
-      return {
-        rank: idx + 1,
-        pesertaId: h.peserta_id,
-        nama: pName ?? "Peserta",
-        score: Number(h.score),
-        statusKelulusan: h.status_kelulusan,
-        isCurrentStudent: h.peserta_id === peserta.peserta_id,
-      };
-    });
-
     const reviewAvailable = kuis?.status === "selesai";
     const correctCount = Array.isArray(hasil.score_per_question)
       ? hasil.score_per_question.filter((q: { is_benar: boolean }) => q.is_benar).length
       : 0;
 
-    const myRank = leaderboard.find((l) => l.isCurrentStudent)?.rank ?? 1;
 
     const { data: soalList } = await supabaseServer
       .from("soal")
@@ -148,11 +126,7 @@ export async function GET(
       totalSoal: kuis?.total_soal ?? 0,
       score: Number(hasil.score),
       statusKelulusan: hasil.status_kelulusan,
-      tabViolations: peserta.tab_violations ?? 0,
       gradedAt: hasil.graded_at,
-      rank: myRank,
-      totalParticipants: leaderboard.length,
-      leaderboard,
       correctCount,
       reviewAvailable,
       reviewQuestions: reviewAvailable ? reviewQuestions : [],
