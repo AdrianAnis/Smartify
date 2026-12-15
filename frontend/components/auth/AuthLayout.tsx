@@ -14,7 +14,7 @@ export interface AuthLayoutProps {
 
 export function AuthLayout({ children, formTitle, formDescription, footer, showcase = false, showcaseCopy }: AuthLayoutProps) {
   const logo = (
-    <Link href="/" className={`focus-ring mx-auto flex w-fit rounded-md ${showcase ? "mb-6 short:mb-5" : "mb-8"}`}>
+    <Link href="/" className={`focus-ring mx-auto flex w-fit rounded-md ${showcase ? "mb-6 short:mb-5 lg:hidden" : "mb-8"}`}>
       <Image
         src="/logo_smartify.svg"
         alt="Smartify, kembali ke beranda"
@@ -27,12 +27,10 @@ export function AuthLayout({ children, formTitle, formDescription, footer, showc
   );
 
   const card = (
-    <div
-      className="overflow-hidden rounded-xl border border-border bg-card"
-    >
-      <div className={showcase ? "px-6 py-6 sm:px-8 short:py-4" : "p-6 sm:p-8"}>
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className={showcase ? "px-6 py-[clamp(1.5rem,6dvh,4rem)] sm:px-8" : "p-6 sm:p-8"}>
         {showcase && logo}
-        {showcase && <hr className="mb-5 short:mb-4" />}
+        {showcase && <hr className="mb-5 short:mb-4 lg:hidden" />}
         {(formTitle || formDescription) && (
           <div className={showcase ? "mb-5 text-center short:mb-4" : "mb-7"}>
             {formTitle && (
@@ -50,9 +48,7 @@ export function AuthLayout({ children, formTitle, formDescription, footer, showc
       </div>
 
       {footer && (
-        <div className={`border-t border-border bg-soft px-6 text-center text-sm text-muted sm:px-8 ${showcase ? "py-3" : "py-4"}`}>
-          {footer}
-        </div>
+        <div className="border-t border-border bg-soft px-6 py-[clamp(0.875rem,3dvh,1.5rem)] text-center text-sm text-muted sm:px-8">{footer}</div>
       )}
     </div>
   );
@@ -61,9 +57,9 @@ export function AuthLayout({ children, formTitle, formDescription, footer, showc
     return (
       <main className="relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden short:[&_.field-input]:min-h-11 short:[&_.btn-primary]:min-h-11 brand-night px-4 py-4 sm:px-6">
         <AuthBackdrop />
-        <div className="relative flex w-full max-w-[1180px] items-center justify-center gap-12 lg:justify-between">
+        <div className="relative flex w-full max-w-[1180px] items-center justify-center gap-12 lg:items-stretch lg:justify-between">
           <AuthShowcase copy={showcaseCopy} />
-          <div className="w-full max-w-[440px] shrink-0">{card}</div>
+          <div className="w-full max-w-[440px] shrink-0 lg:self-center">{card}</div>
         </div>
       </main>
     );

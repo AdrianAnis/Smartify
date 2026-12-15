@@ -1,74 +1,37 @@
-const OPTIONS = [
-  { y: 130, width: 150, correct: false },
-  { y: 172, width: 188, correct: true },
-  { y: 214, width: 124, correct: false },
-  { y: 256, width: 166, correct: false },
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+
+const CURVES = [
+  "M360-40C340 230 700 420 1480 360",
+  "M390-40C380 210 760 370 1480 300",
+  "M420-40C425 185 820 320 1480 240",
+  "M-40 600C300 620 680 760 760 940",
+  "M-40 670C260 690 560 800 640 940",
+  "M-40 740C220 760 440 840 520 940",
 ];
 
-const SPARKLES = [
-  { x: 52, y: 96, size: 1 },
-  { x: 496, y: 196, size: 0.8 },
-  { x: 92, y: 330, size: 0.6 },
-  { x: 428, y: 356, size: 1 },
-];
-
-function QuizIllustration() {
-  return (
-    <svg viewBox="0 0 540 390" fill="none" aria-hidden="true" className="mt-10 w-full max-w-[520px]">
-      <ellipse cx="268" cy="228" rx="250" ry="92" transform="rotate(-8 268 228)" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1.5" />
-
-      <rect x="112" y="34" width="292" height="312" rx="20" fill="#ffffff" />
-      <rect x="140" y="64" width="72" height="10" rx="5" fill="var(--primary-light)" />
-      <rect x="140" y="88" width="232" height="14" rx="7" fill="var(--foreground)" fillOpacity="0.85" />
-      {OPTIONS.map((option) => (
-        <g key={option.y}>
-          <rect
-            x="140"
-            y={option.y}
-            width="236"
-            height="32"
-            rx="9"
-            fill={option.correct ? "var(--secondary-tint)" : "var(--input)"}
-            stroke={option.correct ? "var(--secondary)" : "none"}
-            strokeWidth="2"
-          />
-          <circle cx="158" cy={option.y + 16} r="7" fill={option.correct ? "var(--secondary)" : "#ffffff"} />
-          <rect x="176" y={option.y + 12} width={option.width} height="8" rx="4" fill="var(--foreground)" fillOpacity="0.22" />
-        </g>
-      ))}
-
-      <g transform="rotate(8 446 116)">
-        <rect x="392" y="60" width="108" height="112" rx="18" fill="var(--primary-light)" />
-        <circle cx="446" cy="108" r="28" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="10" />
-        <path d="M446 80a28 28 0 1 1-24.2 42" stroke="#ffffff" strokeWidth="10" strokeLinecap="round" />
-        <rect x="418" y="148" width="56" height="8" rx="4" fill="#ffffff" />
-      </g>
-
-      <g transform="rotate(-9 78 250)">
-        <rect x="30" y="206" width="96" height="88" rx="18" fill="var(--secondary)" />
-        <path d="M58 250l14 14 28-30" stroke="#ffffff" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-
-      {SPARKLES.map((sparkle) => (
-        <path
-          key={sparkle.x}
-          transform={`translate(${sparkle.x} ${sparkle.y}) scale(${sparkle.size})`}
-          d="M0-12C1.8-3.6 3.6-1.8 12 0 3.6 1.8 1.8 3.6 0 12-1.8 3.6-3.6 1.8-12 0-3.6-1.8-1.8-3.6 0-12Z"
-          fill="#ffffff"
-        />
-      ))}
-    </svg>
-  );
-}
+const FLOW_SECONDS = 9;
 
 export function AuthBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" className="h-full w-full">
         <g stroke="#ffffff" strokeOpacity="0.14" strokeWidth="1.5">
-          <path d="M360-40C340 230 700 420 1480 360" />
-          <path d="M390-40C380 210 760 370 1480 300" />
-          <path d="M420-40C425 185 820 320 1480 240" />
+          {CURVES.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
+        <g stroke="#ffffff" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" strokeDasharray="70 930">
+          {CURVES.map((d, index) => (
+            <path
+              key={d}
+              d={d}
+              pathLength="1000"
+              className="animate-[line-flow_9s_linear_infinite] motion-reduce:hidden"
+              style={{ animationDelay: `-${(index * FLOW_SECONDS) / CURVES.length}s` }}
+            />
+          ))}
         </g>
       </svg>
     </div>
@@ -92,16 +55,20 @@ export const STUDENT_SHOWCASE_COPY: ShowcaseCopy = {
 
 export function AuthShowcase({ copy = TEACHER_COPY }: { copy?: ShowcaseCopy }) {
   return (
-    <div className="hidden w-full max-w-[560px] text-white lg:block">
-      <p className="text-[34px] font-bold leading-[1.15] tracking-[-0.02em] xl:text-[40px]">
-        {copy.headline[0]}
-        <br />
-        {copy.headline[1]}
-      </p>
-      <p className="mt-5 max-w-[480px] text-base leading-relaxed text-white/85">
-        {copy.description}
-      </p>
-      <QuizIllustration />
+    <div className="hidden w-full max-w-[560px] flex-col justify-between gap-16 text-white lg:flex">
+      <Link href="/" className="focus-ring flex w-fit items-center gap-2 rounded-md text-base font-semibold">
+        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+        Kembali
+      </Link>
+      <div>
+        <Image src="/logo_smartify_white.svg" alt="Smartify" width={200} height={47} priority />
+        <p className="mt-10 text-[34px] font-bold leading-[1.15] tracking-[-0.02em] xl:text-[40px]">
+          {copy.headline[0]}
+          <br />
+          {copy.headline[1]}
+        </p>
+        <p className="mt-5 max-w-[480px] text-base leading-relaxed text-white/90">{copy.description}</p>
+      </div>
     </div>
   );
 }
