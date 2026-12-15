@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Send,
   AlertTriangle,
-  Grid,
   X,
   AlertCircle,
   CheckCircle2,
@@ -36,9 +35,7 @@ interface Question {
   soal_id: number;
   teks_soal: string;
   tipe_soal: "pilihan_ganda" | "isian_singkat" | "uraian";
-  poin: number;
   urutan: number;
-  topik: string;
   gambar_url: string | null;
   pilihan: QuestionOption[];
 }
@@ -71,11 +68,11 @@ function QuestionListPanel({
   onClose?: () => void;
 }) {
   return (
-    <section aria-label="Daftar Soal" className="rounded-xl border border-border bg-card p-5">
+    <section aria-label="Daftar Soal" className="p-5">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold text-card-foreground">Daftar Soal</h3>
-          <p className="mt-0.5 text-xs text-muted">
+          <h3 className="text-lg font-bold text-card-foreground">Daftar Soal</h3>
+          <p className="mt-0.5 text-base text-muted">
             <span className="font-semibold text-primary">{answeredCount}</span> dari {questions.length} sudah dijawab
           </p>
         </div>
@@ -84,9 +81,9 @@ function QuestionListPanel({
             type="button"
             onClick={onClose}
             aria-label="Tutup daftar soal"
-            className="focus-ring flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-input"
+            className="focus-ring -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-input"
           >
-            <X className="h-5 w-5" />
+            <X className="h-6 w-6" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -107,7 +104,7 @@ function QuestionListPanel({
                 isCurrent
                   ? "border-primary-strong! bg-primary text-primary-foreground"
                   : isAnswered
-                    ? "border-success! bg-success-subtle text-success-text"
+                    ? "border-primary! bg-primary-tint text-primary-strong"
                     : "border-border bg-card text-muted hover:border-primary! hover:text-primary"
               }`}
             >
@@ -115,21 +112,6 @@ function QuestionListPanel({
             </button>
           );
         })}
-      </div>
-
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-primary" />
-          Sedang dibuka
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm border border-success! bg-success-subtle" />
-          Sudah dijawab
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm border border-border bg-card" />
-          Belum
-        </span>
       </div>
 
       <button type="button" onClick={onSubmit} className="btn-outline mt-4 w-full">
@@ -492,19 +474,13 @@ export default function StudentQuizPlayPage({
       <div className="min-h-screen bg-background flex flex-col" aria-busy="true">
         <header className="border-b border-border bg-card">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-            <Skeleton className="h-6 w-28" />
+            <Skeleton className="h-7 w-32" />
             <Skeleton className="h-8 w-24 rounded-full" />
           </div>
         </header>
         <main className="mx-auto flex w-full max-w-6xl flex-1 items-start gap-6 p-4 sm:p-6">
           <div className="min-w-0 flex-1 rounded-xl border border-border bg-card p-6 sm:p-8">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex gap-2">
-                <Skeleton className="h-5 w-24" />
-                <Skeleton className="h-5 w-32 rounded-full" />
-              </div>
-              <Skeleton className="h-4 w-14" />
-            </div>
+            <Skeleton className="h-5 w-24" />
             <Skeleton className="mt-6 h-7 w-full" />
             <Skeleton className="mt-2 h-7 w-2/3" />
             <div className="mt-8 space-y-3">
@@ -552,7 +528,7 @@ export default function StudentQuizPlayPage({
       <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <Image src="/logo_smartify.svg" alt="Smartify" width={100} height={24} priority className="shrink-0" />
+            <Image src="/logo_smartify.svg" alt="Smartify" width={124} height={29} priority className="shrink-0" />
             <div className="hidden h-5 w-px bg-border sm:block" />
             <span className="hidden truncate text-sm font-semibold text-card-foreground sm:block">{kuis.judul}</span>
           </div>
@@ -573,12 +549,9 @@ export default function StudentQuizPlayPage({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={`Buka daftar soal, ${answeredCount} dari ${questions.length} sudah dijawab`}
-              className="focus-ring flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm font-medium text-card-foreground transition-colors hover:bg-input lg:hidden"
+              className="focus-ring -mr-4 flex h-11 w-10 items-center justify-center rounded-l-xl bg-primary text-primary-foreground sm:-mr-6 lg:hidden"
             >
-              <Grid className="h-4 w-4 text-primary" />
-              <span className="tabular-nums">
-                {answeredCount}/{questions.length}
-              </span>
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -604,15 +577,9 @@ export default function StudentQuizPlayPage({
           )}
 
           <article className="overflow-hidden rounded-xl border border-border bg-card">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-primary-tint px-5 py-3 sm:px-8">
-              <p className="text-base font-bold text-primary-strong">
-                Soal {currentIndex + 1} dari {questions.length}
-              </p>
-              <p className="flex flex-wrap gap-x-4 text-sm text-muted">
-                {currentSoal.topik && <span>{currentSoal.topik}</span>}
-                <span className="font-semibold">{currentSoal.poin} poin</span>
-              </p>
-            </div>
+            <p className="bg-primary-tint px-5 py-3 text-base font-bold text-primary-strong sm:px-8">
+              Soal {currentIndex + 1} dari {questions.length}
+            </p>
 
             <div className="p-5 sm:p-8">
               <h2 className="whitespace-pre-line text-lg font-semibold leading-relaxed text-card-foreground sm:text-xl">
@@ -696,10 +663,11 @@ export default function StudentQuizPlayPage({
               type="button"
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
               disabled={currentIndex === 0}
-              className="btn-outline"
+              aria-label="Sebelumnya"
+              className="btn-outline w-12 px-0 lg:w-auto lg:px-5"
             >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              Sebelumnya
+              <ChevronLeft className="h-5 w-5 lg:h-4 lg:w-4" aria-hidden="true" />
+              <span className="hidden lg:inline">Sebelumnya</span>
             </button>
 
             {isLastQuestion ? (
@@ -720,7 +688,7 @@ export default function StudentQuizPlayPage({
           </nav>
         </div>
 
-        <aside className="sticky top-20 hidden w-72 shrink-0 lg:block">
+        <aside className="sticky top-20 hidden w-72 shrink-0 rounded-xl border border-border bg-card lg:block">
           <QuestionListPanel
             questions={questions}
             answers={answers}
@@ -733,28 +701,38 @@ export default function StudentQuizPlayPage({
       </main>
 
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Daftar Soal"
-            className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto rounded-t-xl bg-background p-3 sm:max-w-md sm:rounded-xl sm:p-4"
-          >
-            <QuestionListPanel
-              questions={questions}
-              answers={answers}
-              currentIndex={currentIndex}
-              answeredCount={answeredCount}
-              onSelect={(index) => {
-                setCurrentIndex(index);
-                setDrawerOpen(false);
-              }}
-              onSubmit={() => {
-                setDrawerOpen(false);
-                setSubmitDialogOpen(true);
-              }}
-              onClose={() => setDrawerOpen(false)}
-            />
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/40 lg:hidden"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setDrawerOpen(false);
+          }}
+        >
+          <div role="dialog" aria-modal="true" aria-label="Daftar Soal" className="relative w-[min(20rem,calc(100%-3rem))] bg-card">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Tutup daftar soal"
+              className="focus-ring absolute right-full top-1/2 flex h-14 w-10 -translate-y-1/2 items-center justify-center rounded-l-xl bg-primary text-primary-foreground"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <div className="h-full overflow-y-auto">
+              <QuestionListPanel
+                questions={questions}
+                answers={answers}
+                currentIndex={currentIndex}
+                answeredCount={answeredCount}
+                onSelect={(index) => {
+                  setCurrentIndex(index);
+                  setDrawerOpen(false);
+                }}
+                onSubmit={() => {
+                  setDrawerOpen(false);
+                  setSubmitDialogOpen(true);
+                }}
+                onClose={() => setDrawerOpen(false)}
+              />
+            </div>
           </div>
         </div>
       )}
