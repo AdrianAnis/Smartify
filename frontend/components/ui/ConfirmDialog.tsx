@@ -2,6 +2,7 @@
 
 import { useEffect, useId, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import type { LucideIcon } from "lucide-react";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -13,6 +14,7 @@ interface ConfirmDialogProps {
   loading?: boolean;
   error?: string;
   tone?: "danger" | "primary";
+  icon?: LucideIcon;
   onConfirm?: () => void;
   onCancel: () => void;
   children?: ReactNode;
@@ -28,6 +30,7 @@ export function ConfirmDialog({
   loading = false,
   error,
   tone = "danger",
+  icon: Icon,
   onConfirm,
   onCancel,
   children,
@@ -47,18 +50,27 @@ export function ConfirmDialog({
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/40 p-4 sm:items-center">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="w-full max-w-md rounded-xl border border-border bg-card p-6"
+        className={`w-full max-w-md rounded-xl border border-border bg-card p-8 ${Icon ? "text-center" : ""}`}
       >
+        {Icon && (
+          <span
+            className={`mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full ${
+              tone === "danger" ? "bg-danger text-white" : "bg-primary text-white"
+            }`}
+          >
+            <Icon className="h-9 w-9" aria-hidden="true" />
+          </span>
+        )}
         <h2 id={titleId} className="text-xl font-bold text-foreground">
           {title}
         </h2>
-        <p id={descriptionId} className="mt-2 text-base leading-6 text-muted">
+        <p id={descriptionId} className="mt-3 text-base leading-6 text-muted">
           {description}
         </p>
         {children}
@@ -67,13 +79,13 @@ export function ConfirmDialog({
             {error}
           </p>
         )}
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <div className={`mt-8 flex flex-col-reverse gap-3 sm:flex-row ${Icon ? "sm:justify-center" : "sm:justify-end"}`}>
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
             autoFocus={!children}
-            className={`${onConfirm ? "btn-outline" : "btn-primary"} w-full sm:w-auto`}
+            className={`${onConfirm ? "btn-outline" : "btn-primary"} w-full ${Icon ? "sm:flex-1" : "sm:w-auto"}`}
           >
             {cancelLabel}
           </button>
@@ -82,7 +94,7 @@ export function ConfirmDialog({
               type="button"
               onClick={onConfirm}
               disabled={loading}
-              className={`${tone === "danger" ? "btn-danger" : "btn-primary"} w-full sm:w-auto`}
+              className={`${tone === "danger" ? "btn-danger" : "btn-primary"} w-full ${Icon ? "sm:flex-1" : "sm:w-auto"}`}
             >
               {loading ? loadingLabel : confirmLabel}
             </button>

@@ -760,11 +760,10 @@ export default function StudentQuizPlayPage({
 
       <ConfirmDialog
         open={violationAlertOpen}
-        title={`Peringatan ${violationCount} dari ${MAX_TAB_VIOLATIONS}: kamu keluar dari halaman kuis`}
-        description={`Pindah tab atau membuka aplikasi lain tercatat dan terlihat oleh guru. ${
-          remainingChances === 1
-            ? "Sekali lagi, jawabanmu langsung dikumpulkan."
-            : `Kalau terjadi ${remainingChances} kali lagi, jawabanmu langsung dikumpulkan.`
+        icon={AlertTriangle}
+        title={`Peringatan ${violationCount} dari ${MAX_TAB_VIOLATIONS}`}
+        description={`Kamu keluar dari halaman kuis dan guru bisa melihatnya. ${
+          remainingChances === 1 ? "Sekali lagi, jawabanmu dikumpulkan." : `${remainingChances} kali lagi, jawabanmu dikumpulkan.`
         }`}
         cancelLabel="Saya mengerti, lanjutkan"
         onCancel={() => setViolationAlertOpen(false)}

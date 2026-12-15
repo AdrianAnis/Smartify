@@ -123,7 +123,7 @@ export function QuizMenu({ id, judul, status, onRenamed }: Props) {
           onKeyDown={(event) => {
             if (event.key === "Enter" && !loading) handleRename();
           }}
-          className="field-input mt-4"
+          className="field-input mt-5"
         />
       </ConfirmDialog>
 
