@@ -9,7 +9,7 @@ export function GoogleLoginButton({ href, text = "Lanjutkan dengan Google" }: Go
   return (
     <a
       href={href}
-      className="focus-ring flex min-h-12 w-full items-center justify-center gap-3 rounded-md border border-field-border bg-card px-4 text-[15px] font-semibold text-foreground transition-colors hover:border-primary hover:bg-soft"
+      className="focus-ring flex min-h-12 w-full items-center justify-center gap-3 rounded-md border border-field-line bg-card px-4 text-[15px] font-semibold text-foreground transition-colors hover:border-field-line-hover hover:bg-soft"
     >
       <Image src="/google.svg" alt="" width={20} height={20} />
       {text}

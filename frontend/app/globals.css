@@ -22,6 +22,8 @@
   --muted-foreground: #5b6b80;
   --border: #dbe8f5;
   --field-border: #7b8ba1;
+  --field-line: #e5e5e5;
+  --field-line-hover: #d4d4d4;
   --input: #eef4fb;
   --ring: #0a85ee;
   --label: #3e484f;
@@ -55,6 +57,8 @@
   --color-hero: var(--hero);
   --color-soft: var(--soft);
   --color-field-border: var(--field-border);
+  --color-field-line: var(--field-line);
+  --color-field-line-hover: var(--field-line-hover);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -196,9 +200,10 @@ body {
   .field-input {
     width: 100%;
     min-height: 48px;
+    padding-inline: 1rem;
     background: var(--card);
     color: var(--foreground);
-    border: 1px solid var(--field-border);
+    border: 1px solid var(--field-line);
     border-radius: var(--radius);
     font-size: 1rem;
     transition: border-color .15s;
@@ -207,7 +212,7 @@ body {
     color: var(--muted-foreground);
   }
   .field-input:hover:not(:disabled) {
-    border-color: var(--muted);
+    border-color: var(--field-line-hover);
   }
   .field-input:focus {
     outline: 3px solid rgba(10, 133, 238, .35);
@@ -300,21 +305,6 @@ input[list]::-webkit-calendar-picker-indicator {
   }
 }
 
-@keyframes trophy-drop {
-  0% {
-    opacity: 0;
-    transform: translateY(-90px) scale(0.5) rotate(-12deg);
-  }
-  60% {
-    opacity: 1;
-    transform: translateY(8px) scale(1.08) rotate(3deg);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes flash-out {
   from {
     opacity: 0.9;
@@ -351,25 +341,11 @@ input[list]::-webkit-calendar-picker-indicator {
   }
 }
 
-@keyframes twinkle {
-  0%, 100% {
-    opacity: 1;
+@keyframes line-flow {
+  from {
+    stroke-dashoffset: 0;
   }
-  50% {
-    opacity: 0.25;
-  }
-}
-
-@keyframes tear-drop {
-  0% {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(22px);
+  to {
+    stroke-dashoffset: -1000;
   }
 }

@@ -20,7 +20,7 @@ export function ChoiceCard({ name, value, checked, onSelect, title, description,
           ? "cursor-not-allowed border-border bg-soft"
           : checked
             ? "cursor-pointer border-primary-strong bg-primary-tint"
-            : "cursor-pointer border-field-border hover:border-primary"
+            : "cursor-pointer border-field-line hover:border-primary"
       }`}
     >
       <input
