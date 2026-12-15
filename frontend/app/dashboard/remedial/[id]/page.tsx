@@ -295,10 +295,7 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
           </p>
         )}
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button type="button" onClick={handleCreate} disabled={submitting} className="btn-primary w-full sm:w-auto">
-            {submitting ? "Menyusun soal remedial..." : "Buat soal remedial"}
-          </button>
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
           <button
             type="button"
             onClick={() => {
@@ -309,6 +306,9 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
             className="btn-outline w-full sm:w-auto"
           >
             Kembali ke daftar siswa
+          </button>
+          <button type="button" onClick={handleCreate} disabled={submitting} className="btn-primary w-full sm:w-auto">
+            {submitting ? "Menyusun soal remedial..." : "Buat soal remedial"}
           </button>
         </div>
         <p className="mt-3 text-base text-muted" role="status">

@@ -26,7 +26,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
           )}
         </Link>
       </div>
-      <nav id={SIDEBAR_NAV_ID} aria-label="Navigasi utama" className="flex-1 overflow-y-auto py-4">
+      <nav id={SIDEBAR_NAV_ID} aria-label="Navigasi utama" className="flex-1 overflow-y-auto py-2">
         <NavList groups={NAV_GROUPS} pathname={pathname} collapsed={collapsed} />
       </nav>
     </aside>

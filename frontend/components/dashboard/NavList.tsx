@@ -15,10 +15,10 @@ export function NavList({ groups, pathname, collapsed = false, onNavigate }: Nav
   const rowLayout = collapsed ? "justify-center px-0" : "gap-3 px-3";
 
   return (
-    <div className={`flex flex-col gap-6 ${collapsed ? "px-2" : "px-3"}`}>
+    <div className={`flex flex-col gap-2 ${collapsed ? "px-2" : "px-3"}`}>
       {groups.map((group) => (
         <div key={group.label}>
-          <p className={collapsed ? "sr-only" : "px-3 pb-2 text-base font-semibold text-muted-foreground"}>{group.label}</p>
+          <p className={`truncate px-3 pb-1 text-sm font-semibold ${collapsed ? "select-none text-transparent" : "text-muted-foreground"}`}>{group.label}</p>
           <ul className="flex flex-col gap-1">
             {group.items.map((item) => {
               const Icon = item.icon;
