@@ -1,23 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { whatsappUrl } from "@/lib/contact";
 import { footerGroups } from "./content/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-white">
+    <footer className="mt-16">
       <div className="site-wrap grid gap-12 py-16 lg:grid-cols-[1.3fr_2fr] lg:gap-16">
         <div>
           <Image src="/logo_smartify.svg" alt="Smartify" width={132} height={31} className="h-auto w-32" />
-          <p className="mt-4 max-w-xs text-base">Asisten kuis untuk guru Indonesia. Soal, remedial, dan analisis nilai dari materi ajar sendiri.</p>
-          <a
-            href={whatsappUrl("Halo Smartify, saya ingin bertanya.")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="site-link mt-5 inline-flex min-h-11 items-center text-base"
-          >
-            Tanya lewat WhatsApp
-          </a>
+          <p className="mt-4 max-w-xs text-base">Asisten kuis untuk guru SMA. Soal, nilai, dan remedial dari materi ajar sendiri.</p>
         </div>
         <nav aria-label="Tautan kaki halaman" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
           {footerGroups.map((group) => (

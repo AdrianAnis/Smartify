@@ -62,7 +62,6 @@ const sections: LegalSection[] = [
 export default function PrivacyPage() {
   return (
     <LegalPage
-      name="Kebijakan privasi"
       title="Data apa yang kami simpan, dan untuk apa"
       description="Ditulis dengan bahasa sehari-hari supaya guru, siswa, dan orang tua bisa memahaminya."
       sections={sections}

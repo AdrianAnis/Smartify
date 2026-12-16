@@ -9,8 +9,7 @@
     "lint": "eslint",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report e2e/.report",
-    "test": "vitest run",
-    "mockups:export": "node scripts/export-mockups.mjs"
+    "test": "vitest run"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",

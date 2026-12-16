@@ -11,7 +11,6 @@ const PAGES = [
   "/untuk-guru",
   "/untuk-sekolah",
   "/harga",
-  "/contoh",
   "/artikel",
   "/bantuan",
   "/tentang",

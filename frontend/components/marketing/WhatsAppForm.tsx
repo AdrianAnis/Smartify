@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { whatsappUrl } from "@/lib/contact";
-import { ButtonArrow, buttonClass } from "./ui";
+import { buttonClass } from "./ui";
 
 export interface FormField {
   name: string;
@@ -44,7 +44,7 @@ export function WhatsAppForm({ id, intro, fields, submitLabel }: WhatsAppFormPro
   };
 
   return (
-    <form noValidate onSubmit={submit} className="rounded-[28px] border border-border bg-white p-6 sm:p-8">
+    <form noValidate onSubmit={submit} className="rounded-(--r) border border-border bg-white p-6 sm:p-8">
       <div className="grid gap-5">
         {fields.map((field) => {
           const inputId = `${id}-${field.name}`;
@@ -83,9 +83,8 @@ export function WhatsAppForm({ id, intro, fields, submitLabel }: WhatsAppFormPro
           );
         })}
       </div>
-      <button type="submit" className={buttonClass({ arrow: true, className: "mt-6 w-full sm:w-auto" })}>
-        <span>{submitLabel}</span>
-        <ButtonArrow />
+      <button type="submit" className={buttonClass({ className: "mt-6 w-full sm:w-auto" })}>
+        {submitLabel}
       </button>
       <div role="status" className="mt-4 text-[0.9375rem]">
         {sentUrl ? (

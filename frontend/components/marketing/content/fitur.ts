@@ -15,44 +15,36 @@ export interface FeaturePage {
   pro?: boolean;
   benefitsTitle: string;
   benefits: TitledText[];
-  stepsTitle: string;
-  steps: TitledText[];
   controlTitle: string;
   control: string[];
   faqs: Faq[];
-  cta: { title: string; accent: string; text: string };
+  cta: { title: string; text: string };
 }
 
 export const featurePages: FeaturePage[] = [
   {
     slug: "buat-soal",
     name: "Buat soal",
-    title: "Menulis 20 soal bisa makan satu malam.",
-    accent: "Mulai dari draf yang sudah jadi.",
+    title: "Ubah materi SMA",
+    accent: "jadi soal siap pakai",
     description:
-      "Unggah PDF materi atau foto halaman buku. Smartify menyusun soal, kunci jawaban, dan penjelasannya. Tugas guru tinggal memeriksa.",
+      "Unggah PDF atau foto halaman buku. Soal, kunci, dan penjelasannya disusun, kamu tinggal memeriksa.",
     metaDescription:
-      "Buat soal pilihan ganda dan isian singkat otomatis dari PDF atau foto halaman buku, lengkap dengan kunci jawaban dan penjelasan yang bisa diedit guru.",
+      "Buat soal pilihan ganda dan isian singkat untuk SMA dari PDF atau foto halaman buku, lengkap dengan kunci jawaban dan penjelasan yang bisa diedit guru.",
     benefitsTitle: "Yang sudah disiapkan untukmu",
     benefits: [
       {
         title: "Soal diambil dari materimu",
-        text: "Pertanyaan disusun dari isi file yang kamu unggah, jadi bahasannya sama dengan yang diajarkan di kelas.",
+        text: "Bahasannya sama dengan yang kamu ajarkan di kelas.",
       },
       {
         title: "Kunci dan penjelasan ikut dibuat",
-        text: "Setiap soal punya kunci jawaban dan penjelasan singkat yang bisa langsung dipakai saat pembahasan.",
+        text: "Bisa langsung dipakai saat membahas soal.",
       },
       {
         title: "Jumlah dan tingkat bisa diatur",
-        text: "Tentukan jumlah soal, pilihan ganda atau isian singkat, tingkat kesulitan, waktu, dan nilai lulus.",
+        text: "Termasuk jenis soal, durasi, dan nilai lulus.",
       },
-    ],
-    stepsTitle: "Dari file ke soal dalam tiga layar",
-    steps: [
-      { title: "Unggah materi", text: "Satu PDF sampai 10 MB, atau sampai 10 foto halaman buku." },
-      { title: "Atur soalnya", text: "Pilih jenis, jumlah, tingkat kesulitan, dan waktu pengerjaan." },
-      { title: "Periksa hasilnya", text: "Baca tiap soal, perbaiki yang perlu, hapus yang tidak cocok." },
     ],
     controlTitle: "Soal tidak sampai ke siswa sebelum kamu setuju",
     control: [
@@ -76,18 +68,17 @@ export const featurePages: FeaturePage[] = [
       },
     ],
     cta: {
-      title: "Punya PDF materi untuk besok?",
-      accent: "Coba jadikan soal hari ini.",
-      text: "Daftar akun guru tidak dipungut biaya. Paket dipilih saat kamu siap membuat soal.",
+      title: "Punya PDF materi untuk besok? Jadikan soal hari ini.",
+      text: "Daftar tidak dipungut biaya. Paket dipilih saat kamu siap membuat soal.",
     },
   },
   {
     slug: "soal-remedial",
     name: "Soal remedial",
-    title: "Remedial jangan cuma mengulang soal yang sama.",
-    accent: "Latih bagian yang belum paham.",
+    title: "Remedial dari topik",
+    accent: "yang belum dipahami",
     description:
-      "Setelah kuis selesai, Smartify menunjukkan siapa yang belum lulus dan materi yang paling sering salah. Dari situ, soal baru dibuatkan.",
+      "Pilih siswa yang belum lulus, lalu buat soal baru dari topik yang paling sering salah.",
     metaDescription:
       "Buat soal remedial otomatis dari materi yang paling banyak salah dijawab siswa di bawah KKM. Guru memilih pesertanya dan memeriksa soalnya.",
     pro: true,
@@ -95,22 +86,16 @@ export const featurePages: FeaturePage[] = [
     benefits: [
       {
         title: "Daftar peserta sudah tersusun",
-        text: "Siswa dengan nilai di bawah KKM, yaitu nilai minimal untuk lulus, langsung ditandai.",
+        text: "Siswa di bawah KKM, yaitu nilai minimal untuk lulus, langsung ditandai.",
       },
       {
         title: "Fokus ke materi yang lemah",
-        text: "Soal baru disusun dari materi yang paling banyak salah pada siswa yang kamu pilih.",
+        text: "Soal baru diambil dari topik yang paling banyak salah.",
       },
       {
         title: "Nilai langsung terkumpul",
-        text: "Kuis remedial dibagikan dan dinilai dengan cara yang sama seperti kuis pertama.",
+        text: "Dibagikan dan dinilai seperti kuis biasa.",
       },
-    ],
-    stepsTitle: "Dari nilai merah ke soal baru",
-    steps: [
-      { title: "Buka kuis yang selesai", text: "Pilih kuis yang nilainya sudah terkumpul." },
-      { title: "Pilih siswanya", text: "Yang di bawah KKM sudah ditandai. Tambah atau kurangi sesuai kebutuhan." },
-      { title: "Periksa lalu bagikan", text: "Soal remedial bisa diedit dulu sebelum dikirim ke siswa." },
     ],
     controlTitle: "Kamu yang menentukan siapa ikut dan apa yang diuji",
     control: [
@@ -134,40 +119,33 @@ export const featurePages: FeaturePage[] = [
       },
     ],
     cta: {
-      title: "Ada siswa yang belum lulus?",
-      accent: "Siapkan remedialnya dari hasil kuis.",
-      text: "Lihat dulu contoh soal dan penjelasannya, atau langsung buat akun guru.",
+      title: "Siapkan remedial langsung dari hasil kuis.",
+      text: "Buat akun guru dulu, paket Pro bisa dipilih belakangan.",
     },
   },
   {
     slug: "analisis-nilai",
     name: "Analisis nilai",
-    title: "Nilai sudah ada, tapi bagian mana yang sulit?",
-    accent: "Lihat jawabannya per materi.",
+    title: "Tahu topik mana",
+    accent: "yang perlu diulang",
     description:
-      "Begitu kuis selesai, nilai semua siswa terkumpul. Kamu langsung tahu siapa yang lulus, siapa yang belum, dan materi mana yang perlu dibahas lagi.",
+      "Nilai terkumpul begitu kuis selesai, lengkap dengan persentase benar di setiap topik.",
     metaDescription:
       "Rekap nilai otomatis dengan status lulus KKM, persentase benar per materi dan per soal, serta unduhan Excel dan Word untuk arsip guru.",
     benefitsTitle: "Tiga hal yang langsung terlihat",
     benefits: [
       {
         title: "Siapa yang sudah lulus",
-        text: "Nilai setiap siswa disandingkan dengan KKM, jadi tidak perlu menghitung satu per satu.",
+        text: "Nilai setiap siswa langsung disandingkan dengan KKM.",
       },
       {
         title: "Materi yang paling sulit",
-        text: "Persentase jawaban benar dikelompokkan per materi. Yang paling rendah mudah ditemukan.",
+        text: "Persentase benar dikelompokkan per topik.",
       },
       {
         title: "Soal yang sering salah",
-        text: "Lihat per nomor, lalu putuskan: materinya perlu diulang atau kalimat soalnya membingungkan.",
+        text: "Lihat per nomor untuk tahu mana yang perlu dibahas.",
       },
-    ],
-    stepsTitle: "Dari kuis selesai ke rencana mengajar",
-    steps: [
-      { title: "Akhiri kuis", text: "Jawaban siswa dinilai otomatis dan nilainya terkumpul." },
-      { title: "Baca ringkasannya", text: "Lihat rata-rata, jumlah yang lulus, dan materi paling sulit." },
-      { title: "Unduh untuk arsip", text: "Simpan rekap sebagai Excel, CSV, atau Word." },
     ],
     controlTitle: "Angkanya dari sistem, keputusannya dari kamu",
     control: [
@@ -192,39 +170,32 @@ export const featurePages: FeaturePage[] = [
     ],
     cta: {
       title: "Koreksi selesai bersamaan dengan kuisnya.",
-      accent: "Sisanya untuk menyiapkan kelas.",
-      text: "Buat akun guru, lalu coba dengan satu ulangan pendek.",
+      text: "Coba dulu dengan satu ulangan pendek.",
     },
   },
   {
     slug: "penjelasan-siswa",
     name: "Penjelasan untuk siswa",
-    title: "Siswa sering hanya melihat angka.",
-    accent: "Tunjukkan juga letak salahnya.",
+    title: "Siswa paham letak salahnya,",
+    accent: "bukan cuma nilainya",
     description:
-      "Setelah kuis diakhiri guru, siswa bisa membuka setiap nomor: jawabannya, kunci yang benar, dan penjelasan singkat dari materi yang sama.",
+      "Setelah kuis diakhiri, siswa membuka tiap nomor dari HP dan membaca penjelasannya.",
     metaDescription:
       "Setelah kuis selesai, siswa melihat jawabannya, kunci, dan penjelasan tiap soal langsung dari HP, tanpa perlu membuat akun.",
     benefitsTitle: "Pembahasan yang bisa dibaca sendiri",
     benefits: [
       {
         title: "Penjelasan di setiap nomor",
-        text: "Siswa membaca alasan di balik jawaban yang benar, bukan hanya tanda salah.",
+        text: "Siswa membaca alasan di balik jawaban yang benar.",
       },
       {
         title: "Cukup dari HP",
-        text: "Halaman hasil terbuka di browser. Siswa tidak perlu memasang aplikasi atau membuat akun.",
+        text: "Terbuka di browser, tanpa aplikasi dan tanpa akun.",
       },
       {
         title: "Nilai teman tidak terlihat",
-        text: "Siswa hanya melihat hasilnya sendiri, jadi yang nilainya rendah tidak perlu malu.",
+        text: "Siswa hanya melihat hasilnya sendiri.",
       },
-    ],
-    stepsTitle: "Kapan siswa bisa membacanya",
-    steps: [
-      { title: "Siswa mengumpulkan", text: "Jawaban tersimpan. Kunci belum ditampilkan." },
-      { title: "Guru mengakhiri kuis", text: "Nilai dan pembahasan baru dibuka setelah kuis ditutup." },
-      { title: "Siswa membaca", text: "Setiap nomor menampilkan jawaban siswa, kunci, dan penjelasan." },
     ],
     controlTitle: "Penjelasannya sudah kamu baca lebih dulu",
     control: [
@@ -247,9 +218,8 @@ export const featurePages: FeaturePage[] = [
       },
     ],
     cta: {
-      title: "Biar siswa tahu salahnya di mana,",
-      accent: "bukan cuma berapa nilainya.",
-      text: "Coba jadi siswa di halaman contoh, lalu baca penjelasannya.",
+      title: "Bagikan kuis pertamamu ke satu kelas.",
+      text: "Siswa cukup membuka tautan, tanpa membuat akun.",
     },
   },
 ];

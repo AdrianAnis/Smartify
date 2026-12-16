@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { formatPlanPrice, formatRupiah } from "@/lib/subscription/plan-features";
+import { formatPlanPrice } from "@/lib/subscription/plan-features";
 import {
   ENTERPRISE_CONTACT_URL,
+  PLANS,
   PLAN_BY_CODE,
-  SERVICE_FEE_RATE,
+  PLAN_IDS,
   planCodeFor,
-  quoteFor,
   type PlanCadence,
   type PlanDefinition,
+  type PlanId,
 } from "@/lib/subscription/plans";
 import { REGISTER } from "./content/site";
 import { CheckList } from "./lists";
@@ -21,61 +22,59 @@ const CADENCES: { value: PlanCadence; label: string }[] = [
 ];
 
 interface TierCopy {
-  name: string;
   fit: string;
+  includes?: string;
   points: (plan: PlanDefinition) => string[];
-  action: { href: string; label: string };
 }
 
-const TIERS: Record<PlanDefinition["id"], TierCopy> = {
+const TIERS: Record<PlanId, TierCopy> = {
   starter: {
-    name: "Starter",
-    fit: "Cocok untuk mulai",
+    fit: "Untuk ulangan harian biasa",
     points: (plan) => [
-      `Buat soal ${plan.generatePerPeriod} kali`,
+      `Buat soal ${plan.generatePerPeriod} kali dalam ${plan.durationDays} hari`,
       `Sampai ${plan.maxQuestionsPerGenerate} soal sekali buat`,
+      "Materi dari PDF atau foto buku",
       "Pilihan ganda atau isian singkat",
-      "Nilai dan analisis otomatis",
+      "Kunci dan penjelasan di setiap soal",
+      "Nilai otomatis dan analisis per topik",
+      "Unduh nilai ke Excel, CSV, dan Word",
     ],
-    action: { href: REGISTER.href, label: "Mulai dengan Starter" },
   },
   pro: {
-    name: "Pro",
     fit: "Untuk yang rutin memberi remedial",
+    includes: "Semua isi Starter, ditambah:",
     points: (plan) => [
-      `Buat soal ${plan.generatePerPeriod} kali`,
+      `Buat soal ${plan.generatePerPeriod} kali dalam ${plan.durationDays} hari`,
       `Sampai ${plan.maxQuestionsPerGenerate} soal sekali buat`,
-      "Soal campuran dan tingkat Sulit",
-      "Soal remedial dan kisi-kisi",
-      "Semua yang ada di Starter",
+      "Soal remedial dari topik yang sering salah",
+      "Kisi-kisi untuk administrasi",
+      "Tingkat kesulitan Sulit",
+      "Pilihan ganda dan isian dalam satu kuis",
     ],
-    action: { href: REGISTER.href, label: "Mulai dengan Pro" },
   },
   enterprise: {
-    name: "Enterprise",
     fit: "Untuk sekolah dengan banyak guru",
-    points: () => ["Jumlah soal sesuai kesepakatan", "Semua fitur Pro", "Harga dibicarakan bersama sekolah"],
-    action: { href: ENTERPRISE_CONTACT_URL, label: "Bicarakan kebutuhan sekolah" },
+    includes: "Semua isi Pro, ditambah:",
+    points: () => [
+      "Dipakai beberapa guru di satu sekolah",
+      "Jatah membuat soal sesuai kebutuhan",
+      "Jumlah soal sekali buat bisa disesuaikan",
+      "Harga dibicarakan langsung dengan tim",
+    ],
   },
 };
 
 export function Pricing() {
   const [cadence, setCadence] = useState<PlanCadence>("monthly");
-  const starterCode = planCodeFor("starter", cadence);
-  const plans = [
-    PLAN_BY_CODE[starterCode],
-    PLAN_BY_CODE[planCodeFor("pro", cadence)],
-    PLAN_BY_CODE.enterprise,
-  ];
 
   return (
-    <>
-      <fieldset className="mx-auto mb-10 flex w-fit rounded-full bg-primary-tint p-1">
+    <div>
+      <fieldset className="mx-auto mb-10 flex w-fit rounded-(--r) bg-primary-tint p-1.5">
         <legend className="sr-only">Masa berlaku paket</legend>
         {CADENCES.map(({ value, label }) => (
           <label
             key={value}
-            className="flex min-h-11 cursor-pointer items-center rounded-full px-6 text-base font-semibold text-foreground has-checked:bg-white has-checked:text-primary-strong has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+            className="flex min-h-11 cursor-pointer items-center rounded-(--r-in) px-6 text-base font-semibold text-slate-700 transition-colors has-checked:bg-white has-checked:text-primary-strong has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
           >
             <input
               type="radio"
@@ -89,53 +88,39 @@ export function Pricing() {
           </label>
         ))}
       </fieldset>
-      <ul className="grid gap-5 lg:grid-cols-3">
-        {plans.map((plan) => {
-          const tier = TIERS[plan.id];
-          const dark = plan.id === "pro";
+      <ul className="mx-auto grid max-w-lg gap-5 lg:max-w-none lg:grid-cols-3">
+        {PLAN_IDS.map((id) => {
+          const plan = id === "enterprise" ? PLAN_BY_CODE.enterprise : PLAN_BY_CODE[planCodeFor(id, cadence)];
+          const { fit, includes, points } = TIERS[id];
+          const featured = id === "pro";
+          const custom = plan.priceIdr === null;
           return (
-            <li
-              key={plan.id}
-              className={`flex flex-col rounded-[28px] border p-7 sm:p-8 ${
-                dark ? "on-dark border-primary-deep bg-primary-deep text-blue-100" : "border-border bg-white"
-              }`}
-            >
-              <h3 className="text-xl">{tier.name}</h3>
-              <p className="mt-1 text-base">{tier.fit}</p>
-              <p className="mt-6" aria-live="polite">
-                {plan.priceIdr === null ? (
-                  <span className="font-display text-3xl font-extrabold tracking-tight text-foreground">Sesuai kebutuhan</span>
-                ) : (
-                  <>
-                    <span
-                      className={`font-display text-4xl font-extrabold tracking-tight tabular-nums ${dark ? "text-white" : "text-foreground"}`}
-                    >
-                      {formatPlanPrice(plan)}
-                    </span>{" "}
-                    <span className="whitespace-nowrap text-base">untuk {plan.durationDays} hari</span>
-                  </>
-                )}
+            <li key={id} className={`site-plan ${featured ? "on-dark" : ""}`}>
+              <h3 className="text-2xl">{PLANS[id].name}</h3>
+              <p className="mt-1 lg:min-h-14 xl:min-h-0">{fit}</p>
+              <p className="mt-7" aria-live={custom ? undefined : "polite"}>
+                <span
+                  className={`font-display flex min-h-11 items-center font-extrabold leading-none tracking-tight tabular-nums ${featured ? "text-white" : ""} ${custom ? "text-[1.75rem]" : "text-[2.625rem]"}`}
+                >
+                  {custom ? "Sesuai kebutuhan" : formatPlanPrice(plan)}
+                </span>
+                <span className="mt-2 block">{custom ? "menyesuaikan jumlah guru" : `untuk ${plan.durationDays} hari`}</span>
               </p>
-              <CheckList
-                items={tier.points(plan)}
-                className={`mb-8 mt-6 text-base ${dark ? "[&_svg]:text-blue-200" : ""}`}
-              />
               <ButtonLink
-                href={tier.action.href}
-                variant={dark ? "primary" : "ghost"}
-                arrow={dark}
-                className="mt-auto w-full"
+                href={custom ? ENTERPRISE_CONTACT_URL : REGISTER.href}
+                variant={featured ? "white" : "ghost"}
+                className="mt-7 w-full"
               >
-                {tier.action.label}
+                {custom ? "Hubungi kami" : `Pilih ${PLANS[id].name}`}
               </ButtonLink>
+              <div className={`mt-8 ${featured ? "text-white" : "text-foreground"}`}>
+                {includes && <p className="mb-4 font-semibold">{includes}</p>}
+                <CheckList items={points(plan)} />
+              </div>
             </li>
           );
         })}
       </ul>
-      <p className="mx-auto mt-6 max-w-2xl text-center text-base">
-        Dibayar lewat QRIS, belum termasuk biaya layanan {SERVICE_FEE_RATE * 100}%. Contoh: Starter {PLAN_BY_CODE[starterCode].durationDays}{" "}
-        hari menjadi {formatRupiah(quoteFor(starterCode).totalIdr)}. Tidak diperpanjang otomatis.
-      </p>
-    </>
+    </div>
   );
 }

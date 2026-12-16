@@ -6,13 +6,14 @@ import { FaqAccordion } from "@/components/marketing/lists";
 import { Pricing } from "@/components/marketing/Pricing";
 import { CtaBand, PageHero, SectionHeading } from "@/components/marketing/ui";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
+import { formatPlanPrice } from "@/lib/subscription/plan-features";
 import { PLAN_BY_CODE, type PlanDefinition } from "@/lib/subscription/plans";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Harga",
-  description:
-    "Harga paket Smartify untuk guru: Starter dan Pro, masa 7 atau 30 hari, dibayar lewat QRIS tanpa perpanjangan otomatis. Enterprise untuk sekolah.",
+  title: "Harga paket untuk guru dan sekolah",
+  description: `Paket guru mulai ${formatPlanPrice(PLAN_BY_CODE.starter_weekly)} untuk 7 hari. Bayar lewat QRIS, tanpa perpanjangan otomatis. Tersedia paket sekolah.`,
   path: "/harga",
+  image: "harga",
 });
 
 const columns = [PLAN_BY_CODE.starter_monthly, PLAN_BY_CODE.pro_monthly, PLAN_BY_CODE.enterprise];
@@ -63,10 +64,9 @@ export default function PricingPage() {
     <>
       <JsonLd data={faqJsonLd(pricingFaqs)} />
       <PageHero
-        crumbs={[{ href: "/", label: "Beranda" }, { label: "Harga" }]}
         title="Pilih masa pakainya,"
         accent="bayar sekali"
-        description="Akun guru tidak dipungut biaya. Paket dibutuhkan saat kamu ingin membuat soal, dan tidak diperpanjang otomatis."
+        description="Paket dibutuhkan saat kamu ingin membuat soal, dan tidak diperpanjang otomatis."
       />
 
       <section className="site-wrap pt-14" aria-labelledby="pilih-paket">
@@ -77,9 +77,9 @@ export default function PricingPage() {
       </section>
 
       <section className="site-section site-wrap" aria-labelledby="banding">
-        <SectionHeading id="banding" title="Bandingkan" accent="isi setiap paket" />
+        <SectionHeading id="banding" center title="Bandingkan" accent="isi setiap paket" />
         <div
-          className="relative mt-8 overflow-x-auto rounded-[24px] border border-border"
+          className="relative mx-auto mt-10 max-w-4xl overflow-x-auto rounded-(--r) border border-border"
           tabIndex={0}
           role="region"
           aria-label="Tabel perbandingan paket"
@@ -118,14 +118,15 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="site-section site-wrap grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16" aria-labelledby="tanya">
-        <SectionHeading id="tanya" title="Pertanyaan" accent="soal pembayaran" />
-        <FaqAccordion items={pricingFaqs} />
+      <section className="site-section site-wrap" aria-labelledby="tanya">
+        <SectionHeading id="tanya" center title="Pertanyaan" accent="soal pembayaran" className="mb-10" />
+        <div className="mx-auto max-w-3xl">
+          <FaqAccordion items={pricingFaqs} />
+        </div>
       </section>
 
       <CtaBand
-        title="Baru mau mencoba?"
-        accent="Paket 7 hari sudah cukup."
+        title="Baru mau mencoba? Paket 7 hari sudah cukup."
         text="Buat akun dulu tanpa biaya, pilih paketnya belakangan."
       />
     </>

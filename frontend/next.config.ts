@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/paket", destination: "/harga", permanent: true },
+      { source: "/contoh", destination: "/fitur/buat-soal", permanent: false },
       { source: "/faq", destination: "/bantuan", permanent: true },
       { source: "/fitur/generate-soal", destination: "/fitur/buat-soal", permanent: true },
       { source: "/fitur/kuis-kelas", destination: "/cara-kerja", permanent: true },
@@ -29,7 +30,6 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
-      { source: "/_mockups/:nama", destination: "/pratinjau-mockup/:nama" },
       { source: "/api/payment/:path*", destination: `${backendUrl}/api/payment/:path*` },
       { source: "/api/user/billing", destination: `${backendUrl}/api/user/billing` },
       { source: "/api/user/quota", destination: `${backendUrl}/api/user/quota` },

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ARTICLE_AUTHOR,
@@ -11,6 +10,7 @@ import {
   type ArticleBlock,
 } from "@/components/marketing/content/artikel";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { FramedScreen } from "@/components/marketing/Screens";
 import { ArticleCard } from "@/components/marketing/sections";
 import { Breadcrumb, CtaBand, SectionHeading } from "@/components/marketing/ui";
 import { SITE_NAME, SITE_URL, pageMetadata } from "@/lib/seo";
@@ -78,20 +78,20 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           datePublished: article.published,
           inLanguage: "id",
           mainEntityOfPage: `${SITE_URL}/artikel/${slug}`,
-          image: `${SITE_URL}/mockups/og-beranda.png`,
+          image: `${SITE_URL}/layar/og-beranda.png`,
           author: { "@type": "Organization", name: ARTICLE_AUTHOR, url: `${SITE_URL}/tentang` },
           publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
         }}
       />
       <article>
-        <header className="site-sky pb-14 pt-32 sm:pt-40">
-          <div className="site-wrap">
+        <header className="site-panel site-panel-light">
+          <div className="site-wrap text-center">
             <Breadcrumb
-              items={[{ href: "/", label: "Beranda" }, { href: "/artikel", label: "Artikel" }, { label: article.category }]}
+              items={[{ href: "/artikel", label: "Artikel" }, { label: article.category }]}
               className="mb-4"
             />
-            <h1 className="max-w-4xl text-[clamp(2rem,4.2vw,3.25rem)]">{article.title}</h1>
-            <p className="mt-5 max-w-2xl text-lg text-slate-700">{article.excerpt}</p>
+            <h1 className="mx-auto max-w-3xl text-[clamp(1.875rem,3.8vw,3rem)]">{article.title}</h1>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-slate-700">{article.excerpt}</p>
             <p className="mt-6 text-base text-slate-700">
               {ARTICLE_AUTHOR}, <time dateTime={article.published}>{formatArticleDate(article.published)}</time>,{" "}
               {readingMinutes(article)} menit baca
@@ -119,16 +119,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               index === 0 ? (
                 <div key={index}>
                   <Block block={block} />
-                  <figure className="my-8 rounded-[24px] bg-hero p-5 sm:p-10">
-                    <Image
-                      src={article.image.src}
-                      alt={article.image.alt}
-                      width={article.image.width}
-                      height={article.image.height}
-                      sizes="(min-width: 1024px) 480px, 80vw"
-                      className="mx-auto h-auto w-full max-w-md"
-                    />
-                    <figcaption className="mt-4 text-center text-[0.9375rem]">Contoh tampilan di Smartify</figcaption>
+                  <figure className="my-8">
+                    <FramedScreen screen={article.screen} />
+                    <figcaption className="mt-3 text-center text-[0.9375rem]">Tampilan di Smartify dengan data contoh</figcaption>
                   </figure>
                 </div>
               ) : (
@@ -151,9 +144,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       </section>
 
       <CtaBand
-        title="Mau langsung dipraktikkan?"
-        accent="Mulai dari satu materi."
-        text="Buat akun guru, atau coba contoh soal tanpa mendaftar."
+        title="Mau langsung dipraktikkan? Mulai dari satu materi."
+        text="Buat akun tanpa biaya, pilih paketnya belakangan."
       />
     </>
   );

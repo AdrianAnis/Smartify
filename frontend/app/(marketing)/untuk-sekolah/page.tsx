@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ButtonLink, CtaBand, NumberedCard, PageHero, SectionHeading } from "@/components/marketing/ui";
 import { CheckList } from "@/components/marketing/lists";
+import { TextColumns } from "@/components/marketing/sections";
+import { ButtonLink, CtaBand, PageHero, SectionHeading } from "@/components/marketing/ui";
 import { WhatsAppForm } from "@/components/marketing/WhatsAppForm";
-import { AnalysisPanel } from "@/components/mockups/teacher";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -15,15 +15,15 @@ export const metadata: Metadata = pageMetadata({
 const benefits = [
   {
     title: "Guru memakai cara yang sama",
-    text: "Soal, nilai, dan rekap punya bentuk yang seragam, sehingga mudah dibandingkan antar kelas.",
+    text: "Bentuk nilai dan rekapnya seragam di semua kelas.",
   },
   {
     title: "Siswa tidak perlu didaftarkan",
-    text: "Sekolah tidak perlu membuatkan akun siswa. Mereka ikut kuis lewat tautan dari guru.",
+    text: "Mereka ikut kuis lewat tautan dari guru.",
   },
   {
     title: "Bukti penilaian tersimpan",
-    text: "Rekap nilai bisa diunduh sebagai Excel atau Word untuk rapat, rapor, dan arsip.",
+    text: "Rekap nilai bisa diunduh sebagai Excel atau Word.",
   },
 ];
 
@@ -31,24 +31,16 @@ export default function ForSchoolsPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ href: "/", label: "Beranda" }, { label: "Untuk sekolah" }]}
         title="Satu sekolah,"
         accent="satu cara menyiapkan kuis"
-        description="Paket Enterprise untuk sekolah yang ingin beberapa guru memakai Smartify sekaligus."
-        visual={<AnalysisPanel />}
+        description="Paket Enterprise untuk SMA yang ingin beberapa guru memakai Smartify sekaligus."
       >
-        <ButtonLink href="#hubungi" arrow>
-          Ceritakan kebutuhan sekolah
-        </ButtonLink>
+        <ButtonLink href="#hubungi">Ceritakan kebutuhan sekolah</ButtonLink>
       </PageHero>
 
       <section className="site-section site-wrap" aria-labelledby="manfaat">
-        <SectionHeading id="manfaat" title="Yang didapat" accent="sekolah" />
-        <ol className="mt-10 grid gap-5 md:grid-cols-3">
-          {benefits.map((benefit, index) => (
-            <NumberedCard key={benefit.title} number={index + 1} {...benefit} dark={index === 2} />
-          ))}
-        </ol>
+        <SectionHeading id="manfaat" title="Yang didapat" accent="sekolah" className="mb-10" />
+        <TextColumns items={benefits} />
       </section>
 
       <section
@@ -60,7 +52,7 @@ export default function ForSchoolsPage() {
           <SectionHeading
             id="enterprise"
             title="Paket Enterprise"
-            description="Harganya tidak dipatok, karena kebutuhan sekolah berbeda-beda. Ceritakan jumlah guru dan kira-kira seberapa sering kuis diadakan."
+            description="Ceritakan jumlah guru dan seberapa sering kuis diadakan. Harganya menyesuaikan."
           />
           <CheckList
             className="mt-7"
@@ -85,10 +77,8 @@ export default function ForSchoolsPage() {
       </section>
 
       <CtaBand
-        title="Belum yakin untuk satu sekolah?"
-        accent="Coba dulu oleh satu guru."
-        text="Satu akun guru dengan paket 7 hari cukup untuk menilai apakah Smartify cocok."
-        secondary={{ href: "/harga", label: "Lihat harga paket" }}
+        title="Belum yakin? Coba dulu oleh satu guru."
+        text="Paket 7 hari cukup untuk menilai apakah Smartify cocok."
       />
     </>
   );

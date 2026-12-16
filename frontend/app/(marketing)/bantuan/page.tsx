@@ -18,14 +18,13 @@ export default function HelpPage() {
     <>
       <JsonLd data={faqJsonLd(faqGroups.flatMap((group) => group.items))} />
       <PageHero
-        crumbs={[{ href: "/", label: "Beranda" }, { label: "Bantuan" }]}
         title="Ada yang membingungkan?"
         accent="Cari di sini"
         description="Ketik satu atau dua kata, atau buka pertanyaan di tiap bagian."
       />
       <div className="site-wrap pb-24 pt-14">
         <HelpSearch groups={faqGroups} />
-        <div className="mx-auto mt-16 flex max-w-3xl flex-col items-start gap-5 rounded-[28px] bg-hero p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
+        <div className="mx-auto mt-16 flex max-w-3xl flex-col items-start gap-5 rounded-(--r) bg-hero p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
           <div>
             <h2 className="text-2xl">Belum ketemu jawabannya?</h2>
             <p className="mt-2 text-base">Tulis pertanyaanmu, tim Smartify yang menjawab.</p>

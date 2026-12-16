@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
+import { SITE_DESCRIPTION, SITE_TITLE, pageMetadata } from "@/lib/seo";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -9,9 +10,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Smartify",
-  description:
-    "Smartify is a digital platform in Indonesia that helps users generate quizzes quickly and efficiently. It enables students to practice and improve their understanding, while allowing educators to create assessments in a more practical and scalable way using intelligent technology.",
+  ...pageMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION }),
   icons: {
     icon: "/icon_smartify.svg",
     shortcut: "/icon_smartify.svg",

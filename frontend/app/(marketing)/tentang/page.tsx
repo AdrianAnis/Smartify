@@ -1,69 +1,146 @@
 import type { Metadata } from "next";
-import { CtaBand, PageHero, SectionHeading } from "@/components/marketing/ui";
+import Link from "next/link";
+import type { TitledText } from "@/components/marketing/content/fitur";
+import { TextColumns } from "@/components/marketing/sections";
+import { ButtonLink, CtaBand, PageHero, SectionHeading } from "@/components/marketing/ui";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Tentang Smartify",
+  title: "Tentang Smartify dan roadmapnya",
   description:
-    "Smartify dibuat di Indonesia untuk membantu guru menyiapkan soal, remedial, dan membaca hasil belajar tanpa pekerjaan berulang.",
+    "Smartify dimulai dari kuis untuk guru SMA dan menuju satu platform belajar mengajar. Lihat visi dan fitur yang sedang disiapkan.",
   path: "/tentang",
+  image: "tentang",
 });
 
-const principles = [
+interface Phase {
+  name: string;
+  status: "done" | "next" | "later";
+  items: TitledText[];
+}
+
+const roadmap: Phase[] = [
   {
-    title: "Guru yang memutuskan",
-    text: "Soal selalu melewati mata guru sebelum sampai ke siswa. Smartify menyiapkan draf, bukan menggantikan penilaianmu.",
+    name: "Sudah bisa dipakai",
+    status: "done",
+    items: [
+      {
+        title: "Kuis dari materi ajar",
+        text: "Buat soal dari PDF atau foto buku, bagikan ke siswa, baca nilainya, lalu siapkan remedial.",
+      },
+    ],
   },
   {
-    title: "Siswa tidak dibebani",
-    text: "Siswa hanya mengisi nama. Tidak ada email, kata sandi, atau aplikasi yang harus dipasang.",
+    name: "Segera hadir",
+    status: "next",
+    items: [
+      {
+        title: "Kelas AI",
+        text: "Kamu memilih materi, Smartify menyiapkan penjelasannya. Bahasa dan contohnya disesuaikan dengan kemampuan tiap siswa, jadi yang cepat paham bisa terus maju dan yang butuh bantuan tetap bisa mengikuti.",
+      },
+      {
+        title: "Deteksi jawaban kertas",
+        text: "Foto lembar jawaban siswa. Smartify membaca tulisan tangannya dan menyiapkan hasil koreksi. Nilai akhirnya tetap kamu yang menentukan.",
+      },
+    ],
   },
   {
-    title: "Bicara apa adanya",
-    text: "Soal otomatis bisa keliru, dan kami mengatakannya. Kalau suatu fitur belum ada, kami tidak menulisnya di halaman ini.",
+    name: "Berikutnya",
+    status: "later",
+    items: [
+      {
+        title: "LMS sekolah terpusat",
+        text: "LMS adalah ruang kelas digital milik sekolah. Materi, kuis, tugas, dan nilai disimpan di satu tempat. Nilai dihitung otomatis, dan rekap per siswa atau per materi bisa dibuka kapan saja.",
+      },
+      {
+        title: "Smartify Student",
+        text: "Ruang belajar mandiri untuk siswa. Mereka bisa membaca materi, berlatih, dan mengulang bagian yang belum dipahami. Latihannya mengikuti kemampuan dan minat masing-masing.",
+      },
+      {
+        title: "Fitur dari masukan sekolah",
+        text: "Fitur untuk guru dan siswa akan terus bertambah, berdasarkan masukan sekolah yang memakai Smartify.",
+      },
+    ],
   },
+];
+
+const principles: TitledText[] = [
+  { title: "Guru yang memutuskan", text: "Soal selalu kamu periksa sebelum sampai ke siswa." },
+  { title: "Siswa tidak dibebani", text: "Ikut kuis cukup dengan mengisi nama." },
+  { title: "Bicara apa adanya", text: "Hasil otomatis bisa keliru, dan kami mengatakannya." },
 ];
 
 export default function AboutPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ href: "/", label: "Beranda" }, { label: "Tentang Smartify" }]}
-        title="Dibuat untuk guru"
-        accent="yang waktunya selalu kurang"
-        description="Smartify adalah asisten kuis berbahasa Indonesia. Tugasnya mengerjakan bagian yang berulang, supaya guru punya waktu untuk bagian yang butuh guru."
-      />
-      <section className="site-section site-wrap grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16" aria-labelledby="alasan">
+        title="Satu tempat untuk"
+        accent="mengajar dan belajar"
+        description="Smartify dimulai dari kuis untuk guru SMA. Tujuan akhirnya membantu seluruh proses belajar mengajar, dari sisi guru maupun siswa."
+      >
+        <ButtonLink href="#roadmap">Lihat roadmap</ButtonLink>
+      </PageHero>
+
+      <section className="site-section site-wrap grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16" aria-labelledby="alasan">
         <SectionHeading id="alasan" title="Kenapa" accent="kami membuatnya" />
-        <div className="space-y-5 text-lg">
-          <p>
-            Membuat kuis yang baik butuh waktu: membaca ulang materi, menyusun pilihan jawaban, mengetik kunci, lalu
-            memeriksa hasilnya. Setelah itu masih ada remedial, yang sering terpaksa memakai soal lama karena tidak
-            sempat menulis yang baru.
+        <p className="text-lg">
+          Menyusun soal, mengetik kunci, mengoreksi, lalu menyiapkan remedial menghabiskan waktu yang seharusnya dipakai
+          untuk mengajar. Kami mulai dari pekerjaan itu: materi diunggah sekali, soal diperiksa guru, dan hasilnya
+          menunjukkan apa yang perlu diajarkan lagi.
+        </p>
+      </section>
+
+      <section className="site-section site-wrap" aria-labelledby="visi">
+        <div className="rounded-(--r) bg-primary-tint px-6 py-14 text-center sm:px-16 sm:py-20" data-reveal="">
+          <h2 id="visi" className="text-xl tracking-tight text-primary-strong sm:text-xl">
+            Visi kami
+          </h2>
+          <p className="font-display mx-auto mt-5 max-w-3xl text-[clamp(1.5rem,3vw,2.25rem)] font-bold leading-snug tracking-tight">
+            Menjadi platform pendidikan terpusat dan semi otomatis untuk semua proses belajar mengajar.
           </p>
-          <p>
-            Smartify merangkai pekerjaan itu dalam satu alur. Materi diunggah sekali, soal diperiksa guru, siswa
-            mengerjakan, dan hasilnya dipakai untuk menentukan apa yang perlu diajarkan lagi.
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-700">
+            Semi otomatis berarti sistem mengerjakan yang berulang, dan guru tetap mengambil keputusan. Dengan cara ini
+            kami ingin membantu sekolah beralih ke digital selangkah demi selangkah.
           </p>
         </div>
       </section>
-      <section className="site-section site-wrap" aria-labelledby="pegangan">
-        <SectionHeading id="pegangan" title="Yang kami pegang" />
-        <dl className="mt-10 grid gap-9 border-t border-border pt-10 md:grid-cols-3 md:gap-12">
-          {principles.map((principle) => (
-            <div key={principle.title}>
-              <dt className="font-display text-xl font-bold">{principle.title}</dt>
-              <dd className="mt-2">{principle.text}</dd>
-            </div>
+
+      <section className="site-section site-wrap" aria-labelledby="roadmap">
+        <SectionHeading
+          id="roadmap"
+          title="Roadmap"
+          accent="Smartify"
+          description="Urutannya bisa berubah mengikuti kebutuhan sekolah."
+          className="mb-12 sm:mb-16"
+        />
+        <ol>
+          {roadmap.map((phase) => (
+            <li key={phase.name} className="site-phase" data-status={phase.status}>
+              <h3 className="text-xl text-primary-strong">{phase.name}</h3>
+              <ul className="grid gap-9">
+                {phase.items.map((item) => (
+                  <li key={item.title}>
+                    <h4 className="text-2xl font-bold leading-tight tracking-tight">{item.title}</h4>
+                    <p className="mt-2 max-w-2xl">{item.text}</p>
+                    {phase.status === "done" && (
+                      <Link href="/fitur" className="site-link mt-2 inline-flex min-h-11 items-center">
+                        Lihat fitur yang ada sekarang
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </li>
           ))}
-        </dl>
+        </ol>
       </section>
-      <CtaBand
-        title="Punya masukan"
-        accent="dari ruang kelasmu?"
-        text="Smartify masih terus diperbaiki, dan cerita guru yang memakainya paling membantu."
-        secondary={{ href: "/kontak", label: "Hubungi kami" }}
-      />
+
+      <section className="site-section site-wrap" aria-labelledby="pegangan">
+        <SectionHeading id="pegangan" title="Yang kami" accent="pegang" className="mb-10" />
+        <TextColumns items={principles} />
+      </section>
+
+      <CtaBand title="Mulai dari satu kuis di kelasmu." text="Buat akun tanpa biaya, pilih paketnya belakangan." />
     </>
   );
 }

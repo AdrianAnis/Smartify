@@ -1,32 +1,19 @@
+import { screens, type Screen } from "./layar";
+
 export type ArticleBlock =
   | { type: "p"; text: string }
   | { type: "h2"; text: string }
   | { type: "ul"; items: string[] };
-
-interface ArticleImage {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-}
 
 export interface Article {
   slug: string;
   category: string;
   title: string;
   published: string;
-  image: ArticleImage;
+  screen: Screen;
   excerpt: string;
   body: ArticleBlock[];
 }
-
-const IMAGES = {
-  questions: { src: "/mockups/periksa-soal.webp", alt: "Soal tentang rantai makanan dengan kunci dan penjelasannya", width: 960, height: 980 },
-  analysis: { src: "/mockups/analisis-nilai.webp", alt: "Persentase jawaban benar di lima materi, paling rendah rantai makanan", width: 960, height: 840 },
-  student: { src: "/mockups/soal-siswa.webp", alt: "Siswa mengerjakan soal nomor 7 dari 20 di HP", width: 640, height: 1248 },
-  remedial: { src: "/mockups/remedial.webp", alt: "Daftar siswa di bawah KKM beserta materi yang sering salah", width: 960, height: 800 },
-  scores: { src: "/mockups/tabel-nilai.webp", alt: "Tabel nilai siswa dengan status lulus atau remedial", width: 960, height: 728 },
-} satisfies Record<string, ArticleImage>;
 
 export const ARTICLE_AUTHOR = "Tim Smartify";
 
@@ -38,7 +25,7 @@ export const articles: Article[] = [
     category: "Tips soal",
     title: "Menyusun soal HOTS tanpa membuat siswa bingung",
     published: "2026-12-16",
-    image: IMAGES.questions,
+    screen: screens.questions,
     excerpt: "Soal HOTS bukan soal yang rumit. Kuncinya ada pada situasi baru dan pertanyaan yang meminta alasan.",
     body: [
       {
@@ -48,7 +35,7 @@ export const articles: Article[] = [
       { type: "h2", text: "Sulit belum tentu HOTS" },
       {
         type: "p",
-        text: "Soal perkalian dengan angka enam digit memang sulit, tetapi siswa hanya mengulang cara yang sama. Sebaliknya, pertanyaan pendek seperti \"mengapa es batu mengapung di air?\" meminta siswa menghubungkan beberapa konsep sekaligus.",
+        text: "Soal turunan fungsi dengan pangkat besar memang panjang, tetapi siswa hanya mengulang cara yang sama. Sebaliknya, pertanyaan pendek seperti \"mengapa es batu mengapung di air?\" meminta siswa menghubungkan beberapa konsep sekaligus.",
       },
       { type: "h2", text: "Mulai dari situasi yang dekat" },
       {
@@ -59,9 +46,9 @@ export const articles: Article[] = [
       {
         type: "ul",
         items: [
-          "Hafalan: \"Apa yang dimaksud dengan produsen dalam rantai makanan?\"",
-          "Penerapan: \"Di kolam ini ada lumut, ikan kecil, dan bangau. Mana yang berperan sebagai produsen?\"",
-          "Analisis: \"Jika semua lumut di kolam mati, apa yang terjadi pada bangau? Pilih alasan yang paling tepat.\"",
+          "Hafalan: \"Apa yang dimaksud dengan persilangan monohibrid?\"",
+          "Penerapan: \"Tanaman ercis tinggi (Tt) disilangkan dengan tanaman pendek (tt). Berapa perbandingan keturunannya?\"",
+          "Analisis: \"Dua tanaman tinggi menghasilkan keturunan yang pendek. Apa genotipe kedua induknya? Pilih alasan yang paling tepat.\"",
         ],
       },
       { type: "h2", text: "Cek sebelum dibagikan" },
@@ -84,7 +71,7 @@ export const articles: Article[] = [
     category: "Remedial",
     title: "Remedial yang efektif: bahas dulu, baru uji lagi",
     published: "2026-12-16",
-    image: IMAGES.remedial,
+    screen: screens.remedial,
     excerpt: "Mengulang soal yang sama sering hanya menguji ingatan. Ini urutan remedial yang membantu siswa benar-benar paham.",
     body: [
       {
@@ -122,7 +109,7 @@ export const articles: Article[] = [
     category: "Penilaian",
     title: "Membaca analisis butir soal tanpa rumus rumit",
     published: "2026-12-16",
-    image: IMAGES.scores,
+    screen: screens.scores,
     excerpt: "Cukup hitung berapa persen siswa yang menjawab benar di tiap nomor. Dari situ, banyak yang bisa dibaca.",
     body: [
       {
@@ -164,7 +151,7 @@ export const articles: Article[] = [
     category: "Tips soal",
     title: "Membuat soal yang menguji pemahaman, bukan sekadar hafalan",
     published: "2026-12-10",
-    image: IMAGES.questions,
+    screen: screens.questions,
     excerpt:
       "Soal yang baik meminta siswa menjelaskan atau menerapkan konsep. Ini cara menyusunnya, termasuk untuk soal yang dibuat dari PDF.",
     body: [
@@ -198,7 +185,7 @@ export const articles: Article[] = [
     category: "Penilaian",
     title: "Memakai hasil kuis untuk menentukan pembahasan berikutnya",
     published: "2026-12-10",
-    image: IMAGES.analysis,
+    screen: screens.analysis,
     excerpt:
       "Nilai rata-rata menyembunyikan banyak hal. Lihat soal yang paling sering keliru, lalu tentukan konsep yang perlu diulang.",
     body: [
@@ -232,7 +219,7 @@ export const articles: Article[] = [
     category: "Praktik kelas",
     title: "Kuis tanpa akun siswa: apa yang perlu diperhatikan",
     published: "2026-12-10",
-    image: IMAGES.student,
+    screen: screens.studentQuestion,
     excerpt:
       "Siswa cukup membuka tautan dan mengisi nama. Agar kelas tetap tertib dan data siswa terjaga, ada beberapa hal yang perlu disepakati sejak awal.",
     body: [

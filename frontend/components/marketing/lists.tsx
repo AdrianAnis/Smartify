@@ -22,7 +22,7 @@ export function CheckList({ items, className = "" }: { items: string[]; classNam
     <ul className={`grid gap-3 ${className}`}>
       {items.map((item) => (
         <li key={item} className="flex gap-3">
-          <CheckMark className="mt-1.5 shrink-0 text-primary" />
+          <CheckMark className="site-check mt-1.5 shrink-0" />
           <span>{item}</span>
         </li>
       ))}

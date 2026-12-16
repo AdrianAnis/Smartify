@@ -60,7 +60,6 @@ const sections: LegalSection[] = [
 export default function TermsPage() {
   return (
     <LegalPage
-      name="Syarat penggunaan"
       title="Aturan main memakai Smartify"
       description="Ringkas dan bisa dibaca dalam beberapa menit."
       sections={sections}

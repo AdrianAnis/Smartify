@@ -1,4 +1,4 @@
-import type { FeatureGlyphName } from "../icons";
+import type { GlyphName } from "../icons";
 
 export const REGISTER = { href: "/auth/register", label: "Buat akun guru" };
 export const LOGIN = { href: "/auth/login", label: "Masuk" };
@@ -10,59 +10,43 @@ export interface SiteLink {
 
 export interface FeatureLink extends SiteLink {
   text: string;
-  glyph: FeatureGlyphName;
-}
-
-export interface AudienceLink extends SiteLink {
-  text: string;
+  glyph: GlyphName;
 }
 
 export const featureLinks: FeatureLink[] = [
   {
     href: "/fitur/buat-soal",
     label: "Buat soal",
-    text: "Dari PDF atau foto halaman buku, lengkap dengan kunci dan penjelasan.",
+    text: "Unggah PDF atau foto buku. Soal, kunci, dan penjelasannya langsung disusun.",
     glyph: "soal",
   },
   {
     href: "/fitur/soal-remedial",
     label: "Soal remedial",
-    text: "Soal baru dari materi yang paling banyak salah.",
+    text: "Siswa di bawah KKM sudah ditandai. Soal barunya diambil dari topik yang paling banyak salah.",
     glyph: "remedial",
   },
   {
     href: "/fitur/analisis-nilai",
     label: "Analisis nilai",
-    text: "Lihat siapa yang belum lulus dan materi mana yang sulit.",
+    text: "Lihat siapa yang belum lulus dan topik mana yang perlu diulang.",
     glyph: "analisis",
   },
   {
     href: "/fitur/penjelasan-siswa",
     label: "Penjelasan untuk siswa",
-    text: "Siswa tahu letak salahnya setelah kuis selesai.",
+    text: "Setelah kuis selesai, siswa membaca kunci dan alasan di setiap nomor.",
     glyph: "penjelasan",
   },
 ];
 
-export const audienceLinks: AudienceLink[] = [
-  {
-    href: "/untuk-guru",
-    label: "Untuk guru",
-    text: "Siapkan ulangan harian, remedial, dan UTS dari materi sendiri.",
-  },
-  {
-    href: "/untuk-sekolah",
-    label: "Untuk sekolah",
-    text: "Satu kesepakatan untuk banyak guru lewat paket Enterprise.",
-  },
+export const navLinks: SiteLink[] = [
+  { href: "/cara-kerja", label: "Cara kerja" },
+  { href: "/harga", label: "Harga" },
+  { href: "/artikel", label: "Artikel" },
+  { href: "/tentang", label: "Tentang" },
+  { href: "/bantuan", label: "Bantuan" },
 ];
-
-export const mainLinks = {
-  home: { href: "/", label: "Beranda" },
-  how: { href: "/cara-kerja", label: "Cara Kerja" },
-  pricing: { href: "/harga", label: "Harga" },
-  articles: { href: "/artikel", label: "Artikel" },
-} satisfies Record<string, SiteLink>;
 
 export interface FooterGroup {
   title: string;
@@ -76,7 +60,6 @@ export const footerGroups: FooterGroup[] = [
       ...featureLinks.map(({ href, label }) => ({ href, label })),
       { href: "/cara-kerja", label: "Cara kerja" },
       { href: "/harga", label: "Harga" },
-      { href: "/contoh", label: "Contoh soal" },
     ],
   },
   {
@@ -84,13 +67,15 @@ export const footerGroups: FooterGroup[] = [
     links: [
       { href: "/artikel", label: "Artikel" },
       { href: "/bantuan", label: "Bantuan" },
-      ...audienceLinks.map(({ href, label }) => ({ href, label })),
+      { href: "/untuk-guru", label: "Untuk guru SMA" },
+      { href: "/untuk-sekolah", label: "Untuk sekolah" },
     ],
   },
   {
     title: "Perusahaan",
     links: [
       { href: "/tentang", label: "Tentang Smartify" },
+      { href: "/tentang#roadmap", label: "Roadmap" },
       { href: "/kontak", label: "Kontak" },
       { href: "/privasi", label: "Kebijakan privasi" },
       { href: "/syarat", label: "Syarat penggunaan" },

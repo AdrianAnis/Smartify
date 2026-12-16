@@ -8,19 +8,18 @@ export interface LegalSection {
 }
 
 interface LegalPageProps {
-  name: string;
   title: string;
   description: string;
   sections: LegalSection[];
 }
 
-export function LegalPage({ name, title, description, sections }: LegalPageProps) {
+export function LegalPage({ title, description, sections }: LegalPageProps) {
   return (
     <>
-      <PageHero crumbs={[{ href: "/", label: "Beranda" }, { label: name }]} title={title} description={description} />
+      <PageHero title={title} description={description} />
       <div className="site-wrap pb-24 pt-12">
-        <div className="max-w-3xl">
-          <p className="rounded-[20px] border border-border bg-soft px-6 py-5 text-base">
+        <div className="mx-auto max-w-3xl">
+          <p className="rounded-(--r) border border-border bg-soft px-6 py-5 text-base">
             Dokumen ini masih kerangka awal. Bagian bertanda <strong className="text-foreground">perlu ditinjau</strong>{" "}
             menunggu pemeriksaan ahli hukum dan bisa berubah.
           </p>
@@ -42,7 +41,7 @@ export function LegalPage({ name, title, description, sections }: LegalPageProps
                 </ul>
               )}
               {section.needsReview && (
-                <p className="mt-4 rounded-2xl bg-warning-subtle px-5 py-4 text-base text-slate-800">
+                <p className="mt-4 rounded-(--r) bg-warning-subtle px-5 py-4 text-base text-slate-800">
                   <strong>Perlu ditinjau.</strong> {section.needsReview}
                 </p>
               )}

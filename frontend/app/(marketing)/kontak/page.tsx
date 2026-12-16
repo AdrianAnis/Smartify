@@ -15,7 +15,6 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ href: "/", label: "Beranda" }, { label: "Kontak" }]}
         title="Ngobrol langsung"
         accent="dengan tim Smartify"
         description="Pertanyaan, kendala, atau masukan, semuanya lewat WhatsApp supaya mudah dilanjutkan."
