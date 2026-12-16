@@ -1,11 +1,13 @@
+import { whatsappUrl } from "@/lib/contact";
+
 export const MONTHLY_DAYS = 30;
 export const WEEKLY_DAYS = 7;
 export const PLAN_PERIOD_DAYS = MONTHLY_DAYS;
 export const SERVICE_FEE_RATE = 0.01;
 
-export const ENTERPRISE_CONTACT_URL = `https://wa.me/6281243205089?text=${encodeURIComponent(
+export const ENTERPRISE_CONTACT_URL = whatsappUrl(
   "Halo Smartify, saya ingin menanyakan paket Enterprise untuk sekolah.",
-)}`;
+);
 
 export const PLAN_IDS = ["starter", "pro", "enterprise"] as const;
 export type PlanId = (typeof PLAN_IDS)[number];
