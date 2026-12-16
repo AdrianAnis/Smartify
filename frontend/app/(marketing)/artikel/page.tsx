@@ -1,39 +1,44 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { articles } from "@/components/landing/content";
-import { PageHeader } from "@/components/landing/PageHeader";
+import { ArticleList } from "@/components/marketing/ArticleList";
+import { articles } from "@/components/marketing/content/artikel";
+import { ArticleCard } from "@/components/marketing/sections";
+import { CtaBand, PageHero } from "@/components/marketing/ui";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Artikel | Smartify",
-  description: "Tulisan singkat tentang menyusun soal, membaca hasil kuis, dan praktik kuis di kelas.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Artikel",
+  description:
+    "Tips praktis untuk guru tentang menyusun soal, menjalankan remedial, dan membaca hasil ulangan. Singkat dan bisa langsung dipakai.",
+  path: "/artikel",
+});
+
+const categories = [...new Set(articles.map((article) => article.category))];
 
 export default function ArticlesPage() {
   return (
     <>
-      <PageHeader
+      <PageHero
         crumbs={[{ href: "/", label: "Beranda" }, { label: "Artikel" }]}
-        overline="Artikel"
-        title="Catatan praktis untuk guru yang memakai kuis di kelas."
-        description="Tips menyusun soal, membaca hasil, dan menjalankan kuis tanpa membebani siswa."
+        title="Bacaan singkat"
+        accent="untuk kelas besok"
+        description="Tentang menyusun soal, remedial, dan membaca hasil ulangan. Semuanya bisa dibaca kurang dari lima menit."
       />
-
-      <section className="landing-section landing-container" aria-label="Daftar artikel">
-        <ul className="lp-article-list">
-          {articles.map((article) => (
-            <li key={article.slug} className="lp-card lp-card-link">
-              <span className="lp-card-tag">{article.category}</span>
-              <h2>
-                <Link href={`/artikel/${article.slug}`}>{article.title}</Link>
-              </h2>
-              <p>{article.excerpt}</p>
-              <Link href={`/artikel/${article.slug}`} className="landing-text-link">
-                Baca artikel
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="site-wrap pt-12">
+        <h2 className="sr-only">Daftar artikel</h2>
+        <ArticleList
+          categories={categories}
+          items={articles.map((article) => ({
+            slug: article.slug,
+            category: article.category,
+            card: <ArticleCard article={article} />,
+          }))}
+        />
+      </div>
+      <CtaBand
+        title="Sudah punya materinya?"
+        accent="Jadikan soal sekarang."
+        text="Buat akun guru, atau lihat dulu contoh soal yang sudah jadi."
+      />
     </>
   );
 }
