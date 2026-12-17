@@ -14,11 +14,12 @@ export interface KisiSourceQuestion {
 
 export interface GenerateKisiInput {
   judul: string;
-  indikatorPerTopik: number;
   questions: KisiSourceQuestion[];
 }
 
 export class KisiKisiError extends Error {}
+
+export const INDIKATOR_PER_TOPIK_MAX = 3;
 
 const MAX_ATTEMPTS = 2;
 const MAX_OUTPUT_TOKENS = 6000;
@@ -58,6 +59,7 @@ function buildSystemPrompt() {
     '2. Teks indikator diawali "Siswa dapat" lalu kata kerja operasional, misalnya "Siswa dapat menjelaskan fungsi akar".',
     '3. Setiap soal di "soal" dipasangkan ke tepat satu indikator dengan topik yang sama, dan diberi "level" kognitif C1 sampai C6 (Taksonomi Bloom revisi).',
     "4. Setiap nomor soal muncul tepat satu kali.",
+    "5. Soal yang mengukur kemampuan yang sama memakai indikator yang sama. Soal yang mengukur kemampuan berbeda diberi indikator berbeda.",
     "",
     'Format JSON: {"indikator": [{"kode", "topik", "teks"}], "soal": [{"nomor", "indikator", "level"}]}',
   ].join("\n");
@@ -66,7 +68,7 @@ function buildSystemPrompt() {
 function buildUserPrompt(input: GenerateKisiInput, previousErrors: string[]) {
   const lines = [
     `Judul kuis: ${input.judul}`,
-    `Buat paling banyak ${input.indikatorPerTopik} indikator untuk setiap topik.`,
+    `Buat paling banyak ${INDIKATOR_PER_TOPIK_MAX} indikator untuk setiap topik.`,
     "",
     "<soal>",
     ...input.questions.map(
@@ -87,7 +89,7 @@ function buildUserPrompt(input: GenerateKisiInput, previousErrors: string[]) {
 
 export function validateKisiOutput(
   json: unknown,
-  input: Pick<GenerateKisiInput, "indikatorPerTopik" | "questions">,
+  input: Pick<GenerateKisiInput, "questions">,
 ): { isi: KisiIsi } | { errors: string[] } {
   const parsed = outputSchema.safeParse(json);
   if (!parsed.success) {
@@ -114,8 +116,8 @@ export function validateKisiOutput(
   }
 
   for (const [topik, count] of perTopik) {
-    if (count > input.indikatorPerTopik) {
-      errors.push(`topik ${topik}: indikator ${count}, maksimal ${input.indikatorPerTopik}`);
+    if (count > INDIKATOR_PER_TOPIK_MAX) {
+      errors.push(`topik ${topik}: indikator ${count}, maksimal ${INDIKATOR_PER_TOPIK_MAX}`);
     }
   }
 

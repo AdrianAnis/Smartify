@@ -7,15 +7,15 @@ import type { Kuis } from "@/lib/quiz/quiz-owner";
 import type { ActiveSubscription } from "@/lib/subscription/plans";
 import { runWithGenerationQuota } from "@/lib/subscription/quota.server";
 import { KISI_STARTED_MESSAGE, canCreateKisi } from "./rules";
-import { parseKisiIsi, type KisiFormat } from "./table";
-import { generateKisiKisi } from "./generate";
+import { parseKisiIsi } from "./table";
+import { INDIKATOR_PER_TOPIK_MAX, generateKisiKisi } from "./generate";
 
-export const KISI_SELECT = "public_id, format, indikator_per_topik, isi, dibuat_at";
+export const KISI_SELECT = "public_id, isi, dibuat_at";
+
+const TABLE_FORMAT = "per_soal";
 
 export interface KisiRow {
   public_id: string;
-  format: string;
-  indikator_per_topik: number;
   isi: unknown;
   dibuat_at: string;
 }
@@ -23,8 +23,6 @@ export interface KisiRow {
 export function toKisiResponse(row: KisiRow) {
   return {
     id: row.public_id,
-    format: row.format,
-    indikatorPerTopik: row.indikator_per_topik,
     isi: parseKisiIsi(row.isi),
     dibuatAt: row.dibuat_at,
   };
@@ -34,8 +32,6 @@ export interface CreateKisiInput {
   userId: number;
   kuis: Kuis;
   subscription: ActiveSubscription;
-  format: KisiFormat;
-  indikatorPerTopik: number;
 }
 
 export async function ensureKisiReady(kuis: Kuis) {
@@ -47,17 +43,16 @@ export async function ensureKisiReady(kuis: Kuis) {
   return soal;
 }
 
-async function findReusableIsi(kuisId: number, indikatorPerTopik: number, sidik: string) {
+async function findSavedKisi(kuisId: number, sidik: string) {
   const { data, error } = await supabaseServer
     .from("kisi_kisi")
     .select(KISI_SELECT)
     .eq("kuis_id", kuisId)
-    .eq("indikator_per_topik", indikatorPerTopik)
     .eq("isi->>sidik", sidik)
     .order("dibuat_at", { ascending: false })
-    .limit(20);
+    .limit(1);
   if (error) throw error;
-  return data as KisiRow[];
+  return (data as KisiRow[])[0] ?? null;
 }
 
 async function saveKisi(input: CreateKisiInput, isi: unknown) {
@@ -65,8 +60,8 @@ async function saveKisi(input: CreateKisiInput, isi: unknown) {
     .from("kisi_kisi")
     .insert({
       kuis_id: input.kuis.kuis_id,
-      format: input.format,
-      indikator_per_topik: input.indikatorPerTopik,
+      format: TABLE_FORMAT,
+      indikator_per_topik: INDIKATOR_PER_TOPIK_MAX,
       isi,
     })
     .select(KISI_SELECT)
@@ -88,16 +83,12 @@ export async function createKisiKisi(input: CreateKisiInput) {
   }));
   const sidik = createHash("sha256").update(JSON.stringify([kuis.judul, questions])).digest("hex");
 
-  const saved = await findReusableIsi(kuis.kuis_id, input.indikatorPerTopik, sidik);
-  if (saved.length > 0) {
-    const sameFormat = saved.find((row) => row.format === input.format);
-    return sameFormat ? toKisiResponse(sameFormat) : saveKisi(input, saved[0].isi);
-  }
+  const saved = await findSavedKisi(kuis.kuis_id, sidik);
+  if (saved) return toKisiResponse(saved);
 
   return runWithGenerationQuota(input.userId, soal.length, input.subscription, async () => {
     const { isi, usage } = await generateKisiKisi({
       judul: kuis.judul,
-      indikatorPerTopik: input.indikatorPerTopik,
       questions,
     });
     return { result: await saveKisi(input, { ...isi, sidik }), usage };

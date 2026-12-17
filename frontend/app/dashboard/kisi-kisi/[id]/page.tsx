@@ -6,11 +6,10 @@ import { useParams } from "next/navigation";
 import { ProGate } from "@/components/pro/ProGate";
 import { FeatureHeader } from "@/components/pro/FeatureHeader";
 import { KisiTablePreview } from "@/components/kisi-kisi/KisiTablePreview";
-import { ChoiceCard } from "@/components/ui/ChoiceCard";
 import { LoadError } from "@/components/ui/LoadError";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ApiError, errorMessage, postJson, requestJson } from "@/lib/api/client";
-import { KISI_FORMATS, KISI_FORMAT_LABELS, type KisiFormat, type KisiIsi } from "@/lib/kisi-kisi/table";
+import type { KisiIsi } from "@/lib/kisi-kisi/table";
 import { KISI_STARTED_MESSAGE, canCreateKisi } from "@/lib/kisi-kisi/rules";
 import { KISI_STEPS } from "@/lib/kisi-kisi/steps";
 import type { QuizStatus } from "@/lib/quiz/labels";
@@ -18,8 +17,6 @@ import { formatQuizDate } from "@/lib/dashboard/use-quiz-list";
 
 interface KisiItem {
   id: string;
-  format: KisiFormat;
-  indikatorPerTopik: number;
   isi: KisiIsi | null;
   dibuatAt: string;
 }
@@ -32,31 +29,21 @@ interface QuizInfo {
 
 type LoadState = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; quiz: QuizInfo; history: KisiItem[] };
 
-const INDIKATOR_OPTIONS = [
-  { value: 1, title: "1 indikator per topik", description: "Ringkas, cocok untuk ulangan harian." },
-  { value: 2, title: "2 indikator per topik", description: "Seimbang untuk penilaian tengah semester." },
-  { value: 3, title: "3 indikator per topik", description: "Paling rinci, cocok untuk ujian akhir." },
-];
-
-function DownloadButtons({ quizId, kisiId, primary }: { quizId: string; kisiId: string; primary?: boolean }) {
-  const base = `/api/quiz/${quizId}/kisi-kisi/${kisiId}/export`;
+function DownloadButton({ quizId, kisiId, primary }: { quizId: string; kisiId: string; primary?: boolean }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row">
-      <a href={`${base}?format=docx`} download className={`${primary ? "btn-primary" : "btn-outline"} w-full sm:w-auto`}>
-        Unduh Word
-      </a>
-      <a href={`${base}?format=xlsx`} download className="btn-outline w-full sm:w-auto">
-        Unduh Excel
-      </a>
-    </div>
+    <a
+      href={`/api/quiz/${quizId}/kisi-kisi/${kisiId}/export`}
+      download
+      className={`${primary ? "btn-primary" : "btn-outline"} w-full sm:w-auto`}
+    >
+      Unduh Word
+    </a>
   );
 }
 
 function KisiWorkspace({ quizId }: { quizId: string }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
-  const [format, setFormat] = useState<KisiFormat>("per_soal");
-  const [indikator, setIndikator] = useState(2);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<KisiItem | null>(null);
@@ -113,12 +100,8 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
     setGenerating(true);
     setError("");
     try {
-      const { kisi } = await postJson<{ kisi: KisiItem }>(
-        `/api/quiz/${quizId}/kisi-kisi`,
-        { format, indikatorPerTopik: indikator },
-        "Kisi-kisi belum berhasil dibuat",
-      );
-      setState({ ...state, history: [kisi, ...history] });
+      const { kisi } = await postJson<{ kisi: KisiItem }>(`/api/quiz/${quizId}/kisi-kisi`, {}, "Kisi-kisi belum berhasil dibuat");
+      setState({ ...state, history: [kisi, ...history.filter((item) => item.id !== kisi.id)] });
       setPreview(kisi);
     } catch (err) {
       setError(
@@ -142,21 +125,20 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
                 Kisi-kisi siap diunduh
               </h2>
               <p className="mt-1 text-base text-muted">
-                {KISI_FORMAT_LABELS[preview.format].title}, {preview.isi.indikator.length} indikator untuk {preview.isi.soal.length} soal.
-                Mengunduh ulang tidak memakai kuota.
+                {preview.isi.indikator.length} indikator untuk {preview.isi.soal.length} soal. Mengunduh ulang tidak memakai kuota.
               </p>
             </div>
-            <DownloadButtons quizId={quizId} kisiId={preview.id} primary />
+            <DownloadButton quizId={quizId} kisiId={preview.id} primary />
           </div>
           <div className="mt-5">
-            <KisiTablePreview isi={preview.isi} format={preview.format} />
+            <KisiTablePreview isi={preview.isi} />
           </div>
           <button
             type="button"
             onClick={() => setPreview(null)}
             className="focus-ring mt-4 inline-flex min-h-12 items-center rounded-md text-base font-semibold text-primary-strong underline-offset-4 hover:underline"
           >
-            {canCreate ? "Buat dengan pilihan lain" : "Kembali ke daftar kisi-kisi"}
+            Kembali
           </button>
         </section>
       </div>
@@ -170,44 +152,14 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
       {canCreate ? (
       <section aria-labelledby="settings-title" className="mt-8 rounded-xl border border-border bg-card p-5 sm:p-8">
         <h2 id="settings-title" className="text-xl font-bold text-foreground">
-          Pilih bentuk kisi-kisi untuk {quiz.total_soal} soal
+          Buat kisi-kisi untuk {quiz.total_soal} soal
         </h2>
-        <p className="mt-1 text-base text-muted">Buat sekarang, karena setelah kuis dimulai kisi-kisi baru tidak bisa dibuat lagi.</p>
-
-        <fieldset className="mt-6">
-          <legend className="text-base font-semibold text-foreground">Bentuk tabel</legend>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            {KISI_FORMATS.map((value) => (
-              <ChoiceCard
-                key={value}
-                name="format"
-                value={value}
-                checked={format === value}
-                onSelect={() => setFormat(value)}
-                title={KISI_FORMAT_LABELS[value].title}
-                description={KISI_FORMAT_LABELS[value].description}
-              />
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="mt-6">
-          <legend className="text-base font-semibold text-foreground">Jumlah indikator</legend>
-          <p className="mt-1 text-base text-muted">Indikator adalah kemampuan siswa yang diukur oleh soal.</p>
-          <div className="mt-3 grid gap-3 md:grid-cols-3">
-            {INDIKATOR_OPTIONS.map((option) => (
-              <ChoiceCard
-                key={option.value}
-                name="indikator"
-                value={String(option.value)}
-                checked={indikator === option.value}
-                onSelect={() => setIndikator(option.value)}
-                title={option.title}
-                description={option.description}
-              />
-            ))}
-          </div>
-        </fieldset>
+        <p className="mt-1 max-w-2xl text-base text-muted">
+          Tabel disusun otomatis dari soal kuis, berisi nomor soal, topik, indikator soal, level kognitif (C1 sampai C6), dan bentuk soal.
+        </p>
+        <p className="mt-3 max-w-2xl rounded-md border border-border bg-hero px-4 py-3 text-base text-foreground">
+          Buat sekarang, karena setelah kuis dimulai kisi-kisi baru tidak bisa dibuat lagi.
+        </p>
 
         {error && (
           <p role="alert" className="mt-6 rounded-md border border-danger-border bg-danger-subtle px-4 py-3 text-base text-danger-text">
@@ -222,7 +174,7 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
           <p className="text-base text-muted" role="status">
             {generating
               ? "Biasanya selesai dalam 20 sampai 40 detik. Jangan tutup halaman ini."
-              : "Memakai 1 kuota generate. Kalau soal dan jumlah indikatornya sama dengan kisi-kisi sebelumnya, tidak memakai kuota."}
+              : "Memakai 1 kuota generate. Kalau soalnya tidak berubah sejak kisi-kisi sebelumnya, tidak memakai kuota."}
           </p>
         </div>
       </section>
@@ -250,16 +202,16 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
             {history.map((item) => (
               <li key={item.id} className="flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                  <p className="text-lg font-semibold text-foreground">{KISI_FORMAT_LABELS[item.format].title}</p>
+                  <p className="text-lg font-semibold text-foreground">Dibuat {formatQuizDate(item.dibuatAt)}</p>
                   <p className="text-base text-muted">
-                    Dibuat {formatQuizDate(item.dibuatAt)}, {item.indikatorPerTopik} indikator per topik
+                    {item.isi?.indikator.length} indikator untuk {item.isi?.soal.length} soal
                   </p>
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <button type="button" onClick={() => setPreview(item)} className="btn-outline w-full sm:w-auto">
                     Lihat tabel
                   </button>
-                  <DownloadButtons quizId={quizId} kisiId={item.id} />
+                  <DownloadButton quizId={quizId} kisiId={item.id} />
                 </div>
               </li>
             ))}

@@ -1,1 +1,1 @@
-export const KISI_STEPS = ["Pilih kuis", "Pilih bentuk", "Unduh"];
+export const KISI_STEPS = ["Pilih kuis", "Buat kisi-kisi", "Unduh"];

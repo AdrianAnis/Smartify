@@ -4,7 +4,6 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { ActionError } from "@/lib/api/action-error";
 import { createKisiKisi } from "@/lib/kisi-kisi/create.server";
 import { KisiKisiError } from "@/lib/kisi-kisi/generate";
-import { KISI_FORMATS } from "@/lib/kisi-kisi/table";
 import { DIFFICULTIES, GenerateQuestionsError } from "@/lib/quiz/generate-questions";
 import { findOwnedQuiz, type Kuis } from "@/lib/quiz/quiz-owner";
 import { createRemedialQuiz } from "@/lib/remedial/create.server";
@@ -15,11 +14,6 @@ import { logAudit } from "./tools.server";
 import type { AksiJenis, AksiStatus, AsistenAksi } from "./types";
 
 const AKSI_TTL_MS = 24 * 60 * 60 * 1000;
-
-const kisiParameter = z.object({
-  format: z.enum(KISI_FORMATS),
-  indikatorPerTopik: z.number().int().min(1).max(3),
-});
 
 const remedialParameter = z.object({
   siswa: z.array(z.string().min(2).max(50)).min(1).max(50),
@@ -87,8 +81,7 @@ async function run(userId: number, subscription: ActiveSubscription, aksi: AksiR
   const kuis = await ownedQuizById(userId, aksi.kuis_id);
 
   if (aksi.jenis === "buat_kisi_kisi") {
-    const parameter = kisiParameter.parse(aksi.parameter);
-    await createKisiKisi({ userId, kuis, subscription, ...parameter });
+    await createKisiKisi({ userId, kuis, subscription });
     return `/dashboard/kisi-kisi/${kuis.public_id}`;
   }
 

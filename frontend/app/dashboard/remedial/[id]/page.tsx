@@ -10,13 +10,7 @@ import { NumberField, inRange } from "@/components/ui/NumberField";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ApiError, errorMessage, postJson, requestJson } from "@/lib/api/client";
 import { DIFFICULTY_LABELS } from "@/lib/quiz/labels";
-import {
-  WEAK_TOPIC_THRESHOLD,
-  defaultFocusTopics,
-  focusTopics,
-  type RemedialStudent,
-  type TopicInfo,
-} from "@/lib/remedial/analysis";
+import type { RemedialStudent } from "@/lib/remedial/analysis";
 import { REMEDIAL_STEPS } from "@/lib/remedial/steps";
 
 interface Candidates {
@@ -28,7 +22,7 @@ interface Candidates {
   maxSoal: number;
   hardAllowed: boolean;
   students: RemedialStudent[];
-  topics: TopicInfo[];
+  topics: string[];
 }
 
 type LoadState = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; data: Candidates };
@@ -50,8 +44,7 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [step, setStep] = useState<1 | 2>(1);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [topicOverride, setTopicOverride] = useState<Record<string, boolean>>({});
-  const [jumlahSoal, setJumlahSoal] = useState<number | null | undefined>(undefined);
+  const [jumlahSoal, setJumlahSoal] = useState<number | null>(null);
   const [durasi, setDurasi] = useState<number | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [showErrors, setShowErrors] = useState(false);
@@ -66,6 +59,7 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
         if (cancelled) return;
         setState({ status: "ready", data });
         setSelected(new Set(data.students.filter((s) => s.belowKkm).map((s) => s.nama)));
+        setJumlahSoal(Math.min(data.totalSoal, data.maxSoal));
         setDurasi(data.durasiMenit);
         const original = toDifficulty(data.difficulty);
         setDifficulty(original === "hard" && !data.hardAllowed ? "medium" : original);
@@ -123,8 +117,6 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
 
   const toggleStudent = (nama: string) => {
     setStepError("");
-    setTopicOverride({});
-    setJumlahSoal(undefined);
     setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(nama)) next.delete(nama);
@@ -139,11 +131,11 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
         {header(1)}
         <section aria-labelledby="students-title" className="mt-8">
           <h2 id="students-title" className="text-xl font-bold text-foreground">
-            Siapa yang ikut remedial?
+            Konfirmasi siswa yang ikut remedial
           </h2>
           <p className="mt-1 max-w-2xl text-base text-muted">
-            Siswa dengan nilai di bawah KKM ({data.kkm}) sudah tercentang sebagai saran. Guru yang menentukan siapa yang ikut, dan hanya
-            siswa yang dicentang yang bisa masuk kuis remedial.
+            Siswa dengan nilai di bawah KKM ({data.kkm}) sudah tercentang karena perlu remedial. Pastikan daftarnya sudah benar, dan ubah
+            bila perlu. Hanya siswa yang dicentang yang bisa masuk kuis remedial.
           </p>
           <p className="mt-3 max-w-2xl rounded-md border border-border bg-hero px-4 py-3 text-base text-foreground">
             Siswa masuk dengan mengetik nama, jadi sistem belum bisa memastikan orangnya sama. Awasi kelas saat remedial berlangsung.
@@ -164,16 +156,13 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
                         onChange={() => toggleStudent(student.nama)}
                         className="mt-1 h-5 w-5 shrink-0 accent-[var(--primary-strong)] md:mt-0"
                       />
-                      <span className="grid min-w-0 flex-1 gap-1 md:grid-cols-[minmax(0,1fr)_200px_minmax(0,1.2fr)] md:items-center md:gap-4">
+                      <span className="grid min-w-0 flex-1 gap-1 md:grid-cols-[minmax(0,1fr)_240px] md:items-center md:gap-4">
                         <span className="text-lg font-semibold text-foreground md:text-base">{student.nama}</span>
                         <span className="text-base tabular-nums">
                           <span className={student.belowKkm ? "font-semibold text-danger-text" : "text-foreground"}>
                             Nilai {formatScore(student.score)}
                           </span>
                           <span className="text-muted">{student.belowKkm ? ", di bawah KKM" : ", lulus"}</span>
-                        </span>
-                        <span className="text-base text-muted">
-                          {student.topikSalah.length > 0 ? `Sering salah: ${student.topikSalah.join(", ")}` : "Tidak ada topik yang salah"}
                         </span>
                       </span>
                     </label>
@@ -201,41 +190,24 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
               }}
               className="btn-primary w-full sm:w-auto"
             >
-              Lanjut ke pengaturan soal
+              Konfirmasi dan lanjut
             </button>
-            <p className="text-base text-muted">{selected.size} siswa dipilih</p>
+            <p className="text-base text-muted">{selected.size} siswa akan ikut remedial</p>
           </div>
         </section>
       </div>
     );
   }
 
-  const focus = focusTopics(
-    data.students.filter((student) => selected.has(student.nama)),
-    data.topics,
-  );
-  const suggested = new Set(defaultFocusTopics(focus));
-  const isTopicOn = (topik: string) => topicOverride[topik] ?? suggested.has(topik);
-  const chosenTopics = focus.filter((item) => isTopicOn(item.topik));
-  const chosenSoalCount = chosenTopics.reduce((sum, item) => sum + item.soalCount, 0);
-  const defaultCount = Math.max(1, Math.min(chosenSoalCount || data.totalSoal, data.maxSoal));
-  const count = jumlahSoal === undefined ? defaultCount : jumlahSoal;
-
   const errors = {
-    topics: chosenTopics.length === 0 ? "Pilih minimal 1 topik." : "",
-    count: !inRange(count, 1, data.maxSoal) ? `Isi 1 sampai ${data.maxSoal} soal.` : "",
+    count: !inRange(jumlahSoal, 1, data.maxSoal) ? `Isi 1 sampai ${data.maxSoal} soal.` : "",
     duration: !inRange(durasi, 1, 180) ? "Isi 1 sampai 180 menit." : "",
   };
-  const hasErrors = Boolean(errors.topics || errors.count || errors.duration);
+  const hasErrors = Boolean(errors.count || errors.duration);
   const fieldError = (message: string) => (showErrors ? message : "");
 
-  const toggleTopic = (topik: string) => {
-    setStepError("");
-    setTopicOverride((prev) => ({ ...prev, [topik]: !isTopicOn(topik) }));
-  };
-
   const handleCreate = async () => {
-    if (hasErrors || count === null || durasi === null) {
+    if (hasErrors || jumlahSoal === null || durasi === null) {
       setShowErrors(true);
       return;
     }
@@ -246,8 +218,7 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
         `/api/quiz/${quizId}/remedial`,
         {
           siswa: [...selected],
-          topik: chosenTopics.map((item) => item.topik),
-          jumlahSoal: count,
+          jumlahSoal,
           durasiMenit: durasi,
           difficulty,
         },
@@ -272,53 +243,15 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
           Atur soal remedial untuk {selected.size} siswa
         </h2>
         <p className="mt-1 max-w-2xl text-base text-muted">
-          Soal baru disusun dari soal, kunci, dan penjelasan di kuis ini, jadi tidak perlu mengunggah materi lagi.
+          Soal baru disusun dari soal, kunci, dan penjelasan di kuis ini, jadi tidak perlu mengunggah materi lagi. Soal mencakup semua
+          topik kuis: {data.topics.join(", ")}.
         </p>
-
-        <fieldset className="mt-6" aria-describedby={showErrors && errors.topics ? "topics-error" : undefined}>
-          <legend className="text-base font-semibold text-foreground">Topik yang diulang</legend>
-          <p className="mt-1 text-base text-muted">
-            Topik yang paling banyak salah di antara siswa terpilih sudah dicentang. Guru boleh mengubahnya.
-          </p>
-          <ul className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-            {focus.map((item, index) => {
-              const id = `topik-${index}`;
-              return (
-                <li key={item.topik}>
-                  <label htmlFor={id} className="flex min-h-12 cursor-pointer items-start gap-4 px-5 py-4 hover:bg-soft md:items-center">
-                    <input
-                      id={id}
-                      type="checkbox"
-                      checked={isTopicOn(item.topik)}
-                      onChange={() => toggleTopic(item.topik)}
-                      className="mt-1 h-5 w-5 shrink-0 accent-[var(--primary-strong)] md:mt-0"
-                    />
-                    <span className="grid min-w-0 flex-1 gap-1 md:grid-cols-[minmax(0,1fr)_260px] md:items-center md:gap-4">
-                      <span className="text-lg font-semibold text-foreground md:text-base">{item.topik}</span>
-                      <span className="text-base tabular-nums">
-                        <span className={item.errorRate > WEAK_TOPIC_THRESHOLD ? "font-semibold text-danger-text" : "text-foreground"}>
-                          {Math.round(item.errorRate * 100)}% salah
-                        </span>
-                        <span className="text-muted">, {item.soalCount} soal di kuis asal</span>
-                      </span>
-                    </span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-          {fieldError(errors.topics) && (
-            <p id="topics-error" role="alert" className="mt-2 text-base font-medium text-danger-text">
-              {errors.topics}
-            </p>
-          )}
-        </fieldset>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <NumberField
             id="jumlah-soal"
             label="Jumlah soal"
-            value={count}
+            value={jumlahSoal}
             onChange={setJumlahSoal}
             suffix="soal"
             error={fieldError(errors.count)}

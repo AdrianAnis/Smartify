@@ -12,12 +12,7 @@ import { loadQuizResults } from "./data.server";
 import {
   analyzeStudents,
   buildRemedialMaterial,
-  pickResults,
   splitQuestionCounts,
-  topicErrorRates,
-  weakTopics,
-  type RemedialSourceResult,
-  type RemedialSourceSoal,
 } from "./analysis";
 
 export const REMEDIAL_NOT_FINISHED = "Remedial hanya bisa dibuat dari kuis yang sudah selesai dan punya nilai siswa.";
@@ -62,31 +57,7 @@ export interface CreateRemedialInput {
   siswa: string[];
   jumlahSoal: number;
   difficulty: Difficulty;
-  topik?: string[];
   durasiMenit?: number;
-}
-
-const REMEDIAL_NO_WEAK_TOPIC =
-  "Siswa yang dipilih tidak punya topik dengan kesalahan di atas 30%. Tambahkan siswa lain atau buat kuis baru dari menu Buat kuis.";
-const REMEDIAL_UNKNOWN_TOPIC = "Topik yang dipilih tidak ada di kuis asal. Muat ulang halaman ini, lalu pilih topik lagi.";
-
-function resolveTopics(
-  soal: RemedialSourceSoal[],
-  results: RemedialSourceResult[],
-  siswa: string[],
-  requested: string[] | undefined,
-) {
-  if (!requested) {
-    const weak = weakTopics(topicErrorRates(soal, pickResults(results, siswa)));
-    if (weak.length === 0) throw new ActionError(REMEDIAL_NO_WEAK_TOPIC, 409);
-    return weak;
-  }
-  const available = new Set(soal.map((item) => item.topik));
-  const topics = [...new Set(requested)];
-  if (topics.length === 0 || topics.some((topik) => !available.has(topik))) {
-    throw new ActionError(REMEDIAL_UNKNOWN_TOPIC, 400);
-  }
-  return topics;
 }
 
 export async function createRemedialQuiz(input: CreateRemedialInput): Promise<string> {
@@ -100,12 +71,10 @@ export async function createRemedialQuiz(input: CreateRemedialInput): Promise<st
     throw new ActionError("Ada nama yang tidak ikut kuis ini. Pilih siswa dari daftar di halaman ini.", 400);
   }
 
-  const topics = resolveTopics(soal, results, siswa, input.topik);
-
   const { pilganCount, isianCount } = splitQuestionCounts(jumlahSoal, soal);
   return runWithGenerationQuota(input.userId, jumlahSoal, input.subscription, async () => {
     const images = await loadStoredImages(
-      soal.flatMap((item) => (item.gambar_url && topics.includes(item.topik) ? [item.gambar_url] : [])),
+      soal.flatMap((item) => (item.gambar_url ? [item.gambar_url] : [])),
     );
     const imageIdByUrl = new Map(images.map((image) => [image.url, image.id]));
     const { questions, usage } = await generateQuestions({
@@ -118,14 +87,13 @@ export async function createRemedialQuiz(input: CreateRemedialInput): Promise<st
           kunci: item.kunci_jawaban?.jawaban_text ?? "",
           penjelasan: item.penjelasan,
         })),
-        topics,
       ),
       title: `Remedial ${kuis.judul}`,
       difficulty,
       pilganCount,
       isianCount,
       instruction:
-        "Ini kuis remedial. Buat soal BARU yang menguji konsep yang sama dengan soal di materi, dengan kalimat dan angka berbeda. Jangan menyalin soal di materi.",
+        "Ini kuis remedial. Buat soal BARU yang menguji konsep yang sama dengan soal di materi, dengan kalimat dan angka berbeda. Jangan menyalin soal di materi. Cakup semua topik di materi secara merata.",
     });
 
     const publicId = await createQuizWithQuestions({

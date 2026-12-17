@@ -1,21 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
 import { ActionError, actionErrorResponse } from "@/lib/api/action-error";
 import { requireQuizOwner } from "@/lib/quiz/quiz-owner";
 import { checkRateLimit, rulesFor, tooManyRequests } from "@/lib/auth/rate-limit";
 import { requireFeature } from "@/lib/subscription/require-feature";
 import { QuotaLimitError } from "@/lib/subscription/quota.server";
-import { KISI_FORMATS } from "@/lib/kisi-kisi/table";
 import { KisiKisiError } from "@/lib/kisi-kisi/generate";
 import { KISI_SELECT, createKisiKisi, toKisiResponse, type KisiRow } from "@/lib/kisi-kisi/create.server";
 
 export const maxDuration = 60;
-
-const bodySchema = z.object({
-  format: z.enum(KISI_FORMATS),
-  indikatorPerTopik: z.number().int().min(1).max(3),
-});
 
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/quiz/[id]/kisi-kisi">) {
   try {
@@ -47,11 +40,6 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/quiz/[i
     const feature = requireFeature(owner.user, "kisiKisi");
     if (!feature.ok) return feature.response;
 
-    const parsed = bodySchema.safeParse(await request.json().catch(() => null));
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Pilih format kisi-kisi dan jumlah indikator 1 sampai 3." }, { status: 400 });
-    }
-
     const limit = await checkRateLimit(rulesFor("aiFeature", request, owner.user.email));
     if (!limit.allowed) return tooManyRequests(limit.retryAfter);
 
@@ -59,8 +47,6 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/quiz/[i
       userId: owner.user.user_id,
       kuis: owner.kuis,
       subscription: feature.subscription,
-      format: parsed.data.format,
-      indikatorPerTopik: parsed.data.indikatorPerTopik,
     });
 
     return NextResponse.json({ kisi });

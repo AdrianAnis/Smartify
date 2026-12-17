@@ -1,6 +1,5 @@
 import { z } from "zod";
 import type { AiToolDefinition } from "@/lib/ai/provider";
-import { KISI_FORMATS } from "@/lib/kisi-kisi/table";
 import { DIFFICULTIES } from "@/lib/quiz/generate-questions";
 import type { AksiJenis, AsistenTautan } from "./types";
 
@@ -52,11 +51,7 @@ const toolSchemas = {
   baca_soal: z.object({ kuis_id: quizId }),
   baca_hasil_ringkas: z.object({ kuis_id: quizId }),
   buka_halaman: z.object({ halaman: z.enum(HALAMAN_KEYS), kuis_id: quizId.optional() }),
-  buat_kisi_kisi: z.object({
-    kuis_id: quizId,
-    format: z.enum(KISI_FORMATS).optional(),
-    indikator_per_topik: z.number().int().min(1).max(3).optional(),
-  }),
+  buat_kisi_kisi: z.object({ kuis_id: quizId }),
   buat_remedial: z.object({
     kuis_id: quizId,
     jumlah_soal: z.number().int().min(1).max(30).optional(),
@@ -136,11 +131,7 @@ export const TOOL_DEFINITIONS: AiToolDefinition[] = [
       "Usulkan pembuatan kisi-kisi untuk satu kuis. Tidak langsung dijalankan: guru harus menekan Lanjutkan di kartu konfirmasi.",
     parameters: {
       type: "object",
-      properties: {
-        kuis_id: kuisIdProperty,
-        format: { type: "string", enum: [...KISI_FORMATS], description: "per_soal (bawaan) atau per_indikator." },
-        indikator_per_topik: { type: "integer", minimum: 1, maximum: 3, description: "Bawaan 1." },
-      },
+      properties: { kuis_id: kuisIdProperty },
       required: ["kuis_id"],
     },
   },

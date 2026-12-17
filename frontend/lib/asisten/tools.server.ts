@@ -6,7 +6,7 @@ import { DIFFICULTIES, type Difficulty } from "@/lib/quiz/generate-questions";
 import { DIFFICULTY_LABELS, QUIZ_STATUS_STYLES, type QuizStatus } from "@/lib/quiz/labels";
 import { findOwnedQuiz, type Kuis } from "@/lib/quiz/quiz-owner";
 import { loadQuestions } from "@/lib/quiz/questions";
-import { pickResults, topicErrorRates, weakTopics } from "@/lib/remedial/analysis";
+import { topicErrorRates } from "@/lib/remedial/analysis";
 import { ensureRemedialPlan, loadRemedialCandidates } from "@/lib/remedial/create.server";
 import { planHasFeature, type ActiveSubscription } from "@/lib/subscription/plans";
 import { buildTautan, pageNeedsQuiz, type ToolCall } from "./tools";
@@ -192,12 +192,8 @@ async function usulkanKisi(ctx: ToolContext, args: Extract<ToolCall, { name: "bu
     throw error;
   }
 
-  const format = args.format ?? "per_soal";
-  const indikatorPerTopik = args.indikator_per_topik ?? 1;
-  const ringkasan = `Buat kisi-kisi "${clip(kuis.judul, 120)}" ${
-    format === "per_soal" ? "per nomor soal" : "per indikator"
-  }, ${indikatorPerTopik} indikator per topik. Memakai 1 kuota generate.`;
-  const aksiId = await insertAksi(ctx, kuis, "buat_kisi_kisi", { format, indikatorPerTopik }, ringkasan);
+  const ringkasan = `Buat kisi-kisi "${clip(kuis.judul, 120)}". Memakai 1 kuota generate.`;
+  const aksiId = await insertAksi(ctx, kuis, "buat_kisi_kisi", {}, ringkasan);
   return { outcome: { output: WAITING_OUTPUT, aksiId }, audit: { kuisId: kuis.kuis_id, ringkasan: "usulan kisi-kisi" } };
 }
 
@@ -215,18 +211,11 @@ async function usulkanRemedial(ctx: ToolContext, args: Extract<ToolCall, { name:
   const remedialPage = buildTautan("remedial", kuis.public_id) ?? undefined;
 
   try {
-    const { soal, results, students } = await loadRemedialCandidates(kuis);
+    const { soal, students } = await loadRemedialCandidates(kuis);
     const siswa = students.filter((student) => student.belowKkm).map((student) => student.nama);
     if (siswa.length === 0) {
       throw new ToolFailure(
         "Tidak ada siswa di bawah KKM. Guru bisa memilih siswa sendiri di halaman Remedial.",
-        kuis.kuis_id,
-        remedialPage,
-      );
-    }
-    if (weakTopics(topicErrorRates(soal, pickResults(results, siswa))).length === 0) {
-      throw new ToolFailure(
-        "Siswa di bawah KKM tidak punya topik dengan kesalahan di atas 30%. Guru bisa memilih siswa sendiri di halaman Remedial.",
         kuis.kuis_id,
         remedialPage,
       );

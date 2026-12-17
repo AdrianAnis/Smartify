@@ -1,6 +1,3 @@
-import { normalizeName } from "@/lib/classroom/names";
-
-export const WEAK_TOPIC_THRESHOLD = 0.3;
 const TOPICS_PER_STUDENT = 3;
 
 export interface RemedialSourceSoal {
@@ -20,7 +17,6 @@ export interface RemedialStudent {
   score: number;
   belowKkm: boolean;
   topikSalah: string[];
-  salahPerTopik: Record<string, number>;
 }
 
 export interface TopicErrorRate {
@@ -50,42 +46,9 @@ export function analyzeStudents(
           .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
           .slice(0, TOPICS_PER_STUDENT)
           .map(([topik]) => topik),
-        salahPerTopik: Object.fromEntries(wrongPerTopic),
       };
     })
     .sort((a, b) => a.score - b.score || a.nama.localeCompare(b.nama));
-}
-
-export interface TopicInfo {
-  topik: string;
-  soalCount: number;
-}
-
-export interface TopicFocus extends TopicInfo {
-  salah: number;
-  errorRate: number;
-}
-
-export function topicInfos(soal: RemedialSourceSoal[]): TopicInfo[] {
-  const counts = new Map<string, number>();
-  for (const item of soal) counts.set(item.topik, (counts.get(item.topik) ?? 0) + 1);
-  return [...counts.entries()].map(([topik, soalCount]) => ({ topik, soalCount }));
-}
-
-export function focusTopics(students: Pick<RemedialStudent, "salahPerTopik">[], topics: TopicInfo[]): TopicFocus[] {
-  return topics
-    .map(({ topik, soalCount }) => {
-      const salah = students.reduce((sum, student) => sum + (student.salahPerTopik[topik] ?? 0), 0);
-      const chances = students.length * soalCount;
-      return { topik, soalCount, salah, errorRate: chances > 0 ? salah / chances : 0 };
-    })
-    .sort((a, b) => b.errorRate - a.errorRate || a.topik.localeCompare(b.topik));
-}
-
-export function defaultFocusTopics(focus: TopicFocus[]) {
-  const weak = focus.filter((item) => item.errorRate > WEAK_TOPIC_THRESHOLD);
-  if (weak.length > 0) return weak.map((item) => item.topik);
-  return focus[0] && focus[0].errorRate > 0 ? [focus[0].topik] : [];
 }
 
 export function topicErrorRates(soal: RemedialSourceSoal[], results: RemedialSourceResult[]): TopicErrorRate[] {
@@ -106,15 +69,6 @@ export function topicErrorRates(soal: RemedialSourceSoal[], results: RemedialSou
     .sort((a, b) => b.errorRate - a.errorRate || a.topik.localeCompare(b.topik));
 }
 
-export function weakTopics(rates: TopicErrorRate[]) {
-  return rates.filter((rate) => rate.errorRate > WEAK_TOPIC_THRESHOLD).map((rate) => rate.topik);
-}
-
-export function pickResults(results: RemedialSourceResult[], names: string[]) {
-  const wanted = new Set(names.map(normalizeName));
-  return results.filter((result) => wanted.has(normalizeName(result.nama)));
-}
-
 export function splitQuestionCounts(total: number, soal: RemedialSourceSoal[]) {
   const pilgan = soal.filter((item) => item.tipe_soal === "pilihan_ganda").length;
   const isian = soal.filter((item) => item.tipe_soal === "isian_singkat").length;
@@ -127,11 +81,8 @@ export function splitQuestionCounts(total: number, soal: RemedialSourceSoal[]) {
 
 export function buildRemedialMaterial(
   soal: { topik: string; teks_soal: string; kunci: string; penjelasan: string | null; gambar?: string }[],
-  topics: string[],
 ) {
-  const wanted = new Set(topics);
   return soal
-    .filter((item) => wanted.has(item.topik))
     .map((item) =>
       [`Topik: ${item.topik}`, item.gambar ? `Gambar: ${item.gambar}` : "", `Soal: ${item.teks_soal}`, `Jawaban benar: ${item.kunci}`, item.penjelasan ? `Penjelasan: ${item.penjelasan}` : ""]
         .filter(Boolean)

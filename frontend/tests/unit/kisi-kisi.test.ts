@@ -20,46 +20,44 @@ const validOutput = {
 
 describe("validateKisiOutput", () => {
   it("menerima keluaran yang lengkap dan konsisten", () => {
-    const result = validateKisiOutput(validOutput, { indikatorPerTopik: 1, questions });
+    const result = validateKisiOutput(validOutput, { questions });
     expect("isi" in result && result.isi.soal.map((s) => s.tipe)).toEqual(["pilihan_ganda", "isian_singkat"]);
   });
 
   it("menolak soal yang tidak dipetakan atau beda topik", () => {
-    const missing = validateKisiOutput({ ...validOutput, soal: [validOutput.soal[0]] }, { indikatorPerTopik: 1, questions });
+    const missing = validateKisiOutput({ ...validOutput, soal: [validOutput.soal[0]] }, { questions });
     expect("errors" in missing && missing.errors.join(" ")).toContain("soal tanpa indikator: 2");
 
     const wrongTopic = validateKisiOutput(
       { ...validOutput, soal: [validOutput.soal[0], { nomor: 2, indikator: "I1", level: "C1" }] },
-      { indikatorPerTopik: 1, questions },
+      { questions },
     );
     expect("errors" in wrongTopic && wrongTopic.errors.join(" ")).toContain("beda topik");
   });
 
   it("menolak indikator melebihi batas per topik", () => {
     const tooMany = validateKisiOutput(
-      { ...validOutput, indikator: [...validOutput.indikator, { kode: "I3", topik: "Pecahan", teks: "Membandingkan dua pecahan" }] },
-      { indikatorPerTopik: 1, questions },
+      { ...validOutput, indikator: [
+          ...validOutput.indikator,
+          { kode: "I3", topik: "Pecahan", teks: "Membandingkan dua pecahan" },
+          { kode: "I4", topik: "Pecahan", teks: "Menjumlahkan dua pecahan" },
+          { kode: "I5", topik: "Pecahan", teks: "Mengurangkan dua pecahan" },
+        ] },
+      { questions },
     );
-    expect("errors" in tooMany && tooMany.errors.join(" ")).toContain("maksimal 1");
+    expect("errors" in tooMany && tooMany.errors.join(" ")).toContain("maksimal 3");
   });
 });
 
 describe("buildKisiTable", () => {
-  const result = validateKisiOutput(validOutput, { indikatorPerTopik: 1, questions });
+  const result = validateKisiOutput(validOutput, { questions });
   if (!("isi" in result)) throw new Error("fixture tidak valid");
 
-  it("format per soal berisi satu baris per nomor", () => {
-    const table = buildKisiTable(result.isi, "per_soal");
+  it("berisi satu baris per nomor soal dengan topik, indikator, level, dan bentuk soal", () => {
+    const table = buildKisiTable(result.isi);
+    expect(table.headers).toEqual(["No. soal", "Topik", "Indikator soal", "Level kognitif", "Bentuk soal"]);
     expect(table.rows).toHaveLength(2);
-    expect(table.rows[0].slice(0, 3)).toEqual(["1", "Pecahan", "Menyederhanakan pecahan biasa"]);
-  });
-
-  it("format per indikator menghitung soal per level kognitif", () => {
-    const table = buildKisiTable(result.isi, "per_indikator");
-    expect(table.headers).toContain("C3");
-    const desimal = table.rows.find((row) => row[0] === "Desimal");
-    expect(desimal?.[2]).toBe("2");
-    expect(desimal?.[table.headers.indexOf("C3")]).toBe("1");
-    expect(desimal?.at(-1)).toBe("1");
+    expect(table.rows[0]).toEqual(["1", "Pecahan", "Menyederhanakan pecahan biasa", "C2 Memahami", "Pilihan Ganda"]);
+    expect(table.rows[1][4]).toBe("Isian Singkat");
   });
 });

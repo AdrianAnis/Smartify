@@ -25,7 +25,7 @@ describe("parseToolCall", () => {
 
   it("membatasi nilai tindakan yang mengubah data", () => {
     expect(parseToolCall("buat_remedial", JSON.stringify({ kuis_id: QUIZ_ID, jumlah_soal: 500 })).ok).toBe(false);
-    expect(parseToolCall("buat_kisi_kisi", JSON.stringify({ kuis_id: QUIZ_ID, indikator_per_topik: 9 })).ok).toBe(false);
+    expect(parseToolCall("buat_kisi_kisi", JSON.stringify({ kuis_id: "bukan-id" })).ok).toBe(false);
     expect(parseToolCall("buat_remedial", JSON.stringify({ kuis_id: QUIZ_ID, tingkat_kesulitan: "brutal" })).ok).toBe(false);
   });
 
