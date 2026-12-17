@@ -10,16 +10,16 @@ export default function RemedialPickPage() {
     <ProGate feature="remedial">
       <FeatureHeader
         title="Remedial"
-        description="Remedial dibuat dari kuis yang sudah selesai, untuk siswa yang nilainya di bawah KKM."
+        description="Remedial dibuat dari kuis yang sudah selesai. Sistem menyarankan siswa dan topik dari nilai kelas, guru yang memutuskan."
         steps={REMEDIAL_STEPS}
         current={0}
       />
       <div className="mt-8">
         <QuizPicker
-          filter={(quiz) => quiz.status === "selesai"}
+          filter={(quiz) => quiz.status === "selesai" && quiz.mode_jawaban === "digital"}
           hrefFor={(quiz) => `/dashboard/remedial/${quiz.public_id}`}
           emptyTitle="Belum ada kuis yang selesai"
-          emptyDescription="Remedial butuh nilai siswa. Jalankan kuis di kelas sampai selesai, lalu kembali ke sini."
+          emptyDescription="Remedial butuh nilai siswa. Jalankan kuis digital di kelas sampai selesai, lalu kembali ke sini."
         />
       </div>
     </ProGate>

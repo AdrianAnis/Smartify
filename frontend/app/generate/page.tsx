@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { IconCheck, IconClose, IconPaper, IconUpload } from "@/components/icons/SmartifyIcons";
 import { WizardProgress } from "@/components/ui/WizardProgress";
 import { ChoiceCard } from "@/components/ui/ChoiceCard";
+import { FieldError, NumberField, inRange } from "@/components/ui/NumberField";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { usePlanSummary } from "@/lib/subscription/use-plan-summary";
 import { DIFFICULTY_LABELS, QUIZ_TYPE_LABELS } from "@/lib/quiz/labels";
@@ -39,61 +40,6 @@ const QUIZ_TYPES: { value: QuizType; description: string; pro: boolean }[] = [
 ];
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
-
-function parseCount(raw: string) {
-  const digits = raw.replace(/\D/g, "");
-  return digits === "" ? null : Number(digits);
-}
-
-function inRange(value: number | null, min: number, max: number) {
-  return value !== null && value >= min && value <= max;
-}
-
-function FieldError({ id, message }: { id: string; message: string }) {
-  return (
-    <p id={id} className="mt-2 text-base font-medium text-danger-text">
-      {message}
-    </p>
-  );
-}
-
-function NumberField({
-  id,
-  label,
-  value,
-  onChange,
-  suffix,
-  error,
-}: {
-  id: string;
-  label: string;
-  value: number | null;
-  onChange: (value: number | null) => void;
-  suffix: string;
-  error?: string;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-2 block text-base font-semibold text-foreground">
-        {label}
-      </label>
-      <div className="relative">
-        <input
-          id={id}
-          type="text"
-          inputMode="numeric"
-          value={value ?? ""}
-          onChange={(e) => onChange(parseCount(e.target.value))}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
-          className={`field-input pl-4 pr-20 ${error ? "border-danger-text" : ""}`}
-        />
-        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-base text-muted">{suffix}</span>
-      </div>
-      {error && <FieldError id={`${id}-error`} message={error} />}
-    </div>
-  );
-}
 
 export default function GenerateQuizPage() {
   const router = useRouter();

@@ -63,7 +63,7 @@ export function RemedialRoster({ quizId }: { quizId: string }) {
       <h2 id="remedial-roster-title" className="text-xl font-bold text-foreground">
         Peserta remedial
       </h2>
-      <p className="mt-1 text-base text-muted">Hanya siswa di daftar ini yang bisa bergabung. Nama lain ditolak saat masuk.</p>
+      <p className="mt-1 text-base text-muted">Hanya siswa di daftar ini yang bisa bergabung, nama lain ditolak saat masuk. Karena siswa masuk dengan mengetik nama, sistem belum bisa memastikan orangnya sama. Awasi kelas saat remedial berlangsung.</p>
 
       {state.status === "loading" && (
         <p role="status" className="mt-4 text-base text-muted">

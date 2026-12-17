@@ -1,1 +1,1 @@
-export const REMEDIAL_STEPS = ["Pilih kuis", "Pilih siswa", "Atur dan buat"];
+export const REMEDIAL_STEPS = ["Pilih kuis", "Pilih siswa", "Atur soal"];
