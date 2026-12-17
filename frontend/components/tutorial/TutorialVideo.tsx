@@ -20,7 +20,7 @@ export function TutorialVideo({ youtubeId, title }: { youtubeId: string | null; 
   return (
     <div className="flex aspect-video flex-col items-center justify-center rounded-xl border border-border bg-soft px-6 text-center">
       <p className="text-lg font-semibold text-foreground">Video belum tersedia</p>
-      <p className="mt-1 max-w-sm text-base text-muted">Video untuk bagian ini sedang disiapkan. Sementara itu, ikuti langkah-langkah di bawah.</p>
+      <p className="mt-1 max-w-sm text-base text-muted">Video tutorial sedang disiapkan. Sementara itu, baca langkah-langkah tertulis di bawah.</p>
     </div>
   );
 }

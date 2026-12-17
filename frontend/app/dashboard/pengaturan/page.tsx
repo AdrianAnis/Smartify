@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { LoadError } from "@/components/ui/LoadError";
 import { AccountAccess } from "@/components/pengaturan/AccountAccess";
+import { LogoutSection } from "@/components/pengaturan/LogoutSection";
 import { WhatsAppSupportLink } from "@/components/support/WhatsAppSupportLink";
 
 interface ProfileForm {
@@ -232,7 +233,7 @@ export default function SettingsPage() {
                 value={form.sekolah}
                 onChange={update("sekolah")}
                 maxLength={150}
-                placeholder="Contoh: SMP Negeri 1 Bandung"
+                placeholder="Contoh: SMA Negeri 1 Bandung"
               />
               <TextField
                 id="mapel"
@@ -240,7 +241,7 @@ export default function SettingsPage() {
                 value={form.mataPelajaran}
                 onChange={update("mataPelajaran")}
                 maxLength={100}
-                placeholder="Contoh: IPA, Matematika"
+                placeholder="Contoh: Biologi, Matematika"
               />
               <TextField
                 id="lama-mengajar"
@@ -297,6 +298,8 @@ export default function SettingsPage() {
           Hubungi lewat WhatsApp
         </WhatsAppSupportLink>
       </section>
+
+      <LogoutSection />
     </div>
   );
 }

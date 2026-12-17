@@ -3,21 +3,21 @@ export interface TutorialStep {
   text: string;
 }
 
-export interface TutorialTopic {
+export interface TutorialFeature {
   id: string;
   title: string;
   summary: string;
-  youtubeId: string | null;
   steps: TutorialStep[];
   notes: string[];
 }
 
-export const TUTORIAL_TOPICS: TutorialTopic[] = [
+export const TUTORIAL_YOUTUBE_ID: string | null = null;
+
+export const TUTORIAL_FEATURES: TutorialFeature[] = [
   {
     id: "buat-kuis",
     title: "Buat kuis",
     summary: "Dari materi ajar sampai kuis yang siap dibagikan.",
-    youtubeId: null,
     steps: [
       { title: "Buka Buat kuis", text: "Pilih Buat kuis di menu samping, lalu unggah materi: satu PDF sampai 10 MB, atau sampai 10 foto halaman buku." },
       { title: "Potong dan putar foto", text: "Kalau memakai foto, potong bagian yang perlu dan putar bila posisinya miring sebelum foto ditambahkan." },
@@ -30,7 +30,6 @@ export const TUTORIAL_TOPICS: TutorialTopic[] = [
     id: "bagikan-pantau",
     title: "Bagikan dan pantau kuis",
     summary: "Membuka kuis di kelas, memantau siswa, dan membaca nilai.",
-    youtubeId: null,
     steps: [
       { title: "Buka kuis dari Kuis saya", text: "Pilih kuis yang sudah dibuat, lalu buka ruang tunggu." },
       { title: "Bagikan tautan atau kode QR", text: "Kirim tautan ke grup kelas, atau tampilkan kode QR di layar. Siswa tidak perlu akun, cukup mengisi nama." },
@@ -43,7 +42,6 @@ export const TUTORIAL_TOPICS: TutorialTopic[] = [
     id: "kisi-kisi",
     title: "Kisi-kisi",
     summary: "Tabel kisi-kisi dari soal kuis, siap diunduh dalam Word.",
-    youtubeId: null,
     steps: [
       { title: "Buat sebelum kuis dimulai", text: "Buka Kisi-kisi di menu samping, lalu pilih kuis yang belum dimulai." },
       { title: "Tekan Buat kisi-kisi", text: "Tabel disusun otomatis: nomor soal, topik, indikator soal, level kognitif C1 sampai C6, dan bentuk soal." },
@@ -60,7 +58,6 @@ export const TUTORIAL_TOPICS: TutorialTopic[] = [
     id: "remedial",
     title: "Remedial",
     summary: "Kuis remedial dari kuis digital yang sudah selesai.",
-    youtubeId: null,
     steps: [
       { title: "Pilih kuis", text: "Buka Remedial di menu samping. Daftar menampilkan KKM dan jumlah siswa yang nilainya di bawah KKM." },
       { title: "Konfirmasi siswa", text: "Siswa di bawah KKM sudah tercentang. Pastikan daftarnya benar, ubah bila perlu, lalu lanjut." },
@@ -77,7 +74,6 @@ export const TUTORIAL_TOPICS: TutorialTopic[] = [
     id: "paket-tagihan",
     title: "Paket dan tagihan",
     summary: "Melihat kuota, masa berlaku paket, dan riwayat pembayaran.",
-    youtubeId: null,
     steps: [
       { title: "Buka Paket dan tagihan", text: "Menu ini ada di bagian Akun pada menu samping." },
       { title: "Cek kuota dan masa berlaku", text: "Lihat sisa kuota generate dan sampai kapan paket berlaku." },
