@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ProGate } from "@/components/pro/ProGate";
 import { FeatureHeader } from "@/components/pro/FeatureHeader";
@@ -10,7 +11,9 @@ import { LoadError } from "@/components/ui/LoadError";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ApiError, errorMessage, postJson, requestJson } from "@/lib/api/client";
 import { KISI_FORMATS, KISI_FORMAT_LABELS, type KisiFormat, type KisiIsi } from "@/lib/kisi-kisi/table";
+import { KISI_STARTED_MESSAGE, canCreateKisi } from "@/lib/kisi-kisi/rules";
 import { KISI_STEPS } from "@/lib/kisi-kisi/steps";
+import type { QuizStatus } from "@/lib/quiz/labels";
 import { formatQuizDate } from "@/lib/dashboard/use-quiz-list";
 
 interface KisiItem {
@@ -24,6 +27,7 @@ interface KisiItem {
 interface QuizInfo {
   judul: string;
   total_soal: number;
+  status: QuizStatus;
 }
 
 type LoadState = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; quiz: QuizInfo; history: KisiItem[] };
@@ -103,6 +107,7 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
   }
 
   const { quiz, history } = state;
+  const canCreate = canCreateKisi(quiz.status);
 
   const handleGenerate = async () => {
     setGenerating(true);
@@ -151,7 +156,7 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
             onClick={() => setPreview(null)}
             className="focus-ring mt-4 inline-flex min-h-12 items-center rounded-md text-base font-semibold text-primary-strong underline-offset-4 hover:underline"
           >
-            Kembali ke pengaturan kisi-kisi
+            {canCreate ? "Buat dengan pilihan lain" : "Kembali ke daftar kisi-kisi"}
           </button>
         </section>
       </div>
@@ -162,10 +167,12 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
     <div>
       <FeatureHeader title="Kisi-kisi" steps={KISI_STEPS} current={1} quizTitle={quiz.judul} changeHref="/dashboard/kisi-kisi" />
 
+      {canCreate ? (
       <section aria-labelledby="settings-title" className="mt-8 rounded-xl border border-border bg-card p-5 sm:p-8">
         <h2 id="settings-title" className="text-xl font-bold text-foreground">
-          Atur kisi-kisi untuk {quiz.total_soal} soal
+          Pilih bentuk kisi-kisi untuk {quiz.total_soal} soal
         </h2>
+        <p className="mt-1 text-base text-muted">Buat sekarang, karena setelah kuis dimulai kisi-kisi baru tidak bisa dibuat lagi.</p>
 
         <fieldset className="mt-6">
           <legend className="text-base font-semibold text-foreground">Bentuk tabel</legend>
@@ -186,6 +193,7 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
 
         <fieldset className="mt-6">
           <legend className="text-base font-semibold text-foreground">Jumlah indikator</legend>
+          <p className="mt-1 text-base text-muted">Indikator adalah kemampuan siswa yang diukur oleh soal.</p>
           <div className="mt-3 grid gap-3 md:grid-cols-3">
             {INDIKATOR_OPTIONS.map((option) => (
               <ChoiceCard
@@ -212,17 +220,32 @@ function KisiWorkspace({ quizId }: { quizId: string }) {
             {generating ? "Menyusun kisi-kisi..." : "Buat kisi-kisi"}
           </button>
           <p className="text-base text-muted" role="status">
-            {generating ? "Biasanya selesai dalam 20 sampai 40 detik. Jangan tutup halaman ini." : "Memakai 1 kuota generate."}
+            {generating
+              ? "Biasanya selesai dalam 20 sampai 40 detik. Jangan tutup halaman ini."
+              : "Memakai 1 kuota generate. Kalau soal dan jumlah indikatornya sama dengan kisi-kisi sebelumnya, tidak memakai kuota."}
           </p>
         </div>
       </section>
+      ) : (
+        <section aria-labelledby="started-title" className="mt-8 rounded-xl border border-border bg-card p-5 sm:p-8">
+          <h2 id="started-title" className="text-xl font-bold text-foreground">
+            Kisi-kisi baru tidak bisa dibuat
+          </h2>
+          <p className="mt-2 max-w-2xl text-base text-muted" role="status">
+            {KISI_STARTED_MESSAGE}
+          </p>
+          <Link href="/dashboard/kisi-kisi" className="btn-outline mt-5 w-full sm:w-auto">
+            Pilih kuis lain
+          </Link>
+        </section>
+      )}
 
       {history.length > 0 && (
         <section aria-labelledby="history-title" className="mt-8">
           <h2 id="history-title" className="text-xl font-bold text-foreground">
-            Kisi-kisi tersimpan
+            Kisi-kisi yang sudah dibuat
           </h2>
-          <p className="mt-1 text-base text-muted">Unduh lagi kapan saja tanpa memakai kuota.</p>
+          <p className="mt-1 text-base text-muted">Bisa dilihat dan diunduh lagi kapan saja tanpa memakai kuota.</p>
           <ul className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {history.map((item) => (
               <li key={item.id} className="flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">

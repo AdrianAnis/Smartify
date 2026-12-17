@@ -22,6 +22,7 @@ import {
   toAnswerMode,
 } from "@/lib/quiz/labels";
 import { EDITABLE_STATUSES } from "@/lib/quiz/editable";
+import { canCreateKisi } from "@/lib/kisi-kisi/rules";
 import type { QuizDetail, QuizSoal } from "@/lib/quiz/types";
 import { QuizMenu } from "./QuizMenu";
 import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
@@ -60,7 +61,7 @@ function buildQuestionActions(id: string, kuis: QuizDetail): QuizAction[] {
     download: true,
   };
   const withKisi = (actions: QuizAction[]): QuizAction[] =>
-    kuis.total_soal > 0 ? [{ key: "kisi-kisi", actionLabel: "Buat kisi-kisi", href: `/dashboard/kisi-kisi/${id}` }, ...actions] : actions;
+    kuis.total_soal > 0 && canCreateKisi(kuis.status) ? [{ key: "kisi-kisi", actionLabel: "Buat kisi-kisi", href: `/dashboard/kisi-kisi/${id}` }, ...actions] : actions;
 
   if (kuis.mode_jawaban === "kertas") {
     const paperCheck: QuizAction[] = PAPER_CHECK_ENABLED

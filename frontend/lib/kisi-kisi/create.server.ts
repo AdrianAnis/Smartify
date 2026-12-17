@@ -6,6 +6,7 @@ import { loadQuestions } from "@/lib/quiz/questions";
 import type { Kuis } from "@/lib/quiz/quiz-owner";
 import type { ActiveSubscription } from "@/lib/subscription/plans";
 import { runWithGenerationQuota } from "@/lib/subscription/quota.server";
+import { KISI_STARTED_MESSAGE, canCreateKisi } from "./rules";
 import { parseKisiIsi, type KisiFormat } from "./table";
 import { generateKisiKisi } from "./generate";
 
@@ -38,6 +39,7 @@ export interface CreateKisiInput {
 }
 
 export async function ensureKisiReady(kuis: Kuis) {
+  if (!canCreateKisi(kuis.status)) throw new ActionError(KISI_STARTED_MESSAGE, 409);
   const soal = await loadQuestions(kuis.kuis_id);
   if (soal.length === 0) {
     throw new ActionError("Kuis ini belum punya soal, jadi kisi-kisi belum bisa dibuat.", 409);

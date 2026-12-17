@@ -13,6 +13,8 @@ import { usePlanSummary } from "@/lib/subscription/use-plan-summary";
 import { DIFFICULTY_LABELS, QUIZ_TYPE_LABELS } from "@/lib/quiz/labels";
 import { MAX_MATERIAL_PHOTOS } from "@/lib/quiz/material-photos";
 import { PhotoReadError, compressPhoto } from "@/lib/quiz/compress-photo";
+import type { CropRect, Rotation } from "@/lib/quiz/crop";
+import { PhotoCropper } from "@/components/quiz/PhotoCropper";
 
 type QuizType = "pilihan_ganda" | "isian_singkat" | "campuran";
 type Difficulty = "easy" | "medium" | "hard";
@@ -109,6 +111,8 @@ export default function GenerateQuizPage() {
   const [photos, setPhotos] = useState<MaterialPhoto[]>([]);
   const [photoError, setPhotoError] = useState("");
   const [preparingPhotos, setPreparingPhotos] = useState(false);
+  const [cropQueue, setCropQueue] = useState<File[]>([]);
+  const [cropTotal, setCropTotal] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [title, setTitle] = useState("");
   const [quizType, setQuizType] = useState<QuizType>("pilihan_ganda");
@@ -229,7 +233,7 @@ export default function GenerateQuizPage() {
     setFile(selected);
   };
 
-  const selectPhotos = async (selected: FileList | null) => {
+  const selectPhotos = (selected: FileList | null) => {
     setPhotoError("");
     if (!selected || selected.length === 0) return;
     const slots = MAX_MATERIAL_PHOTOS - photos.length;
@@ -239,14 +243,24 @@ export default function GenerateQuizPage() {
     }
     if (picked.length === 0) return;
 
+    setCropTotal(picked.length);
+    setCropQueue(picked);
+  };
+
+  const finishCrop = () => setCropQueue((queue) => queue.slice(1));
+
+  const applyCrop = async (crop: CropRect, rotation: Rotation) => {
+    const current = cropQueue[0];
+    if (!current) return;
     setPreparingPhotos(true);
     try {
-      const compressed = await Promise.all(picked.map(compressPhoto));
-      setPhotos((current) => [...current, ...compressed.map((photo) => ({ file: photo, url: URL.createObjectURL(photo) }))]);
+      const cropped = await compressPhoto(current, crop, rotation);
+      setPhotos((existing) => [...existing, { file: cropped, url: URL.createObjectURL(cropped) }]);
     } catch (err) {
       setPhotoError(err instanceof PhotoReadError ? err.message : "Foto belum bisa diproses. Coba pilih foto lain.");
     } finally {
       setPreparingPhotos(false);
+      finishCrop();
     }
   };
 
@@ -345,7 +359,7 @@ export default function GenerateQuizPage() {
                   checked={materialKind === "photos"}
                   onSelect={() => setMaterialKind("photos")}
                   title="Foto halaman buku"
-                  description={`Foto dari buku cetak, maksimal ${MAX_MATERIAL_PHOTOS} halaman.`}
+                  description={`Foto dari buku cetak, maksimal ${MAX_MATERIAL_PHOTOS} foto.`}
                 />
               </div>
             </fieldset>
@@ -419,10 +433,21 @@ export default function GenerateQuizPage() {
                   tabIndex={-1}
                   aria-hidden="true"
                   onChange={(e) => {
-                    void selectPhotos(e.target.files);
+                    selectPhotos(e.target.files);
                     e.target.value = "";
                   }}
                 />
+                {cropQueue[0] && (
+                  <PhotoCropper
+                    key={cropTotal - cropQueue.length}
+                    file={cropQueue[0]}
+                    position={cropTotal - cropQueue.length + 1}
+                    total={cropTotal}
+                    busy={preparingPhotos}
+                    onApply={applyCrop}
+                    onSkip={finishCrop}
+                  />
+                )}
                 {photos.length > 0 && (
                   <>
                     <p className="mt-5 text-base font-semibold text-foreground">
@@ -469,7 +494,7 @@ export default function GenerateQuizPage() {
                         {preparingPhotos ? "Menyiapkan foto..." : "Pilih foto"}
                       </span>
                       <span id="photo-hint" className="mt-1 text-base text-muted">
-                        Ambil dari kamera atau galeri. Satu halaman per foto.
+                        Ambil dari kamera atau galeri, lalu potong sebelum dipakai. Satu halaman per foto.
                       </span>
                     </button>
                   ) : (
