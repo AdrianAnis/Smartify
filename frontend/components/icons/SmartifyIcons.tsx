@@ -6,6 +6,7 @@ export type IconComponent = ComponentType<IconProps>;
 export {
   ChartColumnIcon as IconResult,
   CheckIcon as IconCheck,
+  CirclePlayIcon as IconTutorial,
   CreditCardIcon as IconBilling,
   EllipsisIcon as IconMore,
   FileCheckIcon as IconPaperCheck,

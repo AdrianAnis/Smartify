@@ -4,6 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { LoadError } from "@/components/ui/LoadError";
+import { AccountAccess } from "@/components/pengaturan/AccountAccess";
+import { WhatsAppSupportLink } from "@/components/support/WhatsAppSupportLink";
 
 interface ProfileForm {
   nama: string;
@@ -252,10 +254,6 @@ export default function SettingsPage() {
               />
             </div>
 
-            <p className="mt-6 text-base text-muted">
-              Untuk mengganti kata sandi, keluar dulu lalu pilih &ldquo;Lupa password?&rdquo; di halaman masuk.
-            </p>
-
             {saveError && (
               <p role="alert" className="mt-6 rounded-md border border-danger-border bg-danger-subtle px-4 py-3 text-base text-danger-text">
                 {saveError}
@@ -274,6 +272,8 @@ export default function SettingsPage() {
         )}
       </section>
 
+      {loadState.status === "ready" && <AccountAccess email={form.email} />}
+
       <section aria-labelledby="plan-settings-title" className="mt-6 flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div>
           <h2 id="plan-settings-title" className="text-xl font-bold text-foreground">
@@ -284,6 +284,18 @@ export default function SettingsPage() {
         <Link href="/dashboard/billing" className="btn-outline w-full shrink-0 sm:w-auto">
           Buka paket dan tagihan
         </Link>
+      </section>
+
+      <section aria-labelledby="support-title" className="mt-6 flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div>
+          <h2 id="support-title" className="text-xl font-bold text-foreground">
+            Butuh bantuan
+          </h2>
+          <p className="mt-1 text-base text-muted">Kendala akun, pembayaran, atau fitur? Tim Smartify menjawab lewat WhatsApp.</p>
+        </div>
+        <WhatsAppSupportLink message="Halo Smartify, saya butuh bantuan tentang: " className="btn-outline w-full shrink-0 sm:w-auto">
+          Hubungi lewat WhatsApp
+        </WhatsAppSupportLink>
       </section>
     </div>
   );

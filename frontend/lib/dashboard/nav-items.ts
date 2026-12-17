@@ -7,6 +7,7 @@ import {
   IconQuizzes,
   IconRemedial,
   IconSettings,
+  IconTutorial,
   type IconComponent,
 } from "@/components/icons/SmartifyIcons";
 import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
@@ -43,6 +44,10 @@ export const NAV_GROUPS: NavGroup[] = [
         ? [{ name: "Pemeriksaan kertas", href: "/dashboard/pemeriksaan-kertas", icon: IconPaperCheck, exact: false }]
         : []),
     ],
+  },
+  {
+    label: "Bantuan",
+    items: [{ name: "Tutorial", href: "/dashboard/tutorial", icon: IconTutorial, exact: false }],
   },
   {
     label: "Akun",
