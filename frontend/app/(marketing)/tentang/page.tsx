@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Tentang Smartify dan roadmapnya",
   description:
-    "Smartify dimulai dari kuis untuk guru SMA dan menuju satu platform belajar mengajar. Lihat visi dan fitur yang sedang disiapkan.",
+    "Smartify dimulai dari kuis untuk guru SMA/SMK/MA sederajat dan menuju satu platform belajar mengajar. Lihat visi dan fitur yang sedang disiapkan.",
   path: "/tentang",
   image: "tentang",
 });
@@ -36,11 +36,11 @@ const roadmap: Phase[] = [
     items: [
       {
         title: "Kelas AI",
-        text: "Kamu memilih materi, Smartify menyiapkan penjelasannya. Bahasa dan contohnya disesuaikan dengan kemampuan tiap siswa, jadi yang cepat paham bisa terus maju dan yang butuh bantuan tetap bisa mengikuti.",
+        text: "Guru memilih materi, Smartify menyiapkan penjelasannya. Bahasa dan contohnya disesuaikan dengan kemampuan tiap siswa, jadi yang cepat paham bisa terus maju dan yang butuh bantuan tetap bisa mengikuti.",
       },
       {
         title: "Deteksi jawaban kertas",
-        text: "Foto lembar jawaban siswa. Smartify membaca tulisan tangannya dan menyiapkan hasil koreksi. Nilai akhirnya tetap kamu yang menentukan.",
+        text: "Foto lembar jawaban siswa. Smartify membaca tulisan tangannya dan menyiapkan hasil koreksi. Nilai akhirnya tetap guru yang menentukan.",
       },
     ],
   },
@@ -65,7 +65,7 @@ const roadmap: Phase[] = [
 ];
 
 const principles: TitledText[] = [
-  { title: "Guru yang memutuskan", text: "Soal selalu kamu periksa sebelum sampai ke siswa." },
+  { title: "Guru yang memutuskan", text: "Setiap soal diperiksa guru sebelum sampai ke siswa." },
   { title: "Siswa tidak dibebani", text: "Ikut kuis cukup dengan mengisi nama." },
   { title: "Bicara apa adanya", text: "Hasil otomatis bisa keliru, dan kami mengatakannya." },
 ];
@@ -76,7 +76,7 @@ export default function AboutPage() {
       <PageHero
         title="Satu tempat untuk"
         accent="mengajar dan belajar"
-        description="Smartify dimulai dari kuis untuk guru SMA. Tujuan akhirnya membantu seluruh proses belajar mengajar, dari sisi guru maupun siswa."
+        description="Smartify dimulai dari kuis untuk guru SMA/SMK/MA sederajat. Tujuan akhirnya membantu seluruh proses belajar mengajar, dari sisi guru maupun siswa."
       >
         <ButtonLink href="#roadmap">Lihat roadmap</ButtonLink>
       </PageHero>
@@ -135,12 +135,12 @@ export default function AboutPage() {
         </ol>
       </section>
 
-      <section className="site-section site-wrap" aria-labelledby="pegangan">
-        <SectionHeading id="pegangan" title="Yang kami" accent="pegang" className="mb-10" />
+      <section className="site-section site-wrap" aria-labelledby="prinsip">
+        <SectionHeading id="prinsip" title="Prinsip" accent="kerja kami" className="mb-10" />
         <TextColumns items={principles} />
       </section>
 
-      <CtaBand title="Mulai dari satu kuis di kelasmu." text="Buat akun tanpa biaya, pilih paketnya belakangan." />
+      <CtaBand title="Mulai dari satu kuis di satu kelas." text="Buat akun tanpa biaya, pilih paketnya belakangan." />
     </>
   );
 }

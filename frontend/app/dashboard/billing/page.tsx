@@ -156,7 +156,7 @@ export default function BillingPage() {
       : 0;
 
   const summary = !data
-    ? "Lihat paket aktif, sisa kuota, dan riwayat pembayaranmu."
+    ? "Lihat paket aktif, sisa kuota, dan riwayat pembayaran."
     : plan && data.expiredAt
       ? `Paket ${plan.name} berlaku sampai ${formatEndsAt(new Date(data.expiredAt))}.`
       : "Belum ada paket aktif. Kuis dan hasil yang sudah ada tetap bisa dibuka kapan saja.";

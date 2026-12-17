@@ -66,7 +66,7 @@ export default function PricingPage() {
       <PageHero
         title="Pilih masa pakainya,"
         accent="bayar sekali"
-        description="Paket dibutuhkan saat kamu ingin membuat soal, dan tidak diperpanjang otomatis."
+        description="Paket dibutuhkan saat guru ingin membuat soal, dan tidak diperpanjang otomatis."
       />
 
       <section className="site-wrap pt-14" aria-labelledby="pilih-paket">

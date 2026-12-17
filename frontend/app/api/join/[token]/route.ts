@@ -126,7 +126,7 @@ export async function POST(
     if (!limit.allowed) return tooManyRequests(limit.retryAfter);
     if ((participantCount ?? 0) >= MAX_PARTICIPANTS) {
       return NextResponse.json(
-        { error: "Ruang tunggu sudah penuh. Hubungi guru kamu." },
+        { error: "Ruang tunggu sudah penuh. Hubungi guru." },
         { status: 409 },
       );
     }
@@ -150,7 +150,7 @@ export async function POST(
 
     if (typeof kuis.parent_kuis_id === "number" && !(await isOnRoster(sesi.kuis_id, nama))) {
       return NextResponse.json(
-        { error: "Nama kamu tidak ada di daftar kuis remedial ini. Hubungi guru." },
+        { error: "Nama tidak ada di daftar kuis remedial ini. Hubungi guru." },
         { status: 403 },
       );
     }

@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Fitur",
   description:
-    "Buat soal dari PDF, siapkan remedial, baca nilai per topik, dan beri penjelasan ke siswa. Lihat fitur Smartify untuk guru SMA.",
+    "Buat soal dari PDF, siapkan remedial, baca nilai per topik, dan beri penjelasan ke siswa. Lihat fitur Smartify untuk guru SMA/SMK/MA sederajat.",
   path: "/fitur",
 });
 
@@ -62,7 +62,7 @@ export default function FeaturesPage() {
         <TextColumns items={extras} />
       </section>
 
-      <CtaBand title="Coba dengan satu bab yang sedang kamu ajarkan." text="Buat akun tanpa biaya, pilih paketnya belakangan." />
+      <CtaBand title="Coba dengan satu bab yang sedang diajarkan." text="Buat akun tanpa biaya, pilih paketnya belakangan." />
     </>
   );
 }

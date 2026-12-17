@@ -52,7 +52,7 @@ export default function MyQuizzesPage() {
         <div>
           <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">Kuis saya</h1>
           <p className="mt-2 text-base text-muted">
-            {quizzes.length > 0 ? `${quizzes.length} kuis tersimpan. Pilih kuis untuk melihat soal atau hasilnya.` : "Semua kuis yang kamu buat ada di sini."}
+            {quizzes.length > 0 ? `${quizzes.length} kuis tersimpan. Pilih kuis untuk melihat soal atau hasilnya.` : "Semua kuis yang dibuat guru ada di sini."}
           </p>
         </div>
         <Link href="/generate" className="btn-primary w-full sm:w-auto">

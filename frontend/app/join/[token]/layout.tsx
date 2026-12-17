@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Kamu diundang mengerjakan kuis",
-  description: "Buka tautan ini, isi namamu, lalu mulai mengerjakan. Tidak perlu membuat akun.",
+  title: "Undangan mengerjakan kuis",
+  description: "Buka tautan ini, isi nama, lalu mulai mengerjakan. Tidak perlu membuat akun.",
   image: "kuis",
 });
 

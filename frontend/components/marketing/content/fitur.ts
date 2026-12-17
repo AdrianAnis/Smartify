@@ -25,17 +25,17 @@ export const featurePages: FeaturePage[] = [
   {
     slug: "buat-soal",
     name: "Buat soal",
-    title: "Ubah materi SMA",
+    title: "Ubah materi ajar",
     accent: "jadi soal siap pakai",
     description:
-      "Unggah PDF atau foto halaman buku. Soal, kunci, dan penjelasannya disusun, kamu tinggal memeriksa.",
+      "Unggah PDF atau foto halaman buku. Soal, kunci, dan penjelasannya disusun, guru tinggal memeriksa.",
     metaDescription:
-      "Buat soal pilihan ganda dan isian singkat untuk SMA dari PDF atau foto halaman buku, lengkap dengan kunci jawaban dan penjelasan yang bisa diedit guru.",
-    benefitsTitle: "Yang sudah disiapkan untukmu",
+      "Buat soal pilihan ganda dan isian singkat untuk SMA/SMK/MA sederajat dari PDF atau foto halaman buku, lengkap dengan kunci jawaban dan penjelasan yang bisa diedit guru.",
+    benefitsTitle: "Yang sudah disiapkan untuk guru",
     benefits: [
       {
-        title: "Soal diambil dari materimu",
-        text: "Bahasannya sama dengan yang kamu ajarkan di kelas.",
+        title: "Soal diambil dari materi guru",
+        text: "Bahasannya sama dengan yang diajarkan di kelas.",
       },
       {
         title: "Kunci dan penjelasan ikut dibuat",
@@ -46,11 +46,11 @@ export const featurePages: FeaturePage[] = [
         text: "Termasuk jenis soal, durasi, dan nilai lulus.",
       },
     ],
-    controlTitle: "Soal tidak sampai ke siswa sebelum kamu setuju",
+    controlTitle: "Soal tidak sampai ke siswa sebelum guru setuju",
     control: [
       "Ubah kalimat soal, pilihan jawaban, kunci, dan penjelasan.",
-      "Hapus soal yang tidak sesuai dengan kelasmu.",
-      "Siswa baru bisa masuk setelah kamu membagikan kuisnya.",
+      "Hapus soal yang tidak sesuai dengan kelas.",
+      "Siswa baru bisa masuk setelah guru membagikan kuisnya.",
     ],
     faqs: [
       {
@@ -69,7 +69,7 @@ export const featurePages: FeaturePage[] = [
     ],
     cta: {
       title: "Punya PDF materi untuk besok? Jadikan soal hari ini.",
-      text: "Daftar tidak dipungut biaya. Paket dipilih saat kamu siap membuat soal.",
+      text: "Daftar tidak dipungut biaya. Paket dipilih saat guru siap membuat soal.",
     },
   },
   {
@@ -97,7 +97,7 @@ export const featurePages: FeaturePage[] = [
         text: "Dibagikan dan dinilai seperti kuis biasa.",
       },
     ],
-    controlTitle: "Kamu yang menentukan siapa ikut dan apa yang diuji",
+    controlTitle: "Guru yang menentukan siapa ikut dan apa yang diuji",
     control: [
       "Tandai sendiri siswa yang perlu ikut, termasuk yang nilainya sudah lulus.",
       "Lihat materi yang sering salah sebelum soal dibuat.",
@@ -107,11 +107,11 @@ export const featurePages: FeaturePage[] = [
       {
         question: "Apakah setiap siswa mendapat soal yang berbeda?",
         answer:
-          "Tidak. Satu kuis remedial dibuat untuk kelompok siswa yang kamu pilih, dengan soal dari materi yang paling lemah di kelompok itu.",
+          "Tidak. Satu kuis remedial dibuat untuk kelompok siswa yang dipilih guru, dengan soal dari materi yang paling lemah di kelompok itu.",
       },
       {
         question: "Paket apa yang bisa membuat soal remedial?",
-        answer: "Paket Pro dan Enterprise. Di paket Starter, kamu tetap bisa melihat siapa yang belum lulus.",
+        answer: "Paket Pro dan Enterprise. Di paket Starter, guru tetap bisa melihat siapa yang belum lulus.",
       },
       {
         question: "Kapan remedial bisa dibuat?",
@@ -147,7 +147,7 @@ export const featurePages: FeaturePage[] = [
         text: "Lihat per nomor untuk tahu mana yang perlu dibahas.",
       },
     ],
-    controlTitle: "Angkanya dari sistem, keputusannya dari kamu",
+    controlTitle: "Angkanya dari sistem, keputusannya dari guru",
     control: [
       "Tentukan sendiri KKM untuk setiap kuis.",
       "Lihat jawaban sampai ke nomor soal, bukan hanya nilai akhir.",
@@ -157,7 +157,7 @@ export const featurePages: FeaturePage[] = [
       {
         question: "Apa itu KKM?",
         answer:
-          "KKM adalah kriteria ketuntasan minimal, yaitu nilai paling rendah agar siswa dianggap lulus. Kamu mengisinya sendiri saat membuat kuis.",
+          "KKM adalah kriteria ketuntasan minimal, yaitu nilai paling rendah agar siswa dianggap lulus. Guru mengisinya sendiri saat membuat kuis.",
       },
       {
         question: "Format apa saja yang bisa diunduh?",
@@ -197,10 +197,10 @@ export const featurePages: FeaturePage[] = [
         text: "Siswa hanya melihat hasilnya sendiri.",
       },
     ],
-    controlTitle: "Penjelasannya sudah kamu baca lebih dulu",
+    controlTitle: "Penjelasannya sudah dibaca guru lebih dulu",
     control: [
-      "Penjelasan bisa diedit saat kamu memeriksa soal.",
-      "Pembahasan tidak terbuka sebelum kuis kamu akhiri.",
+      "Penjelasan bisa diedit saat guru memeriksa soal.",
+      "Pembahasan tidak terbuka sebelum guru mengakhiri kuis.",
       "Siswa yang belum selesai tidak bisa melihat kunci dari temannya.",
     ],
     faqs: [
@@ -213,12 +213,12 @@ export const featurePages: FeaturePage[] = [
         answer: "Kunci dan penjelasan baru dikirim ke HP siswa setelah guru mengakhiri kuis.",
       },
       {
-        question: "Bisakah penjelasannya saya ubah?",
+        question: "Bisakah penjelasannya diubah guru?",
         answer: "Bisa. Buka soal saat pemeriksaan, lalu ubah bagian penjelasan sebelum kuis dibagikan.",
       },
     ],
     cta: {
-      title: "Bagikan kuis pertamamu ke satu kelas.",
+      title: "Bagikan kuis pertama ke satu kelas.",
       text: "Siswa cukup membuka tautan, tanpa membuat akun.",
     },
   },

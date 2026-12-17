@@ -180,7 +180,7 @@ export default function SettingsPage() {
   return (
     <div>
       <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">Pengaturan</h1>
-      <p className="mt-2 text-base text-muted">Data diri ini membantu Smartify menyesuaikan soal dengan kelas yang kamu ajar.</p>
+      <p className="mt-2 text-base text-muted">Data diri ini membantu Smartify menyesuaikan soal dengan kelas yang diajar.</p>
 
       <section aria-labelledby="profile-title" className="mt-8 rounded-xl border border-border bg-card p-5 sm:p-8">
         <h2 id="profile-title" className="text-xl font-bold text-foreground">

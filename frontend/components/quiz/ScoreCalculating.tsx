@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
 
-const MESSAGES = ["Memeriksa jawabanmu", "Menghitung skor", "Hampir selesai"];
+const MESSAGES = ["Memeriksa jawaban", "Menghitung skor", "Hampir selesai"];
 const RING_LENGTH = 440;
 const FLICKER_MS = 70;
 
@@ -51,7 +51,7 @@ export function ScoreCalculating({ durationMs }: { durationMs: number }) {
         </p>
       </div>
       <div>
-        <p className="text-2xl font-bold">Menghitung nilaimu</p>
+        <p className="text-2xl font-bold">Menghitung nilai</p>
         <p className="mt-2 text-base text-white/85">{MESSAGES[messageIndex]}</p>
       </div>
     </main>

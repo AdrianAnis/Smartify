@@ -99,7 +99,7 @@ export function SetupStep({ quizId, soal, detail, onSaved }: SetupStepProps) {
             <p className="mt-1 text-base text-muted">
               {locked
                 ? "Lembar sudah mulai diperiksa, jadi pilihan soal tidak bisa diubah."
-                : "Hapus centang soal yang kamu nilai sendiri, misalnya soal uraian."}
+                : "Hapus centang soal yang dinilai sendiri, misalnya soal uraian."}
             </p>
           </div>
           {!locked && (

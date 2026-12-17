@@ -59,7 +59,7 @@ export default function JoinPage({
 
         setKuisInfo(data);
         if (new URLSearchParams(window.location.search).get("kicked") === "1") {
-          setNotice("Kamu dikeluarkan dari ruang tunggu oleh guru. Isi nama lagi jika ingin bergabung kembali.");
+          setNotice("Guru mengeluarkan peserta dari ruang tunggu. Isi nama lagi jika ingin bergabung kembali.");
         }
       } catch {
         setError("Tidak dapat memuat informasi kuis.");
@@ -115,7 +115,7 @@ export default function JoinPage({
   if (error && !kuisInfo) {
     return (
       <AuthLayout showcase showcaseCopy={STUDENT_SHOWCASE_COPY} formTitle="Tidak bisa bergabung" formDescription={error}>
-        <p className="text-sm text-muted">Minta gurumu mengirim tautan atau kode QR yang baru.</p>
+        <p className="text-sm text-muted">Minta guru mengirim tautan atau kode QR yang baru.</p>
       </AuthLayout>
     );
   }
@@ -125,14 +125,14 @@ export default function JoinPage({
       showcase
       showcaseCopy={STUDENT_SHOWCASE_COPY}
       formTitle={kuisInfo?.judul}
-      formDescription="Tulis namamu, lalu tunggu guru memulai kuis."
+      formDescription="Tulis nama, lalu tunggu guru memulai kuis."
     >
       {kuisInfo && <QuizFacts totalSoal={kuisInfo.totalSoal} durasiMenit={kuisInfo.durasiMenit} />}
 
       <form onSubmit={handleJoin} className="mt-6 space-y-4">
         <div>
           <label htmlFor="nama" className="block text-sm font-medium text-label">
-            Nama kamu
+            Nama
           </label>
           <input
             id="nama"

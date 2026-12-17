@@ -5,9 +5,9 @@ import { ButtonLink, CtaBand, PageHero, ScreenRow } from "@/components/marketing
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Untuk guru SMA",
+  title: "Untuk guru SMA/SMK/MA",
   description:
-    "Pemakaian Smartify untuk ulangan harian, remedial, dan UTS di SMA. Siapkan soal dari materi sendiri dan baca nilainya tanpa koreksi manual.",
+    "Pemakaian Smartify untuk ulangan harian, remedial, dan UTS di SMA/SMK/MA sederajat. Siapkan soal dari materi sendiri dan baca nilainya tanpa koreksi manual.",
   path: "/untuk-guru",
 });
 
@@ -38,7 +38,7 @@ export default function ForTeachersPage() {
       <PageHero
         title="Waktu koreksi,"
         accent="kembalikan untuk mengajar"
-        description="Tiga keadaan yang biasa dihadapi guru SMA, dan cara Smartify membantu."
+        description="Tiga keadaan yang biasa dihadapi guru SMA/SMK/MA, dan cara Smartify membantu."
       >
         <ButtonLink href={REGISTER.href}>{REGISTER.label}</ButtonLink>
       </PageHero>

@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Artikel",
   description:
-    "Tips praktis untuk guru SMA tentang menyusun soal, menjalankan remedial, dan membaca hasil ulangan. Singkat dan bisa langsung dipakai.",
+    "Tips praktis untuk guru SMA/SMK/MA sederajat tentang menyusun soal, menjalankan remedial, dan membaca hasil ulangan. Singkat dan bisa langsung dipakai.",
   path: "/artikel",
 });
 

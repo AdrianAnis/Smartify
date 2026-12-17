@@ -117,7 +117,7 @@ export async function confirmAksi(
 ): Promise<AsistenAksi> {
   const aksi = await findAksi(userId, publicId);
   if (!planHasFeature(subscription.plan, featureFor(aksi.jenis))) {
-    throw new ActionError("Paket kamu belum mendukung tindakan ini.", 403, "SUBSCRIPTION_LIMIT");
+    throw new ActionError("Paket yang aktif belum mendukung tindakan ini.", 403, "SUBSCRIPTION_LIMIT");
   }
   if (aksi.status === "menunggu" && Date.now() - new Date(aksi.dibuat_at).getTime() > AKSI_TTL_MS) {
     await claim(aksi.aksi_id, "menunggu", "dibatalkan");

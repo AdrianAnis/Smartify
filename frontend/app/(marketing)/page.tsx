@@ -19,7 +19,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const facts: { glyph: GlyphName; title: string; text: string }[] = [
-  { glyph: "berkas", title: "PDF atau foto buku", text: "Pakai materi yang sudah kamu punya." },
+  { glyph: "berkas", title: "PDF atau foto buku", text: "Pakai materi ajar yang sudah dimiliki guru." },
   { glyph: "hp", title: "Siswa tanpa akun", text: "Buka tautan, isi nama, kerjakan." },
   { glyph: "qris", title: "Bayar lewat QRIS", text: "Tanpa perpanjangan otomatis." },
 ];
@@ -27,7 +27,7 @@ const facts: { glyph: GlyphName; title: string; text: string }[] = [
 const steps: { screen: Screen; title: string; text: string }[] = [
   { screen: screens.upload, title: "Unggah materi", text: "Pilih PDF bab yang akan diujikan, lalu tentukan jumlah dan jenis soalnya." },
   { screen: screens.questions, title: "Periksa soalnya", text: "Kunci dan penjelasan sudah terisi. Ubah atau hapus yang kurang pas." },
-  { screen: screens.studentQuestion, title: "Bagikan ke kelas", text: "Siswa mengerjakan dari HP. Kalau ada yang pindah tab, kamu bisa melihat catatannya." },
+  { screen: screens.studentQuestion, title: "Bagikan ke kelas", text: "Siswa mengerjakan dari HP. Siswa yang pindah tab tercatat, dan guru bisa melihatnya." },
   { screen: screens.remedial, title: "Siapkan remedial", text: "Siswa di bawah KKM, nilai minimal untuk lulus, sudah dicentang. Tinggal buat soal barunya." },
 ];
 
@@ -66,8 +66,8 @@ export default function HomePage() {
         <div className="site-wrap text-center">
           <h1 className="mx-auto max-w-3xl">Dari materi ajar jadi soal dalam hitungan menit</h1>
           <p className="mx-auto mt-6 max-w-xl text-lg text-blue-100">
-            Asisten kuis untuk guru SMA. Soal disusun dari PDF materimu, siswa mengerjakan dari HP, nilainya terkumpul
-            sendiri.
+            Asisten kuis untuk guru SMA/SMK/MA sederajat. Soal disusun dari PDF materi ajar, siswa mengerjakan dari HP,
+            nilainya terkumpul sendiri.
           </p>
           <ButtonLink href={REGISTER.href} variant="white" className="mt-9">
             {REGISTER.label}

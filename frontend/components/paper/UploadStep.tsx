@@ -140,7 +140,7 @@ export function UploadStep({ detail, quota, onChange, onEditSetup }: UploadStepP
           ))}
         </select>
         <p id="lembar-siswa-hint" className="mt-2 text-base text-muted">
-          Jika belum tahu, Smartify membaca nama di kertas dan kamu memastikannya di langkah tinjau.
+          Jika belum tahu, Smartify membaca nama di kertas, lalu guru memastikannya di langkah tinjau.
         </p>
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -272,7 +272,7 @@ export function UploadStep({ detail, quota, onChange, onEditSetup }: UploadStepP
           >
             {processing ? "Memulai pemeriksaan..." : `Periksa ${pending.length} lembar`}
           </button>
-          <p className="mt-2 text-base text-muted">Pemeriksaan berjalan di latar. Kamu boleh menutup halaman ini.</p>
+          <p className="mt-2 text-base text-muted">Pemeriksaan berjalan di latar. Halaman ini boleh ditutup.</p>
         </div>
       </section>
 

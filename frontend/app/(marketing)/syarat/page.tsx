@@ -13,7 +13,7 @@ const sections: LegalSection[] = [
   {
     title: "Akun guru",
     items: [
-      "Isi data yang benar saat mendaftar dan jaga kata sandimu.",
+      "Isi data yang benar saat mendaftar dan jaga kerahasiaan kata sandi.",
       "Satu akun dipakai oleh satu guru. Untuk banyak guru, tersedia paket Enterprise.",
       "Aktivitas di dalam akun menjadi tanggung jawab pemiliknya.",
     ],
@@ -21,7 +21,7 @@ const sections: LegalSection[] = [
   {
     title: "Materi yang diunggah",
     paragraphs: [
-      "Unggah materi yang memang boleh kamu pakai, misalnya bahan ajar buatan sendiri atau buku yang izinnya dimiliki sekolah.",
+      "Unggah materi yang memang boleh dipakai guru, misalnya bahan ajar buatan sendiri atau buku yang izinnya dimiliki sekolah.",
       "Jangan mengunggah materi yang melanggar hukum atau memuat data pribadi siswa.",
     ],
     needsReview: "Ketentuan hak cipta atas materi yang diunggah dan soal yang dihasilkan.",

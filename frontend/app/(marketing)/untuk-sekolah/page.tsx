@@ -33,7 +33,7 @@ export default function ForSchoolsPage() {
       <PageHero
         title="Satu sekolah,"
         accent="satu cara menyiapkan kuis"
-        description="Paket Enterprise untuk SMA yang ingin beberapa guru memakai Smartify sekaligus."
+        description="Paket Enterprise untuk SMA/SMK/MA sederajat yang ingin beberapa guru memakai Smartify sekaligus."
       >
         <ButtonLink href="#hubungi">Ceritakan kebutuhan sekolah</ButtonLink>
       </PageHero>

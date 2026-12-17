@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
       footer={
         sent ? undefined : (
           <>
-            Ingat password kamu? <AuthTextLink href="/auth/login">Masuk</AuthTextLink>
+            Sudah ingat password? <AuthTextLink href="/auth/login">Masuk</AuthTextLink>
           </>
         )
       }
@@ -82,7 +82,7 @@ export default function ForgotPasswordPage() {
             <MailIcon className="h-6 w-6" aria-hidden="true" />
           </span>
           <h1 className="mt-5 text-[26px] font-bold leading-tight tracking-[-0.02em] text-foreground">
-            Periksa email kamu
+            Periksa email masuk
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-muted">
             Jika alamat ini terhubung dengan akun Smartify, email berisi tautan atur ulang password sudah dikirim.
@@ -91,7 +91,7 @@ export default function ForgotPasswordPage() {
           </p>
           <p className="mt-4 rounded-md border border-border bg-soft px-4 py-3 text-sm leading-relaxed text-muted">
             Tidak melihat email? Periksa folder spam atau promosi. Tautan biasanya berlaku satu jam demi keamanan
-            akun kamu.
+            akun.
           </p>
           <Link href="/auth/login" className="btn-primary mt-6 w-full">
             Kembali ke halaman masuk

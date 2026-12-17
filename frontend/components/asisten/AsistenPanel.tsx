@@ -38,7 +38,7 @@ export function AsistenPanel({ kuisId, onNavigate }: AsistenPanelProps) {
         <p className="mt-2 text-base leading-7 text-foreground">{FEATURE_PITCH.asisten}</p>
         {plan.status === "error" && (
           <p className="mt-2 text-base text-muted">
-            Paket kamu belum bisa diperiksa. Muat ulang halaman jika kamu sudah berlangganan Pro.
+            Status paket belum bisa diperiksa. Muat ulang halaman jika sudah berlangganan Pro.
           </p>
         )}
         <Link href="/payment/checkout?paket=pro" onClick={onNavigate} className="btn-primary mt-5 w-full">

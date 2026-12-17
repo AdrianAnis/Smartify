@@ -172,7 +172,7 @@ export default function StudentQuizResultPage({
                   </g>
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <p className="text-base text-white/85">Nilai Kamu</p>
+                  <p className="text-base text-white/85">Nilai</p>
                   <p className="animate-[score-pop_500ms_ease-out_1800ms_backwards] text-7xl font-bold leading-none tabular-nums tracking-tight motion-reduce:animate-none sm:text-8xl">
                     {displayScore}
                   </p>
@@ -180,12 +180,12 @@ export default function StudentQuizResultPage({
               </div>
             </div>
             <h1 className="mt-5 animate-[rise-in_600ms_ease-out_1900ms_backwards] break-words text-2xl font-bold leading-tight motion-reduce:animate-none sm:text-3xl">
-              {isLulus ? `Selamat ${result.nama}, kamu lulus!` : `${result.nama}, kamu perlu remedial`}
+              {isLulus ? `Selamat ${result.nama}, lulus!` : `${result.nama}, perlu remedial`}
             </h1>
             <p className="mt-2 max-w-md animate-[rise-in_600ms_ease-out_2100ms_backwards] text-balance text-base text-white/85 motion-reduce:animate-none">
               {isLulus
-                ? "Nilaimu sudah mencapai batas lulus. Pertahankan semangat belajarmu ya."
-                : "Belum mencapai batas lulus. Pelajari pembahasannya, gurumu akan memberi arahan."}
+                ? "Nilai sudah mencapai batas lulus. Pertahankan semangat belajar."
+                : "Belum mencapai batas lulus. Pelajari pembahasannya, guru akan memberi arahan."}
             </p>
           </section>
 

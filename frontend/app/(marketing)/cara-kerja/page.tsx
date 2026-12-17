@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Cara kerja",
   description:
-    "Lima langkah memakai Smartify: unggah materi, atur soal, periksa, bagikan, dan baca nilai. Termasuk apa yang terjadi pada file materimu.",
+    "Lima langkah memakai Smartify: unggah materi, atur soal, periksa, bagikan, dan baca nilai. Termasuk apa yang terjadi pada file materi ajar.",
   path: "/cara-kerja",
 });
 
@@ -48,11 +48,11 @@ const materialFacts = [
   },
   {
     title: "File aslinya tidak kami simpan",
-    text: "Yang tercatat hanya nama dan ukuran file, soalnya, dan gambar yang kamu pilih untuk soal.",
+    text: "Yang tercatat hanya nama dan ukuran file, soalnya, dan gambar yang dipilih guru untuk soal.",
   },
   {
-    title: "Soalnya bisa kamu hapus",
-    text: "Soal dan kuis ada di akunmu, dan kamu yang mengaturnya.",
+    title: "Soalnya bisa dihapus guru",
+    text: "Soal dan kuis tersimpan di akun guru, dan guru yang mengaturnya.",
   },
 ];
 

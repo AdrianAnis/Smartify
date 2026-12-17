@@ -50,7 +50,7 @@ const TEACHER_COPY: ShowcaseCopy = {
 
 export const STUDENT_SHOWCASE_COPY: ShowcaseCopy = {
   headline: ["Siap mengerjakan?", "Tenang, fokus, jawab."],
-  description: "Tunggu gurumu memulai, lalu jawab soalnya. Tidak perlu membuat akun.",
+  description: "Tunggu guru memulai, lalu jawab soalnya. Tidak perlu membuat akun.",
 };
 
 export function AuthShowcase({ copy = TEACHER_COPY }: { copy?: ShowcaseCopy }) {

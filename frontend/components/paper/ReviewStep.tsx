@@ -66,7 +66,7 @@ export function ReviewStep({ detail, onChange, onAddSheets }: ReviewStepProps) {
             Smartify sedang membaca lembar jawaban
           </h2>
           <p className="mt-1 text-base text-foreground" role="status">
-            {done} dari {sheets.length} lembar selesai. Halaman ini diperbarui sendiri, kamu juga boleh menutupnya dan kembali nanti dari
+            {done} dari {sheets.length} lembar selesai. Halaman ini diperbarui sendiri, jadi boleh ditutup dan dibuka lagi nanti dari
             Beranda.
           </p>
           <div

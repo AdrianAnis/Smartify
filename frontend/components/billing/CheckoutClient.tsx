@@ -112,11 +112,11 @@ function OrderSummary({ preview }: { preview: Preview }) {
 
       {preview.kind === "upgrade" && oldTier && (
         <p role="note" className="mt-4 rounded-md border border-primary bg-primary-tint/40 px-4 py-3 text-base text-foreground">
-          Sisa masa paket {oldTier} kamu akan diganti dengan paket {newTier} ini.
+          Sisa masa paket {oldTier} akan diganti dengan paket {newTier} ini.
         </p>
       )}
       {startsLater && (
-        <p className="mt-4 text-base text-muted">Paket ini mulai setelah paket kamu yang sekarang berakhir, jadi tidak ada hari yang terbuang.</p>
+        <p className="mt-4 text-base text-muted">Paket ini mulai setelah paket yang sekarang berakhir, jadi tidak ada hari yang terbuang.</p>
       )}
 
       <Link href="/dashboard/billing" className="btn-outline mt-4 w-full">
@@ -161,14 +161,14 @@ function QrPanel({
           <div className="mx-auto mt-4 w-full max-w-[280px] rounded-xl bg-white p-3">
             <QRCodeSVG value={transaction.qrString} size={256} level="M" title="Kode QRIS pembayaran" className="h-auto w-full" />
           </div>
-          <p className="mt-4 text-base text-foreground">Scan dengan aplikasi bank atau e-wallet kamu.</p>
+          <p className="mt-4 text-base text-foreground">Scan dengan aplikasi bank atau e-wallet.</p>
           {remainingMs !== null && (
             <p className="mt-2 text-base text-muted">
               Berlaku <span className="font-semibold tabular-nums text-foreground">{formatCountdown(remainingMs)}</span> lagi
             </p>
           )}
           <p role="status" className="mt-2 text-base text-muted">
-            Halaman ini otomatis berubah setelah pembayaranmu masuk.
+            Halaman ini otomatis berubah setelah pembayaran masuk.
           </p>
           <button type="button" onClick={onRefresh} disabled={busy} className="btn-outline mt-4 w-full">
             Saya sudah bayar, cek status

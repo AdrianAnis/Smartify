@@ -196,7 +196,7 @@ export default function StudentWaitingPage({
           {quizInfo.totalSoal} soal, {quizInfo.durasiMenit} menit
         </p>
         <h1 className="mt-2 break-words text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-5xl">
-          {nama ? `Kamu sudah masuk, ${nama}!` : "Kamu sudah masuk!"}
+          {nama ? `Berhasil masuk, ${nama}!` : "Berhasil masuk!"}
         </h1>
         <p role="status" className="mt-4 flex items-center gap-2 text-base font-semibold">
           <Loader2 className="h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -211,7 +211,7 @@ export default function StudentWaitingPage({
 
       <p className="flex items-start gap-3 rounded-xl bg-card p-4 text-sm text-foreground">
         <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-        Jangan pindah tab atau membuka aplikasi lain. Pada pelanggaran ke-{MAX_TAB_VIOLATIONS}, jawabanmu langsung dikumpulkan.
+        Jangan pindah tab atau membuka aplikasi lain. Pada pelanggaran ke-{MAX_TAB_VIOLATIONS}, jawaban langsung dikumpulkan.
       </p>
     </Lobby>
   );

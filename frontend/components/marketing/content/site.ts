@@ -67,7 +67,7 @@ export const footerGroups: FooterGroup[] = [
     links: [
       { href: "/artikel", label: "Artikel" },
       { href: "/bantuan", label: "Bantuan" },
-      { href: "/untuk-guru", label: "Untuk guru SMA" },
+      { href: "/untuk-guru", label: "Untuk guru SMA/SMK/MA" },
       { href: "/untuk-sekolah", label: "Untuk sekolah" },
     ],
   },

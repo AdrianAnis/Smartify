@@ -572,7 +572,7 @@ export default function StudentQuizPlayPage({
           {violationCount > 0 && (
             <p className="mb-4 flex items-start gap-2 rounded-md border border-warning/40! bg-warning-subtle px-4 py-3 text-sm text-warning-text">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              Kamu sudah keluar halaman {violationCount} dari {MAX_TAB_VIOLATIONS} kali. Tetap di halaman ini sampai selesai.
+              Halaman kuis sudah ditinggalkan {violationCount} dari {MAX_TAB_VIOLATIONS} kali. Tetap di halaman ini sampai selesai.
             </p>
           )}
 
@@ -627,7 +627,7 @@ export default function StudentQuizPlayPage({
               ) : (
                 <div className="mt-6">
                   <label htmlFor="text-answer" className="block text-sm text-muted">
-                    Tulis jawabanmu
+                    Tulis jawaban
                   </label>
                   <textarea
                     id="text-answer"
@@ -762,8 +762,8 @@ export default function StudentQuizPlayPage({
         open={violationAlertOpen}
         icon={AlertTriangle}
         title={`Peringatan ${violationCount} dari ${MAX_TAB_VIOLATIONS}`}
-        description={`Kamu keluar dari halaman kuis dan guru bisa melihatnya. ${
-          remainingChances === 1 ? "Sekali lagi, jawabanmu dikumpulkan." : `${remainingChances} kali lagi, jawabanmu dikumpulkan.`
+        description={`Halaman kuis ditinggalkan dan guru bisa melihatnya. ${
+          remainingChances === 1 ? "Sekali lagi, jawaban langsung dikumpulkan." : `${remainingChances} kali lagi, jawaban langsung dikumpulkan.`
         }`}
         cancelLabel="Saya mengerti, lanjutkan"
         onCancel={() => setViolationAlertOpen(false)}

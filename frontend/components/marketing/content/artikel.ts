@@ -62,7 +62,7 @@ export const articles: Article[] = [
       },
       {
         type: "p",
-        text: "Tidak semua soal harus HOTS. Sisakan beberapa soal dasar supaya kamu tahu apakah siswa kesulitan di konsep awal atau di penerapannya.",
+        text: "Tidak semua soal harus HOTS. Sisakan beberapa soal dasar supaya guru tahu apakah siswa kesulitan di konsep awal atau di penerapannya.",
       },
     ],
   },
@@ -119,7 +119,7 @@ export const articles: Article[] = [
       { type: "h2", text: "Hitung persentase benarnya" },
       {
         type: "p",
-        text: "Bagi jumlah siswa yang benar dengan jumlah seluruh siswa. Jika 24 dari 32 siswa benar, berarti 75%. Semakin tinggi angkanya, semakin mudah soal itu bagi kelasmu.",
+        text: "Bagi jumlah siswa yang benar dengan jumlah seluruh siswa. Jika 24 dari 32 siswa benar, berarti 75%. Semakin tinggi angkanya, semakin mudah soal itu bagi kelas.",
       },
       { type: "h2", text: "Arti angkanya" },
       {
@@ -176,7 +176,7 @@ export const articles: Article[] = [
       { type: "h2", text: "Gunakan PDF sebagai bahan, bukan sebagai jawaban" },
       {
         type: "p",
-        text: "Saat soal dibuat dari PDF, pastikan materinya memuat konsep yang ingin kamu uji. Setelah soal terbentuk, baca ulang setiap soal dan ubah kalimat yang terlalu dekat dengan kutipan buku.",
+        text: "Saat soal dibuat dari PDF, pastikan materinya memuat konsep yang ingin diuji. Setelah soal terbentuk, baca ulang setiap soal dan ubah kalimat yang terlalu dekat dengan kutipan buku.",
       },
     ],
   },
@@ -210,7 +210,7 @@ export const articles: Article[] = [
       { type: "h2", text: "Simpan catatan untuk pertemuan berikutnya" },
       {
         type: "p",
-        text: "Tulis satu atau dua kalimat setelah membaca hasil. Catatan ini membantu kamu mengingat apa yang sudah dibahas, sehingga kuis berikutnya bisa melanjutkan alurnya.",
+        text: "Tulis satu atau dua kalimat setelah membaca hasil. Catatan ini membantu guru mengingat apa yang sudah dibahas, sehingga kuis berikutnya bisa melanjutkan alurnya.",
       },
     ],
   },

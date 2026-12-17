@@ -314,7 +314,7 @@ function RemedialWorkspace({ quizId }: { quizId: string }) {
         <p className="mt-3 text-base text-muted" role="status">
           {submitting
             ? "Biasanya selesai dalam 30 sampai 60 detik. Jangan tutup halaman ini."
-            : "Memakai 1 kuota generate. Setelah jadi, kamu bisa memeriksa dan mengubah soalnya sebelum dipakai."}
+            : "Memakai 1 kuota generate. Setelah jadi, guru bisa memeriksa dan mengubah soalnya sebelum dipakai."}
         </p>
       </section>
     </div>

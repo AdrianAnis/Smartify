@@ -49,7 +49,7 @@ function MessageItem({
   if (pesan.peran === "guru") {
     return (
       <li className="ml-auto max-w-[85%] rounded-md bg-primary-tint px-4 py-3 text-base leading-6 text-foreground">
-        <span className="sr-only">Kamu: </span>
+        <span className="sr-only">Guru: </span>
         <span className="whitespace-pre-wrap break-words">{pesan.isi}</span>
       </li>
     );
@@ -214,7 +214,7 @@ export function AsistenChat({ kuisId, onNavigate }: AsistenChatProps) {
               <span className="font-semibold">{konteks.judul}</span>
             </p>
           ) : (
-            <p className="text-muted">Semua kuis kamu</p>
+            <p className="text-muted">Semua kuis</p>
           )}
           {sisa !== null && (
             <p className="text-muted">
@@ -237,8 +237,8 @@ export function AsistenChat({ kuisId, onNavigate }: AsistenChatProps) {
         {pesan.length === 0 && !sending ? (
           <div>
             <p className="text-base leading-7 text-foreground">
-              Tanya tentang kuis, soal, dan nilai siswamu. Asisten hanya membaca data milik akunmu, dan tindakan seperti
-              membuat kisi-kisi atau remedial selalu menunggu persetujuanmu.
+              Tanya tentang kuis, soal, dan nilai siswa. Asisten hanya membaca data milik akun guru, dan tindakan seperti
+              membuat kisi-kisi atau remedial selalu menunggu persetujuan guru.
             </p>
             <p className="mt-5 text-base font-semibold text-foreground">Coba tanyakan</p>
             <ul className="mt-3 space-y-2">
@@ -263,7 +263,7 @@ export function AsistenChat({ kuisId, onNavigate }: AsistenChatProps) {
             ))}
             {sending && (
               <li className="ml-auto max-w-[85%] rounded-md bg-primary-tint px-4 py-3 text-base leading-6 text-foreground">
-                <span className="sr-only">Kamu: </span>
+                <span className="sr-only">Guru: </span>
                 <span className="whitespace-pre-wrap break-words">{sending}</span>
               </li>
             )}
@@ -292,7 +292,7 @@ export function AsistenChat({ kuisId, onNavigate }: AsistenChatProps) {
           </p>
         )}
         <label htmlFor={inputId} className="text-base font-semibold text-foreground">
-          Pertanyaan kamu
+          Pertanyaan untuk asisten
         </label>
         <textarea
           id={inputId}

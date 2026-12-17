@@ -27,7 +27,7 @@ export default function HelpPage() {
         <div className="mx-auto mt-16 flex max-w-3xl flex-col items-start gap-5 rounded-(--r) bg-hero p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
           <div>
             <h2 className="text-2xl">Belum ketemu jawabannya?</h2>
-            <p className="mt-2 text-base">Tulis pertanyaanmu, tim Smartify yang menjawab.</p>
+            <p className="mt-2 text-base">Kirim pertanyaan lewat WhatsApp, tim Smartify yang menjawab.</p>
           </div>
           <ButtonLink href={whatsappUrl("Halo Smartify, saya butuh bantuan tentang: ")} className="shrink-0">
             Tanya lewat WhatsApp

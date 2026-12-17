@@ -9,8 +9,8 @@ import { PRO_FEATURE_NAMES, planHasFeature, type ProFeature } from "@/lib/subscr
 export const FEATURE_PITCH: Record<ProFeature, string> = {
   kisiKisi: "Smartify menyusun indikator dan level kognitif untuk setiap soal, lalu kisi-kisinya bisa diunduh sebagai Word atau Excel.",
   remedial: "Smartify memilih siswa di bawah KKM dan membuat soal baru dari topik yang paling banyak salah.",
-  paperCheck: "Foto lembar jawaban siswa, Smartify membaca jawabannya dan menilai setiap nomor untuk kamu tinjau.",
-  asisten: "Tanya soal kuis, hasil siswa, dan topik yang sulit, lalu minta Smartify menyiapkan kisi-kisi atau remedial dengan konfirmasi kamu.",
+  paperCheck: "Foto lembar jawaban siswa, Smartify membaca jawabannya dan menilai setiap nomor untuk ditinjau guru.",
+  asisten: "Tanya soal kuis, hasil siswa, dan topik yang sulit, lalu minta Smartify menyiapkan kisi-kisi atau remedial dengan konfirmasi guru.",
 };
 
 export function ProGate({ feature, children }: { feature: ProFeature; children: ReactNode }) {
@@ -42,7 +42,7 @@ export function ProGate({ feature, children }: { feature: ProFeature; children: 
         </h2>
         <p className="mt-2 max-w-2xl text-base text-foreground">{FEATURE_PITCH[feature]}</p>
         {state.status === "error" && (
-          <p className="mt-2 text-base text-muted">Paket kamu belum bisa diperiksa. Muat ulang halaman jika kamu sudah berlangganan Pro.</p>
+          <p className="mt-2 text-base text-muted">Status paket belum bisa diperiksa. Muat ulang halaman jika sudah berlangganan Pro.</p>
         )}
         <Link href="/payment/checkout?paket=pro" className="btn-secondary mt-6 w-full sm:w-auto">
           Lihat paket Pro

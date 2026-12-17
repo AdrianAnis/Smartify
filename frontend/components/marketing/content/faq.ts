@@ -38,14 +38,14 @@ const planDifference: Faq = {
 
 const payment: Faq = {
   question: "Bagaimana cara membayarnya?",
-  answer: `Lewat QRIS, jadi bisa dari aplikasi bank atau dompet digital yang biasa dipakai. Ada biaya layanan ${SERVICE_FEE_RATE * 100}% yang ditampilkan sebelum kamu membayar. Paket aktif setelah pembayaran berhasil.`,
+  answer: `Lewat QRIS, jadi bisa dari aplikasi bank atau dompet digital yang biasa dipakai. Ada biaya layanan ${SERVICE_FEE_RATE * 100}% yang ditampilkan sebelum pembayaran. Paket aktif setelah pembayaran berhasil.`,
 };
 
 export const pricingFaqs: Faq[] = [
   payment,
   {
     question: "Apakah paket diperpanjang otomatis?",
-    answer: "Tidak. Saat masa paket habis, tidak ada tagihan yang berjalan sendiri. Kamu membayar lagi hanya kalau ingin lanjut.",
+    answer: "Tidak. Saat masa paket habis, tidak ada tagihan yang berjalan sendiri. Guru membayar lagi hanya kalau ingin lanjut.",
   },
   {
     question: "Apa yang terjadi kalau jatah membuat soal habis?",
@@ -54,7 +54,7 @@ export const pricingFaqs: Faq[] = [
   planDifference,
   {
     question: "Apakah mendaftar dikenai biaya?",
-    answer: "Tidak. Membuat akun guru tidak dipungut biaya. Paket diperlukan saat kamu ingin membuat soal.",
+    answer: "Tidak. Membuat akun guru tidak dipungut biaya. Paket diperlukan saat guru ingin membuat soal.",
   },
 ];
 
@@ -121,7 +121,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "Apakah file PDF saya disimpan?",
-        answer: "File PDF aslinya tidak disimpan. Yang tersimpan adalah nama dan ukuran file, soal yang dihasilkan, dan gambar yang kamu pilih untuk soal.",
+        answer: "File PDF aslinya tidak disimpan. Yang tersimpan adalah nama dan ukuran file, soal yang dihasilkan, dan gambar yang dipilih guru untuk soal.",
       },
       {
         question: "Data siswa apa yang dikumpulkan?",

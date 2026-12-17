@@ -60,10 +60,10 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     <AuthLayout
       showcase
       formTitle="Atur password baru"
-      formDescription="Setelah diubah, akun kamu akan keluar dari semua perangkat."
+      formDescription="Setelah diubah, akun akan keluar dari semua perangkat."
       footer={
         <>
-          Ingat password kamu? <AuthTextLink href="/auth/login">Masuk</AuthTextLink>
+          Sudah ingat password? <AuthTextLink href="/auth/login">Masuk</AuthTextLink>
         </>
       }
     >
