@@ -41,6 +41,20 @@ const QUIZ_TYPES: { value: QuizType; description: string; pro: boolean }[] = [
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 
+type FieldKey = "file" | "title" | "pilgan" | "isian" | "total" | "duration" | "kkm";
+
+const FIELD_LABELS: Record<FieldKey, string> = {
+  file: "materi",
+  title: "nama kuis",
+  pilgan: "jumlah soal pilihan ganda",
+  isian: "jumlah soal isian singkat",
+  total: "jumlah soal",
+  duration: "durasi",
+  kkm: "KKM",
+};
+
+const STEP_FIELDS: FieldKey[][] = [["file"], ["title", "pilgan", "isian", "total", "duration", "kkm"], []];
+
 export default function GenerateQuizPage() {
   const router = useRouter();
   const planState = usePlanSummary();
@@ -129,7 +143,7 @@ export default function GenerateQuizPage() {
   const totalQuestions = pilgan + isian;
   const overLimit = maxQuestions !== null && totalQuestions > maxQuestions;
 
-  const errors = {
+  const errors: Record<FieldKey, string> = {
     file:
       materialKind === "pdf"
         ? !file
@@ -138,7 +152,7 @@ export default function GenerateQuizPage() {
         : photos.length === 0
           ? "Pilih minimal 1 foto halaman materi."
           : "",
-    title: !title.trim() ? "Tulis judul kuis." : "",
+    title: !title.trim() ? "Masukkan nama kuis." : "",
     pilgan: quizType !== "isian_singkat" && !inRange(pilganCount, 1, Number.MAX_SAFE_INTEGER) ? "Isi minimal 1 soal." : "",
     isian: quizType !== "pilihan_ganda" && !inRange(isianCount, 1, Number.MAX_SAFE_INTEGER) ? "Isi minimal 1 soal." : "",
     total: overLimit ? `Total ${totalQuestions} soal. Paket ${plan.name} maksimal ${maxQuestions} soal per kuis.` : "",
@@ -256,7 +270,8 @@ export default function GenerateQuizPage() {
     }
   };
 
-  const fieldError = (key: keyof typeof errors) => (showErrors && errors[key] ? errors[key] : undefined);
+  const missingFields = STEP_FIELDS[step].filter((key) => errors[key]).map((key) => FIELD_LABELS[key]);
+  const fieldError = (key: FieldKey) => (showErrors && errors[key] ? errors[key] : undefined);
   const summaryRows = [
     { label: "Materi", value: materialKind === "pdf" ? file?.name ?? "" : `${photos.length} foto halaman` },
     { label: "Judul", value: title.trim() },
@@ -466,7 +481,7 @@ export default function GenerateQuizPage() {
           <div className="mt-5 space-y-6">
             <div>
               <label htmlFor="title" className="mb-2 block text-base font-semibold text-foreground">
-                Judul kuis
+                Nama kuis
               </label>
               <input
                 id="title"
@@ -581,7 +596,7 @@ export default function GenerateQuizPage() {
 
         {showErrors && !stepValid[step] && (
           <p role="alert" className="mt-6 text-base font-medium text-danger-text">
-            Ada isian yang belum lengkap. Perbaiki yang ditandai merah, lalu lanjut.
+            Lengkapi dulu: {missingFields.join(", ")}. Isian yang perlu diperbaiki ditandai merah.
           </p>
         )}
 
