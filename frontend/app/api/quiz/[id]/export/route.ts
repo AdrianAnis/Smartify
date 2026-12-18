@@ -61,6 +61,7 @@ export async function GET(
 
     const kuisId = auth.kuis.kuis_id;
     const format = request.nextUrl.searchParams.get("format") || "csv";
+    const withAnswers = request.nextUrl.searchParams.get("jawaban") === "1";
 
     const kuis = auth.kuis;
     const safeTitle = (kuis.judul ?? "Kuis").replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -74,8 +75,12 @@ export async function GET(
 
       const { data: pilihanList } = await supabaseServer
         .from("pilihan_jawaban")
-        .select("soal_id, teks_pilihan, urutan")
+        .select("soal_id, teks_pilihan, urutan, is_benar")
         .in("soal_id", soalList?.map(s => s.soal_id) || []);
+
+      const choiceLabels = ["A", "B", "C", "D", "E"];
+      const choicesOf = (soalId: number) =>
+        (pilihanList ?? []).filter((p) => p.soal_id === soalId).sort((a, b) => a.urutan - b.urutan);
 
       const children: Paragraph[] = [
         new Paragraph({
@@ -98,13 +103,11 @@ export async function GET(
         if (image) children.push(image);
         
         if (soal.tipe_soal === "pilihan_ganda") {
-          const pilihan = pilihanList?.filter(p => p.soal_id === soal.soal_id).sort((a,b) => a.urutan - b.urutan) || [];
-          const labels = ["A", "B", "C", "D", "E"];
-          pilihan.forEach((p, index) => {
+          choicesOf(soal.soal_id).forEach((p, index) => {
             children.push(
               new Paragraph({
                 children: [
-                  new TextRun({ text: `    ${labels[index]}. ${p.teks_pilihan}` })
+                  new TextRun({ text: `    ${choiceLabels[index]}. ${p.teks_pilihan}` })
                 ]
               })
             );
@@ -112,6 +115,26 @@ export async function GET(
         }
         
         children.push(new Paragraph({ text: "" }));
+      }
+
+      if (withAnswers) {
+        const { data: kunciList } = await supabaseServer
+          .from("kunci_jawaban")
+          .select("soal_id, jawaban_text")
+          .in("soal_id", soalList?.map((s) => s.soal_id) || []);
+
+        children.push(new Paragraph({ text: "Kunci Jawaban", heading: HeadingLevel.HEADING_1, pageBreakBefore: true }));
+        for (const soal of soalList ?? []) {
+          let kunci = "-";
+          if (soal.tipe_soal === "pilihan_ganda") {
+            const choices = choicesOf(soal.soal_id);
+            const correct = choices.findIndex((p) => p.is_benar);
+            if (correct >= 0) kunci = `${choiceLabels[correct]}. ${choices[correct].teks_pilihan}`;
+          } else {
+            kunci = kunciList?.find((k) => k.soal_id === soal.soal_id)?.jawaban_text ?? "-";
+          }
+          children.push(new Paragraph({ children: [new TextRun({ text: `${soal.urutan}. ${kunci}` })] }));
+        }
       }
 
       const doc = new Document({ sections: [{ properties: {}, children }] });
@@ -122,7 +145,7 @@ export async function GET(
         status: 200,
         headers: {
           "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-          "Content-Disposition": `attachment; filename="Naskah_${safeTitle}.docx"`,
+          "Content-Disposition": `attachment; filename="${withAnswers ? "Naskah_Kunci" : "Naskah"}_${safeTitle}.docx"`,
         },
       });
     }
@@ -137,6 +160,13 @@ export async function GET(
       .select("peserta_id, score, status_kelulusan, graded_at, score_per_question")
       .eq("kuis_id", kuisId);
 
+    const { data: soalNilai } = await supabaseServer
+      .from("soal")
+      .select("soal_id, urutan, teks_soal")
+      .eq("kuis_id", kuisId)
+      .order("urutan", { ascending: true });
+    const soalColumns = (soalNilai ?? []).map((s) => ({ soalId: s.soal_id, label: `Soal ${s.urutan}`, teks: s.teks_soal }));
+
     const hasilMap = new Map<number, { score: number; status_kelulusan: string; graded_at: string; score_per_question: QuestionScore[] | null }>();
     hasilList?.forEach((h) => {
       hasilMap.set(h.peserta_id, {
@@ -150,11 +180,14 @@ export async function GET(
     const rows = (pesertaList ?? []).map((p) => {
       const h = hasilMap.get(p.peserta_id);
       const rawDate = p.submitted_at ?? h?.graded_at ?? null;
-      const qScores: Record<string, number> = {};
+      const correctBySoal = new Map<number, boolean>();
       if (Array.isArray(h?.score_per_question)) {
-        h.score_per_question.forEach((sq) => {
-          qScores[`Soal_${sq.soal_id}`] = sq.score;
-        });
+        h.score_per_question.forEach((sq) => correctBySoal.set(sq.soal_id, sq.is_benar));
+      }
+      const jawaban: Record<string, string> = {};
+      for (const column of soalColumns) {
+        const isCorrect = correctBySoal.get(column.soalId);
+        if (isCorrect !== undefined) jawaban[column.label] = isCorrect ? "Benar" : "Salah";
       }
 
       return {
@@ -165,16 +198,19 @@ export async function GET(
         KKM: kuis?.kkm ?? 70,
         "Pelanggaran Tab": p.tab_violations ?? 0,
         "Waktu Selesai": formatWaktuWIB(rawDate),
-        ...qScores
+        ...jawaban
       };
     }).sort((a, b) => b["Nilai Akhir"] - a["Nilai Akhir"]);
 
     rows.forEach((r, idx) => r.Peringkat = idx + 1);
 
     if (format === "xlsx") {
-      const worksheet = xlsx.utils.json_to_sheet(rows);
+      const fixedHeaders = ["Peringkat", "Nama Siswa", "Nilai Akhir", "Status Kelulusan", "KKM", "Pelanggaran Tab", "Waktu Selesai"];
+      const worksheet = xlsx.utils.json_to_sheet(rows, { header: [...fixedHeaders, ...soalColumns.map((c) => c.label)] });
+      const soalSheet = xlsx.utils.aoa_to_sheet([["Nomor", "Soal"], ...soalColumns.map((c, index) => [index + 1, c.teks])]);
       const workbook = xlsx.utils.book_new();
       xlsx.utils.book_append_sheet(workbook, worksheet, "Nilai Kuis");
+      xlsx.utils.book_append_sheet(workbook, soalSheet, "Daftar Soal");
       const excelBuffer = xlsx.write(workbook, { bookType: "xlsx", type: "buffer" });
       const excelUint8 = new Uint8Array(excelBuffer);
       

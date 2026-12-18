@@ -55,7 +55,7 @@ function buildQuestionActions(id: string, kuis: QuizDetail): QuizAction[] {
   const base = `/quiz/${id}`;
   const downloadPaper: QuizAction = {
     key: "paper",
-    actionLabel: "Unduh",
+    actionLabel: "Unduh soal",
     icon: IconPaper,
     href: `/api/quiz/${id}/export?format=docx`,
     download: true,
@@ -140,7 +140,7 @@ function ResultPanel({ kuis, summary }: { kuis: QuizDetail; summary: ResultSumma
   );
 }
 
-function ActionButtons({ actions }: { actions: QuizAction[] }) {
+function ActionButtons({ actions, onDownload }: { actions: QuizAction[]; onDownload: (href: string) => void }) {
   const mainKey = actions.find((action) => action.icon)?.key;
 
   return actions.map(({ key, actionLabel, icon: Icon, href, download, primary }) => {
@@ -153,9 +153,9 @@ function ActionButtons({ actions }: { actions: QuizAction[] }) {
       </>
     );
     return download ? (
-      <a key={key} href={href} download className={className}>
+      <button key={key} type="button" onClick={() => onDownload(href)} className={className}>
         {content}
-      </a>
+      </button>
     ) : (
       <Link key={key} href={href} className={className}>
         {content}
@@ -163,6 +163,13 @@ function ActionButtons({ actions }: { actions: QuizAction[] }) {
     );
   });
 }
+
+const DOWNLOAD_OPTIONS = [
+  { value: "soal", label: "Soal saja", hint: "Untuk dibagikan ke siswa." },
+  { value: "kunci", label: "Soal dengan kunci jawaban", hint: "Kunci ada di halaman terakhir, cocok untuk arsip guru." },
+] as const;
+
+type DownloadOption = (typeof DOWNLOAD_OPTIONS)[number]["value"];
 
 function QuizInfo({ kuis }: { kuis: QuizDetail }) {
   const items = [
@@ -204,6 +211,8 @@ export default function QuizDetailPage() {
   const [publishOpen, setPublishOpen] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState("");
+  const [downloadHref, setDownloadHref] = useState<string | null>(null);
+  const [downloadOption, setDownloadOption] = useState<DownloadOption>("soal");
 
   useEffect(() => {
     const load = async () => {
@@ -264,6 +273,12 @@ export default function QuizDetailPage() {
     }
   };
 
+  const handleDownload = () => {
+    if (!downloadHref) return;
+    window.location.assign(downloadOption === "kunci" ? `${downloadHref}&jawaban=1` : downloadHref);
+    setDownloadHref(null);
+  };
+
   return (
     <div>
       <header>
@@ -294,7 +309,13 @@ export default function QuizDetailPage() {
           onChange={setTab}
           actions={
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <ActionButtons actions={actions} />
+              <ActionButtons
+                actions={actions}
+                onDownload={(href) => {
+                  setDownloadOption("soal");
+                  setDownloadHref(href);
+                }}
+              />
             </div>
           }
         >
@@ -332,6 +353,39 @@ export default function QuizDetailPage() {
           </button>
         </div>
       )}
+
+      <ConfirmDialog
+        open={downloadHref !== null}
+        tone="primary"
+        title="Unduh soal"
+        description="Pilih isi file Word yang akan diunduh."
+        confirmLabel="Unduh"
+        onConfirm={handleDownload}
+        onCancel={() => setDownloadHref(null)}
+      >
+        <fieldset className="mt-5 space-y-3">
+          <legend className="sr-only">Isi file</legend>
+          {DOWNLOAD_OPTIONS.map((option) => (
+            <label
+              key={option.value}
+              className="flex min-h-12 cursor-pointer items-start gap-3 rounded-md border border-border p-4 has-checked:border-primary-strong has-checked:bg-primary-tint has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+            >
+              <input
+                type="radio"
+                name="isi-unduhan"
+                value={option.value}
+                checked={downloadOption === option.value}
+                onChange={() => setDownloadOption(option.value)}
+                className="mt-1 h-4 w-4 accent-primary-strong"
+              />
+              <span>
+                <span className="block text-base font-semibold text-foreground">{option.label}</span>
+                <span className="block text-base text-muted">{option.hint}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={publishOpen}
