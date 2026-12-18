@@ -288,6 +288,35 @@
     background: var(--sky);
   }
 
+  .site-auth {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--r);
+    background: var(--primary-tint);
+  }
+  .site-auth .site-btn {
+    border-radius: var(--r-in);
+  }
+  .site-auth-login {
+    display: inline-flex;
+    min-height: 2.75rem;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 1.25rem;
+    border-radius: var(--r-in);
+    color: var(--foreground);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .site-auth-login:hover {
+    background: #ffffff;
+    color: var(--primary-strong);
+  }
+
   .site-btn:disabled {
     background: #e2e8f0;
     color: #475569;

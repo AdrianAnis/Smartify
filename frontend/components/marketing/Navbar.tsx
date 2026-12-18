@@ -24,6 +24,19 @@ function Logo() {
   );
 }
 
+function AuthSwitch({ className = "" }: { className?: string }) {
+  return (
+    <div className={`site-auth ${className}`}>
+      <Link href={LOGIN.href} className="site-auth-login">
+        {LOGIN.label}
+      </Link>
+      <ButtonLink href={REGISTER.href} small className="flex-1">
+        {REGISTER.label}
+      </ButtonLink>
+    </div>
+  );
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -145,12 +158,7 @@ export function Navbar() {
           ))}
         </ul>
         <div className="flex items-center justify-end gap-1">
-          <Link href={LOGIN.href} className={`${ITEM_CLASS} hidden! sm:inline-flex!`}>
-            {LOGIN.label}
-          </Link>
-          <ButtonLink href={REGISTER.href} small className="hidden sm:inline-flex">
-            {REGISTER.label}
-          </ButtonLink>
+          <AuthSwitch className="hidden sm:flex" />
           <button
             type="button"
             aria-haspopup="dialog"
@@ -178,11 +186,8 @@ export function Navbar() {
             <MobileLinks links={featureLinks} pathname={pathname} onNavigate={closeAll} title="Fitur" />
             <MobileLinks links={navLinks} pathname={pathname} onNavigate={closeAll} title="Lainnya" />
           </div>
-          <div className="grid shrink-0 grid-cols-[auto_1fr] gap-3 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
-            <ButtonLink href={LOGIN.href} variant="ghost">
-              {LOGIN.label}
-            </ButtonLink>
-            <ButtonLink href={REGISTER.href}>{REGISTER.label}</ButtonLink>
+          <div className="shrink-0 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+            <AuthSwitch />
           </div>
         </div>
       </dialog>
