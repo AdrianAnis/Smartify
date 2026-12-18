@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://smartifyedu.web.id";
 export const SITE_NAME = "Smartify";
-export const SITE_TITLE = "Smartify, asisten kuis untuk guru SMA/SMK/MA";
+export const SITE_TITLE = "Smartify, asisten kuis untuk guru SMA, SMK, dan MA";
 export const SITE_DESCRIPTION =
   "Buat soal dari PDF materi, bagikan ke siswa tanpa akun, dan baca nilainya per topik. Remedial disiapkan dari hasil kuis.";
 

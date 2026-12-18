@@ -51,7 +51,7 @@ export const articles: Article[] = [
           "Analisis: \"Dua tanaman tinggi menghasilkan keturunan yang pendek. Apa genotipe kedua induknya? Pilih alasan yang paling tepat.\"",
         ],
       },
-      { type: "h2", text: "Cek sebelum dibagikan" },
+      { type: "h2", text: "Periksa sebelum dibagikan" },
       {
         type: "ul",
         items: [
@@ -127,7 +127,7 @@ export const articles: Article[] = [
         items: [
           "Di atas 70%: soal tergolong mudah, sebagian besar siswa menguasai materinya.",
           "Antara 30% dan 70%: soal sedang, cukup baik untuk membedakan yang sudah dan belum paham.",
-          "Di bawah 30%: soal sulit. Cek dulu soalnya sebelum menyimpulkan siswanya.",
+          "Di bawah 30%: soal sulit. Periksa dulu soalnya sebelum menyimpulkan kemampuan siswa.",
         ],
       },
       { type: "h2", text: "Kalau banyak yang salah, periksa soalnya dulu" },

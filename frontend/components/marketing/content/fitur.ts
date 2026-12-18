@@ -28,7 +28,7 @@ export const featurePages: FeaturePage[] = [
     title: "Ubah materi ajar",
     accent: "jadi soal siap pakai",
     description:
-      "Unggah PDF atau foto halaman buku. Soal, kunci, dan penjelasannya disusun, guru tinggal memeriksa.",
+      "Unggah PDF atau foto halaman buku. Soal, kunci, dan penjelasannya disusun, lalu guru memeriksanya.",
     metaDescription:
       "Buat soal pilihan ganda dan isian singkat untuk SMA/SMK/MA sederajat dari PDF atau foto halaman buku, lengkap dengan kunci jawaban dan penjelasan yang bisa diedit guru.",
     benefitsTitle: "Yang sudah disiapkan untuk guru",
@@ -68,19 +68,19 @@ export const featurePages: FeaturePage[] = [
       },
     ],
     cta: {
-      title: "Punya PDF materi untuk besok? Jadikan soal hari ini.",
-      text: "Daftar tidak dipungut biaya. Paket dipilih saat guru siap membuat soal.",
+      title: "Ada materi untuk ulangan besok? Buat soalnya hari ini.",
+      text: "Membuat akun tidak dipungut biaya. Pilih paket saat Anda siap.",
     },
   },
   {
     slug: "soal-remedial",
     name: "Soal remedial",
-    title: "Remedial dari topik",
-    accent: "yang belum dipahami",
+    title: "Remedial untuk siswa",
+    accent: "di bawah KKM",
     description:
-      "Pilih siswa yang belum lulus, lalu buat soal baru dari topik yang paling sering salah.",
+      "Konfirmasi siswa yang ikut remedial, lalu buat soal baru dari semua topik kuis asal.",
     metaDescription:
-      "Buat soal remedial otomatis dari materi yang paling banyak salah dijawab siswa di bawah KKM. Guru memilih pesertanya dan memeriksa soalnya.",
+      "Buat soal remedial dari kuis digital yang sudah selesai. Siswa di bawah KKM sudah ditandai, guru mengonfirmasi pesertanya dan memeriksa soalnya.",
     pro: true,
     benefitsTitle: "Remedial yang tepat sasaran",
     benefits: [
@@ -89,8 +89,8 @@ export const featurePages: FeaturePage[] = [
         text: "Siswa di bawah KKM, yaitu nilai minimal untuk lulus, langsung ditandai.",
       },
       {
-        title: "Fokus ke materi yang lemah",
-        text: "Soal baru diambil dari topik yang paling banyak salah.",
+        title: "Mencakup semua topik kuis",
+        text: "Soal baru disusun dari semua topik di kuis asal, tanpa unggah materi lagi.",
       },
       {
         title: "Nilai langsung terkumpul",
@@ -100,14 +100,14 @@ export const featurePages: FeaturePage[] = [
     controlTitle: "Guru yang menentukan siapa ikut dan apa yang diuji",
     control: [
       "Tandai sendiri siswa yang perlu ikut, termasuk yang nilainya sudah lulus.",
-      "Lihat materi yang sering salah sebelum soal dibuat.",
-      "Edit atau hapus soal remedial seperti kuis biasa.",
+      "Atur jumlah soal dan durasi sebelum soal dibuat.",
+      "Ubah atau hapus soal remedial seperti pada kuis biasa.",
     ],
     faqs: [
       {
         question: "Apakah setiap siswa mendapat soal yang berbeda?",
         answer:
-          "Tidak. Satu kuis remedial dibuat untuk kelompok siswa yang dipilih guru, dengan soal dari materi yang paling lemah di kelompok itu.",
+          "Tidak. Satu kuis remedial dibuat untuk kelompok siswa yang dipilih guru, dengan soal dari semua topik kuis asal.",
       },
       {
         question: "Paket apa yang bisa membuat soal remedial?",
@@ -115,12 +115,12 @@ export const featurePages: FeaturePage[] = [
       },
       {
         question: "Kapan remedial bisa dibuat?",
-        answer: "Setelah kuis diakhiri, karena Smartify perlu membaca jawaban siswa lebih dulu.",
+        answer: "Setelah kuis diakhiri, karena Smartify perlu membaca nilai siswa terlebih dahulu.",
       },
     ],
     cta: {
       title: "Siapkan remedial langsung dari hasil kuis.",
-      text: "Buat akun guru dulu, paket Pro bisa dipilih belakangan.",
+      text: "Membuat akun tidak dipungut biaya. Paket Pro dipilih saat remedial dibutuhkan.",
     },
   },
   {
@@ -177,7 +177,7 @@ export const featurePages: FeaturePage[] = [
     slug: "penjelasan-siswa",
     name: "Penjelasan untuk siswa",
     title: "Siswa paham letak salahnya,",
-    accent: "bukan cuma nilainya",
+    accent: "bukan hanya nilainya",
     description:
       "Setelah kuis diakhiri, siswa membuka tiap nomor dari HP dan membaca penjelasannya.",
     metaDescription:
@@ -190,7 +190,7 @@ export const featurePages: FeaturePage[] = [
       },
       {
         title: "Cukup dari HP",
-        text: "Terbuka di browser, tanpa aplikasi dan tanpa akun.",
+        text: "Dibuka lewat HP, tanpa aplikasi dan tanpa akun.",
       },
       {
         title: "Nilai teman tidak terlihat",
@@ -209,7 +209,7 @@ export const featurePages: FeaturePage[] = [
         answer: "Tidak. Siswa membuka tautan atau memindai kode QR, lalu mengisi nama.",
       },
       {
-        question: "Apakah kunci jawaban bisa bocor saat kuis berlangsung?",
+        question: "Apakah kunci jawaban bisa terlihat saat kuis berlangsung?",
         answer: "Kunci dan penjelasan baru dikirim ke HP siswa setelah guru mengakhiri kuis.",
       },
       {

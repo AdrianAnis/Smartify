@@ -18,16 +18,16 @@ export default function HelpPage() {
     <>
       <JsonLd data={faqJsonLd(faqGroups.flatMap((group) => group.items))} />
       <PageHero
-        title="Ada yang membingungkan?"
-        accent="Cari di sini"
+        title="Ada yang ingin ditanyakan?"
+        accent="Cari jawabannya"
         description="Ketik satu atau dua kata, atau buka pertanyaan di tiap bagian."
       />
       <div className="site-wrap pb-24 pt-14">
         <HelpSearch groups={faqGroups} />
         <div className="mx-auto mt-16 flex max-w-3xl flex-col items-start gap-5 rounded-(--r) bg-hero p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
           <div>
-            <h2 className="text-2xl">Belum ketemu jawabannya?</h2>
-            <p className="mt-2 text-base">Kirim pertanyaan lewat WhatsApp, tim Smartify yang menjawab.</p>
+            <h2 className="text-2xl">Belum menemukan jawabannya?</h2>
+            <p className="mt-2 text-base">Kirim pertanyaan lewat WhatsApp. Tim Smartify akan menjawab.</p>
           </div>
           <ButtonLink href={whatsappUrl("Halo Smartify, saya butuh bantuan tentang: ")} className="shrink-0">
             Tanya lewat WhatsApp

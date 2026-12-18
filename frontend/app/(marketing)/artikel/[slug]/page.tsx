@@ -144,8 +144,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       </section>
 
       <CtaBand
-        title="Mau langsung dipraktikkan? Mulai dari satu materi."
-        text="Buat akun tanpa biaya, pilih paketnya belakangan."
+        title="Ingin langsung mencoba? Mulai dari satu materi."
+        text="Membuat akun tidak dipungut biaya. Pilih paket saat Anda siap."
       />
     </>
   );

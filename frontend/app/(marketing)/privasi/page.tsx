@@ -63,7 +63,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Data apa yang kami simpan, dan untuk apa"
-      description="Ditulis dengan bahasa sehari-hari supaya guru, siswa, dan orang tua bisa memahaminya."
+      description="Ditulis dengan bahasa yang mudah dipahami guru, siswa, dan orang tua."
       sections={sections}
     />
   );

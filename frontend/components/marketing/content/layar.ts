@@ -23,7 +23,7 @@ export const screens = {
   result: { src: quizResult, alt: "Halaman hasil kuis berisi rata-rata nilai, tingkat kelulusan, dan daftar nilai siswa" },
   scores: { src: scoreTable, alt: "Tabel nilai siswa dengan status lulus dan catatan pindah tab" },
   analysis: { src: questionAnalysis, alt: "Persentase jawaban benar untuk lima topik Biologi" },
-  remedial: { src: remedial, alt: "Daftar siswa di bawah KKM yang sudah dicentang untuk ikut remedial" },
+  remedial: { src: remedial, alt: "Daftar siswa di bawah KKM yang sudah ditandai untuk ikut remedial" },
   studentQuestion: { src: studentQuestion, alt: "Siswa mengerjakan soal nomor 1 dari 5 di HP", phone: true },
   studentScore: { src: studentScore, alt: "Nilai 80 di HP siswa dengan 4 dari 5 soal benar", phone: true },
   studentReview: { src: studentReview, alt: "Jawaban siswa, kunci, dan penjelasan soal di HP", phone: true },

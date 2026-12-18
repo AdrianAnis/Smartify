@@ -24,8 +24,8 @@ const featureScreens: Record<string, Screen> = {
 const extras = [
   { title: "Tautan atau kode QR", text: "Siswa membuka tautan, mengisi nama, lalu mengerjakan." },
   {
-    title: "Catatan pindah tab",
-    text: `Pada pelanggaran ke-${MAX_TAB_VIOLATIONS}, jawaban siswa dikumpulkan otomatis.`,
+    title: "Pencatatan pindah tab",
+    text: `Perpindahan tab dicatat sebagai informasi untuk guru, bukan penilaian otomatis. Pada pelanggaran ke-${MAX_TAB_VIOLATIONS}, jawaban siswa dikumpulkan otomatis.`,
   },
   { title: "Kisi-kisi dari kuis", text: "Tabel kisi-kisi untuk lampiran administrasi, ada di paket Pro." },
 ];
@@ -35,7 +35,7 @@ export default function FeaturesPage() {
     <>
       <PageHero
         title="Dari menyusun soal"
-        accent="sampai siswa paham"
+        accent="hingga siswa paham"
         description="Empat fitur yang dipakai berurutan dalam satu ulangan."
       />
 
@@ -50,7 +50,7 @@ export default function FeaturesPage() {
               flip={index % 2 === 1}
             >
               <Link href={feature.href} className="site-link mt-5 inline-flex min-h-11 items-center">
-                Pelajari {feature.label.toLowerCase()}
+                Lihat fitur {feature.label.toLowerCase()}
               </Link>
             </ScreenRow>
           </section>
@@ -62,7 +62,7 @@ export default function FeaturesPage() {
         <TextColumns items={extras} />
       </section>
 
-      <CtaBand title="Coba dengan satu bab yang sedang diajarkan." text="Buat akun tanpa biaya, pilih paketnya belakangan." />
+      <CtaBand title="Coba dengan satu bab yang sedang diajarkan." text="Membuat akun tidak dipungut biaya. Pilih paket saat Anda siap." />
     </>
   );
 }

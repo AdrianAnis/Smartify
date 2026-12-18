@@ -89,7 +89,7 @@ export function WhatsAppForm({ id, intro, fields, submitLabel }: WhatsAppFormPro
       <div role="status" className="mt-4 text-[0.9375rem]">
         {sentUrl ? (
           <>
-            WhatsApp dibuka di tab baru dengan pesan yang sudah terisi. Tinggal tekan kirim. Kalau tidak terbuka,{" "}
+            WhatsApp dibuka di tab baru dengan pesan yang sudah terisi. Tekan kirim untuk melanjutkan. Jika tidak terbuka,{" "}
             <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="site-link">
               buka lewat tautan ini
             </a>

@@ -15,14 +15,14 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
-        title="Ngobrol langsung"
-        accent="dengan tim Smartify"
-        description="Pertanyaan, kendala, atau masukan, semuanya lewat WhatsApp supaya mudah dilanjutkan."
+        title="Hubungi langsung"
+        accent="tim Smartify"
+        description="Pertanyaan, kendala, atau masukan dapat dikirim lewat WhatsApp."
       />
       <div className="site-wrap grid items-start gap-12 pb-24 pt-14 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
         <div className="grid gap-9">
           <div>
-            <h2 className="text-2xl">Sudah tahu mau tanya apa?</h2>
+            <h2 className="text-2xl">Sudah tahu yang ingin ditanyakan?</h2>
             <p className="mt-2">Langsung buka percakapan, tanpa mengisi formulir.</p>
             <a
               href={whatsappUrl("Halo Smartify, saya ingin bertanya.")}

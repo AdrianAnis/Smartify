@@ -1,7 +1,7 @@
 import { MAX_TAB_VIOLATIONS } from "@/lib/classroom/rules";
 import { MAX_MATERIAL_PHOTOS } from "@/lib/quiz/material-photos";
 import { formatRupiah } from "@/lib/subscription/plan-features";
-import { PLAN_BY_CODE, SERVICE_FEE_RATE } from "@/lib/subscription/plans";
+import { PLAN_BY_CODE } from "@/lib/subscription/plans";
 
 export interface Faq {
   question: string;
@@ -27,29 +27,29 @@ const material: Faq = {
 };
 
 const editing: Faq = {
-  question: "Apakah soalnya bisa saya ubah?",
+  question: "Apakah soalnya bisa diubah?",
   answer: "Bisa. Kalimat soal, pilihan jawaban, kunci, dan penjelasan bisa diedit. Soal yang tidak cocok bisa dihapus sebelum kuis dibagikan.",
 };
 
 const planDifference: Faq = {
   question: "Apa bedanya Starter dan Pro?",
-  answer: `Starter (${formatRupiah(starter.priceIdr ?? 0)} per 30 hari) bisa membuat soal ${starter.generatePerPeriod} kali, masing-masing sampai ${starter.maxQuestionsPerGenerate} soal. Pro (${formatRupiah(pro.priceIdr ?? 0)} per 30 hari) bisa ${pro.generatePerPeriod} kali sampai ${pro.maxQuestionsPerGenerate} soal, ditambah soal campuran, tingkat Sulit, remedial, dan kisi-kisi.`,
+  answer: `Starter (${formatRupiah(starter.priceIdr ?? 0)} per 30 hari) memiliki kuota pembuatan soal ${starter.generatePerPeriod} kali, masing-masing sampai ${starter.maxQuestionsPerGenerate} soal. Pro (${formatRupiah(pro.priceIdr ?? 0)} per 30 hari) memiliki kuota ${pro.generatePerPeriod} kali sampai ${pro.maxQuestionsPerGenerate} soal, ditambah soal campuran, tingkat Sulit, remedial, dan kisi-kisi.`,
 };
 
 const payment: Faq = {
   question: "Bagaimana cara membayarnya?",
-  answer: `Lewat QRIS, jadi bisa dari aplikasi bank atau dompet digital yang biasa dipakai. Ada biaya layanan ${SERVICE_FEE_RATE * 100}% yang ditampilkan sebelum pembayaran. Paket aktif setelah pembayaran berhasil.`,
+  answer: `Lewat QRIS, jadi bisa dari aplikasi bank atau dompet digital yang biasa dipakai. Total sudah termasuk biaya layanan. Paket aktif setelah pembayaran berhasil.`,
 };
 
 export const pricingFaqs: Faq[] = [
   payment,
   {
     question: "Apakah paket diperpanjang otomatis?",
-    answer: "Tidak. Saat masa paket habis, tidak ada tagihan yang berjalan sendiri. Guru membayar lagi hanya kalau ingin lanjut.",
+    answer: "Tidak. Saat masa pakai habis, tidak ada tagihan yang berjalan sendiri. Guru membayar lagi hanya jika ingin melanjutkan.",
   },
   {
-    question: "Apa yang terjadi kalau jatah membuat soal habis?",
-    answer: "Kuis yang sudah dibuat tetap bisa dipakai. Untuk membuat soal baru, tunggu jatah periode berikutnya atau pindah ke paket yang lebih besar.",
+    question: "Apa yang terjadi jika kuota pembuatan soal habis?",
+    answer: "Kuis yang sudah dibuat tetap bisa dipakai. Pembuatan soal baru bisa dilakukan pada periode berikutnya atau setelah naik paket.",
   },
   planDifference,
   {
@@ -73,7 +73,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Apakah soalnya pasti benar?",
-        answer: "Belum tentu. Soal disusun oleh AI, yaitu program yang meniru cara manusia menulis, sehingga tetap bisa keliru. Karena itu guru selalu diminta memeriksa sebelum membagikan.",
+        answer: "Belum tentu. Soal dari AI bisa keliru. AI adalah program komputer yang menyusun teks menyerupai tulisan manusia. Karena itu guru perlu memeriksa semua soal sebelum dibagikan.",
       },
     ],
   },
@@ -83,8 +83,8 @@ export const faqGroups: FaqGroup[] = [
     items: [
       studentAccount,
       {
-        question: "Bagaimana kalau siswa membuka tab lain?",
-        answer: `Perpindahan tab tercatat dan terlihat oleh guru. Pada pelanggaran ke-${MAX_TAB_VIOLATIONS}, jawaban siswa itu dikumpulkan otomatis.`,
+        question: "Bagaimana jika siswa membuka tab lain?",
+        answer: `Perpindahan tab dicatat sebagai informasi untuk guru, bukan penilaian otomatis. Pada pelanggaran ke-${MAX_TAB_VIOLATIONS}, jawaban siswa itu dikumpulkan otomatis.`,
       },
       {
         question: "Kapan siswa melihat kunci jawaban?",
@@ -97,7 +97,7 @@ export const faqGroups: FaqGroup[] = [
     title: "Nilai dan remedial",
     items: [
       {
-        question: "Apa yang saya lihat setelah kuis selesai?",
+        question: "Apa yang Anda lihat setelah kuis selesai?",
         answer: "Nilai setiap siswa, siapa yang sudah lulus KKM (nilai minimal untuk lulus), persentase benar per materi, dan soal yang paling sering salah.",
       },
       {
@@ -106,7 +106,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Bagaimana soal remedial dibuat?",
-        answer: "Pilih kuis yang sudah selesai dan siswa yang ikut. Soal baru dibuat dari materi yang paling banyak salah di kelompok itu. Fitur ini ada di paket Pro.",
+        answer: "Pilih kuis digital yang sudah selesai, lalu konfirmasi siswa yang ikut. Soal baru disusun dari semua topik kuis tersebut. Fitur ini ada di paket Pro.",
       },
     ],
   },
@@ -120,7 +120,7 @@ export const faqGroups: FaqGroup[] = [
     title: "Data dan materi",
     items: [
       {
-        question: "Apakah file PDF saya disimpan?",
+        question: "Apakah file PDF disimpan?",
         answer: "File PDF aslinya tidak disimpan. Yang tersimpan adalah nama dan ukuran file, soal yang dihasilkan, dan gambar yang dipilih guru untuk soal.",
       },
       {

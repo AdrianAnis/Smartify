@@ -17,13 +17,13 @@ export const featureLinks: FeatureLink[] = [
   {
     href: "/fitur/buat-soal",
     label: "Buat soal",
-    text: "Unggah PDF atau foto buku. Soal, kunci, dan penjelasannya langsung disusun.",
+    text: "Unggah PDF atau foto halaman buku. Soal, kunci jawaban, dan penjelasannya disusun otomatis.",
     glyph: "soal",
   },
   {
     href: "/fitur/soal-remedial",
     label: "Soal remedial",
-    text: "Siswa di bawah KKM sudah ditandai. Soal barunya diambil dari topik yang paling banyak salah.",
+    text: "Siswa di bawah KKM sudah ditandai. Soal baru disusun dari semua topik kuis asal.",
     glyph: "remedial",
   },
   {
@@ -35,12 +35,13 @@ export const featureLinks: FeatureLink[] = [
   {
     href: "/fitur/penjelasan-siswa",
     label: "Penjelasan untuk siswa",
-    text: "Setelah kuis selesai, siswa membaca kunci dan alasan di setiap nomor.",
+    text: "Setelah kuis selesai, siswa membaca kunci jawaban dan penjelasan tiap nomor.",
     glyph: "penjelasan",
   },
 ];
 
 export const navLinks: SiteLink[] = [
+  { href: "/", label: "Beranda" },
   { href: "/cara-kerja", label: "Cara kerja" },
   { href: "/harga", label: "Harga" },
   { href: "/artikel", label: "Artikel" },
@@ -63,19 +64,18 @@ export const footerGroups: FooterGroup[] = [
     ],
   },
   {
-    title: "Sumber",
+    title: "Panduan",
     links: [
       { href: "/artikel", label: "Artikel" },
       { href: "/bantuan", label: "Bantuan" },
       { href: "/untuk-guru", label: "Untuk guru SMA/SMK/MA" },
-      { href: "/untuk-sekolah", label: "Untuk sekolah" },
     ],
   },
   {
     title: "Perusahaan",
     links: [
       { href: "/tentang", label: "Tentang Smartify" },
-      { href: "/tentang#roadmap", label: "Roadmap" },
+      { href: "/tentang#roadmap", label: "Rencana pengembangan" },
       { href: "/kontak", label: "Kontak" },
       { href: "/privasi", label: "Kebijakan privasi" },
       { href: "/syarat", label: "Syarat penggunaan" },

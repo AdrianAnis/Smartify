@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/marketing/LegalPage";
 import { pageMetadata } from "@/lib/seo";
-import { SERVICE_FEE_RATE } from "@/lib/subscription/plans";
 
 export const metadata: Metadata = pageMetadata({
   title: "Syarat penggunaan",
@@ -36,8 +35,8 @@ const sections: LegalSection[] = [
   {
     title: "Paket dan pembayaran",
     items: [
-      "Paket berlaku 7 atau 30 hari sejak pembayaran berhasil.",
-      `Pembayaran lewat QRIS dikenai biaya layanan ${SERVICE_FEE_RATE * 100}% yang ditampilkan sebelum membayar.`,
+      "Paket berlaku 7 atau 30 hari. Masa pakai dihitung sejak pembayaran berhasil, atau setelah paket sebelumnya berakhir.",
+      "Total pembayaran sudah termasuk biaya layanan, dan rinciannya tampil sebelum membayar.",
       "Paket tidak diperpanjang otomatis.",
     ],
     needsReview: "Ketentuan pengembalian dana dan pembatalan paket.",
@@ -60,7 +59,7 @@ const sections: LegalSection[] = [
 export default function TermsPage() {
   return (
     <LegalPage
-      title="Aturan main memakai Smartify"
+      title="Aturan memakai Smartify"
       description="Ringkas dan bisa dibaca dalam beberapa menit."
       sections={sections}
     />

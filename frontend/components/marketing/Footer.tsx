@@ -8,7 +8,7 @@ export function Footer() {
       <div className="site-wrap grid gap-12 py-16 lg:grid-cols-[1.3fr_2fr] lg:gap-16">
         <div>
           <Image src="/logo_smartify.svg" alt="Smartify" width={132} height={31} className="h-auto w-32" />
-          <p className="mt-4 max-w-xs text-base">Asisten kuis untuk guru SMA/SMK/MA sederajat. Soal, nilai, dan remedial dari materi ajar sendiri.</p>
+          <p className="mt-4 max-w-xs text-base">Asisten kuis untuk guru SMA, SMK, dan MA. Soal, nilai, dan remedial dari materi ajar sendiri.</p>
         </div>
         <nav aria-label="Tautan kaki halaman" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
           {footerGroups.map((group) => (

@@ -19,16 +19,16 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const facts: { glyph: GlyphName; title: string; text: string }[] = [
-  { glyph: "berkas", title: "PDF atau foto buku", text: "Pakai materi ajar yang sudah dimiliki guru." },
-  { glyph: "hp", title: "Siswa tanpa akun", text: "Buka tautan, isi nama, kerjakan." },
+  { glyph: "berkas", title: "PDF atau foto buku", text: "Gunakan materi ajar yang sudah Anda miliki." },
+  { glyph: "hp", title: "Siswa tanpa akun", text: "Siswa membuka tautan, mengisi nama, lalu mengerjakan." },
   { glyph: "qris", title: "Bayar lewat QRIS", text: "Tanpa perpanjangan otomatis." },
 ];
 
 const steps: { screen: Screen; title: string; text: string }[] = [
   { screen: screens.upload, title: "Unggah materi", text: "Pilih PDF bab yang akan diujikan, lalu tentukan jumlah dan jenis soalnya." },
-  { screen: screens.questions, title: "Periksa soalnya", text: "Kunci dan penjelasan sudah terisi. Ubah atau hapus yang kurang pas." },
-  { screen: screens.studentQuestion, title: "Bagikan ke kelas", text: "Siswa mengerjakan dari HP. Siswa yang pindah tab tercatat, dan guru bisa melihatnya." },
-  { screen: screens.remedial, title: "Siapkan remedial", text: "Siswa di bawah KKM, nilai minimal untuk lulus, sudah dicentang. Tinggal buat soal barunya." },
+  { screen: screens.questions, title: "Periksa soalnya", text: "Kunci dan penjelasan sudah terisi. Soal dari AI bisa keliru, jadi periksa sebelum dibagikan." },
+  { screen: screens.studentQuestion, title: "Bagikan ke kelas", text: "Siswa mengerjakan lewat HP. Perpindahan tab dicatat sebagai informasi untuk guru, bukan penilaian otomatis." },
+  { screen: screens.remedial, title: "Siapkan remedial", text: "Siswa di bawah KKM (nilai minimal untuk lulus) sudah ditandai. Guru kemudian membuat soal barunya." },
 ];
 
 const jsonLd = [
@@ -66,8 +66,8 @@ export default function HomePage() {
         <div className="site-wrap text-center">
           <h1 className="mx-auto max-w-3xl">Dari materi ajar jadi soal dalam hitungan menit</h1>
           <p className="mx-auto mt-6 max-w-xl text-lg text-blue-100">
-            Asisten kuis untuk guru SMA/SMK/MA sederajat. Soal disusun dari PDF materi ajar, siswa mengerjakan dari HP,
-            nilainya terkumpul sendiri.
+            Asisten kuis untuk guru SMA, SMK, dan MA. Soal disusun dari PDF materi ajar, siswa mengerjakan lewat HP,
+            dan nilai terkumpul otomatis.
           </p>
           <ButtonLink href={REGISTER.href} variant="white" className="mt-9">
             {REGISTER.label}
@@ -77,7 +77,6 @@ export default function HomePage() {
 
       <section className="site-wrap pt-16 sm:pt-24" aria-label="Tampilan Smartify">
         <DeviceShowcase />
-        <p className="mt-5 text-center text-[0.9375rem]">Layar asli Smartify. Nama dan nilainya data contoh.</p>
       </section>
 
       <section className="site-wrap pt-16 sm:pt-24" aria-label="Yang perlu diketahui">
@@ -106,7 +105,14 @@ export default function HomePage() {
       </section>
 
       <section className="site-section site-wrap" aria-labelledby="harga">
-        <SectionHeading id="harga" center title="Bayar saat" accent="perlu saja" className="mb-10" />
+        <SectionHeading
+          id="harga"
+          center
+          title="Pilih paket untuk"
+          accent="kelas Anda"
+          description="Bayar per masa pakai, 30 hari atau 7 hari. Tidak ada langganan dan tidak ada tagihan berulang."
+          className="mb-10"
+        />
         <Pricing />
       </section>
 
@@ -122,7 +128,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <CtaBand title="Ulangan minggu depan, soalnya bisa siap hari ini." text="Buat akun tanpa biaya, pilih paketnya belakangan." />
+      <CtaBand title="Soal ulangan minggu depan bisa siap hari ini." text="Membuat akun tidak dipungut biaya. Pilih paket saat Anda siap." />
     </>
   );
 }

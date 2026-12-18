@@ -29,10 +29,10 @@ interface TierCopy {
 
 const TIERS: Record<PlanId, TierCopy> = {
   starter: {
-    fit: "Untuk ulangan harian biasa",
+    fit: "Untuk ulangan harian",
     points: (plan) => [
-      `Buat soal ${plan.generatePerPeriod} kali dalam ${plan.durationDays} hari`,
-      `Sampai ${plan.maxQuestionsPerGenerate} soal sekali buat`,
+      `Kuota pembuatan soal ${plan.generatePerPeriod} kali dalam ${plan.durationDays} hari`,
+      `Sampai ${plan.maxQuestionsPerGenerate} soal setiap kali dibuat`,
       "Materi dari PDF atau foto buku",
       "Pilihan ganda atau isian singkat",
       "Kunci dan penjelasan di setiap soal",
@@ -41,12 +41,12 @@ const TIERS: Record<PlanId, TierCopy> = {
     ],
   },
   pro: {
-    fit: "Untuk yang rutin memberi remedial",
+    fit: "Untuk guru yang rutin mengadakan remedial",
     includes: "Semua isi Starter, ditambah:",
     points: (plan) => [
-      `Buat soal ${plan.generatePerPeriod} kali dalam ${plan.durationDays} hari`,
-      `Sampai ${plan.maxQuestionsPerGenerate} soal sekali buat`,
-      "Soal remedial dari topik yang sering salah",
+      `Kuota pembuatan soal ${plan.generatePerPeriod} kali dalam ${plan.durationDays} hari`,
+      `Sampai ${plan.maxQuestionsPerGenerate} soal setiap kali dibuat`,
+      "Soal remedial dari semua topik kuis asal",
       "Kisi-kisi untuk administrasi",
       "Tingkat kesulitan Sulit",
       "Pilihan ganda dan isian dalam satu kuis",
@@ -57,8 +57,8 @@ const TIERS: Record<PlanId, TierCopy> = {
     includes: "Semua isi Pro, ditambah:",
     points: () => [
       "Dipakai beberapa guru di satu sekolah",
-      "Jatah membuat soal sesuai kebutuhan",
-      "Jumlah soal sekali buat bisa disesuaikan",
+      "Kuota pembuatan soal sesuai kebutuhan",
+      "Jumlah soal per pembuatan bisa disesuaikan",
       "Harga dibicarakan langsung dengan tim",
     ],
   },
@@ -70,7 +70,7 @@ export function Pricing() {
   return (
     <div>
       <fieldset className="mx-auto mb-10 flex w-fit rounded-(--r) bg-primary-tint p-1.5">
-        <legend className="sr-only">Masa berlaku paket</legend>
+        <legend className="sr-only">Masa pakai paket</legend>
         {CADENCES.map(({ value, label }) => (
           <label
             key={value}

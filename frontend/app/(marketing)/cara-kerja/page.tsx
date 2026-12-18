@@ -27,12 +27,12 @@ const steps: { screen: Screen; title: string; text: string }[] = [
   {
     screen: screens.questions,
     title: "Periksa satu per satu",
-    text: "Soal otomatis bisa saja keliru. Perbaiki atau hapus yang tidak cocok sebelum dibagikan.",
+    text: "Soal dari AI bisa keliru. Periksa sebelum dibagikan, lalu perbaiki atau hapus yang tidak sesuai.",
   },
   {
     screen: screens.studentQuestion,
     title: "Bagikan ke siswa",
-    text: "Kirim tautan ke grup kelas atau tampilkan kode QR. Siswa mengisi nama dan langsung mulai.",
+    text: "Kirim tautan ke grup kelas atau tampilkan kode QR. Siswa mengisi nama, lalu mulai mengerjakan.",
   },
   {
     screen: screens.scores,
@@ -61,8 +61,8 @@ export default function HowItWorksPage() {
     <>
       <PageHero
         title="Dari satu PDF"
-        accent="sampai nilai terkumpul"
-        description="Lima langkah, langsung di browser laptop atau HP."
+        accent="hingga rekap nilai"
+        description="Lima langkah, bisa dikerjakan dari laptop atau HP."
       />
 
       <ol className="site-wrap grid gap-20 pt-16 sm:gap-28 sm:pt-24">
@@ -74,14 +74,14 @@ export default function HowItWorksPage() {
       </ol>
 
       <section className="site-section site-wrap" aria-labelledby="materi-saya">
-        <SectionHeading id="materi-saya" title="Apa yang terjadi" accent="pada materi saya?" className="mb-10" />
+        <SectionHeading id="materi-saya" title="Apa yang terjadi" accent="pada materi Anda?" className="mb-10" />
         <TextColumns items={materialFacts} />
         <Link href="/privasi" className="site-link mt-8 inline-flex min-h-11 items-center">
           Baca kebijakan privasi
         </Link>
       </section>
 
-      <CtaBand title="Siapkan satu PDF, sisanya ikuti langkahnya." text="Mulai dengan kuis pendek 10 soal supaya mudah diperiksa." />
+      <CtaBand title="Siapkan satu file PDF. Langkah berikutnya dipandu di aplikasi." text="Mulai dengan kuis pendek 10 soal supaya mudah diperiksa." />
     </>
   );
 }

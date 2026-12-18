@@ -34,8 +34,8 @@ export default function ArticlesPage() {
         />
       </div>
       <CtaBand
-        title="Sudah punya materinya? Jadikan soal sekarang."
-        text="Buat akun tanpa biaya, pilih paketnya belakangan."
+        title="Sudah punya materinya? Buat soalnya sekarang."
+        text="Membuat akun tidak dipungut biaya. Pilih paket saat Anda siap."
       />
     </>
   );

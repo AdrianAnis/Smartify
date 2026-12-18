@@ -15,14 +15,14 @@ const scenarios = [
   {
     id: "ulangan-harian",
     screen: screens.questions,
-    title: "Ulangan harian besok pagi",
-    text: "Unggah PDF bab pewarisan sifat, pilih 10 sampai 20 soal, lalu buang yang belum diajarkan.",
+    title: "Untuk ulangan harian",
+    text: "Unggah PDF satu bab, pilih 10 sampai 20 soal, lalu hapus soal yang belum diajarkan.",
   },
   {
     id: "remedial",
     screen: screens.remedial,
-    title: "Remedial untuk sebagian siswa",
-    text: "Siswa di bawah KKM sudah dicentang. Soal barunya diambil dari topik yang sering salah.",
+    title: "Remedial untuk siswa di bawah KKM",
+    text: "Siswa di bawah KKM sudah ditandai. Soal baru disusun dari semua topik kuis asal.",
   },
   {
     id: "uts",
@@ -36,9 +36,9 @@ export default function ForTeachersPage() {
   return (
     <>
       <PageHero
-        title="Waktu koreksi,"
-        accent="kembalikan untuk mengajar"
-        description="Tiga keadaan yang biasa dihadapi guru SMA/SMK/MA, dan cara Smartify membantu."
+        title="Lebih banyak waktu"
+        accent="untuk mengajar"
+        description="Tiga situasi yang sering dihadapi guru SMA/SMK/MA, dan cara Smartify membantu."
       >
         <ButtonLink href={REGISTER.href}>{REGISTER.label}</ButtonLink>
       </PageHero>
@@ -51,7 +51,7 @@ export default function ForTeachersPage() {
         ))}
       </div>
 
-      <CtaBand title="Mulai dari satu kelas, satu ulangan pendek." text="Pilih paket 7 hari kalau hanya ingin mencoba." />
+      <CtaBand title="Mulai dari satu kelas dan satu ulangan pendek." text="Paket 7 hari bisa dipilih untuk mencoba." />
     </>
   );
 }
