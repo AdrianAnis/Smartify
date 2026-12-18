@@ -9,7 +9,6 @@ const PAGES = [
   ...featureLinks.map((link) => link.href),
   "/cara-kerja",
   "/untuk-guru",
-  "/untuk-sekolah",
   "/harga",
   "/artikel",
   "/bantuan",
