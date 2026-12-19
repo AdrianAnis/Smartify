@@ -50,6 +50,7 @@ func New(deps Deps) *fiber.App {
 	authed := app.Group("/api", s.requireUser)
 	authed.Get("/auth/me", s.me)
 	authed.Get("/dashboard", s.dashboard)
+	authed.Get("/user/quota", s.quota)
 	authed.Get("/user/profile", s.profile)
 	authed.Patch("/user/profile", s.updateProfile)
 
