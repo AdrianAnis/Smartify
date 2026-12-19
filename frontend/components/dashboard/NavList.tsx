@@ -11,14 +11,11 @@ interface NavListProps {
 }
 
 export function NavList({ groups, pathname, collapsed = false, onNavigate }: NavListProps) {
-  const labelClass = collapsed ? "sr-only" : "truncate";
-  const rowLayout = collapsed ? "justify-center px-0" : "gap-3 px-3";
-
   return (
-    <div className={`flex flex-col gap-2 ${collapsed ? "px-2" : "px-3"}`}>
+    <div className="flex flex-col gap-2 px-3">
       {groups.map((group) => (
         <div key={group.label}>
-          <p className={`truncate px-3 pb-1 text-sm font-semibold ${collapsed ? "select-none text-transparent" : "text-muted-foreground"}`}>{group.label}</p>
+          <p className={`truncate px-3.5 pb-1 text-sm font-semibold transition-opacity duration-200 motion-reduce:transition-none ${collapsed ? "select-none opacity-0" : "text-muted-foreground opacity-100"}`}>{group.label}</p>
           <ul className="flex flex-col gap-1">
             {group.items.map((item) => {
               const Icon = item.icon;
@@ -30,14 +27,14 @@ export function NavList({ groups, pathname, collapsed = false, onNavigate }: Nav
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? item.name : undefined}
-                    className={`focus-ring flex min-h-12 items-center rounded-md text-base transition-colors ${rowLayout} ${
+                    className={`focus-ring flex min-h-12 items-center gap-3 overflow-hidden rounded-md px-3.5 text-base transition-colors ${
                       active
                         ? "bg-primary font-semibold text-primary-foreground"
                         : "font-medium text-foreground hover:bg-soft"
                     }`}
                   >
                     <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    <span className={labelClass}>{item.name}</span>
+                    <span className={`truncate whitespace-nowrap transition-opacity duration-200 motion-reduce:transition-none ${collapsed ? "opacity-0" : "opacity-100"}`}>{item.name}</span>
                   </Link>
                 </li>
               );
