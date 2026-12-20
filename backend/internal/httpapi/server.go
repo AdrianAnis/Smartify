@@ -6,6 +6,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 
 	"smartify/backend/internal/auth"
+	"smartify/backend/internal/payment"
 	"smartify/backend/internal/ratelimit"
 	"smartify/backend/internal/supabase"
 	"smartify/backend/internal/user"
@@ -16,10 +17,13 @@ const authCookie = "auth_token"
 type Deps struct {
 	DB           *supabase.Client
 	Verifier     *auth.Verifier
+	Payments     *payment.Service
 	Users        *user.Service
 	RateLimit    *ratelimit.Limiter
 	AppURL       string
 	CookieSecure bool
+	WebhookToken string
+	Company      payment.CompanyInfo
 }
 
 type Server struct {
@@ -39,6 +43,8 @@ func New(deps Deps) *fiber.App {
 		return c.JSON(fiber.Map{"ok": true})
 	})
 
+	app.Post("/api/payment/mayar/webhook", s.mayarWebhook)
+
 	app.Post("/api/auth/register", s.register)
 	app.Post("/api/auth/resend-code", s.resendCode)
 	app.Post("/api/auth/verify", s.verify)
@@ -50,6 +56,11 @@ func New(deps Deps) *fiber.App {
 	authed := app.Group("/api", s.requireUser)
 	authed.Get("/auth/me", s.me)
 	authed.Get("/dashboard", s.dashboard)
+	authed.Post("/payment/checkout", s.checkout)
+	authed.Get("/payment/preview", s.previewCheckout)
+	authed.Get("/payment/transactions/:id", s.refreshTransaction)
+	authed.Get("/payment/transactions/:id/invoice", s.downloadInvoice)
+	authed.Get("/user/billing", s.billing)
 	authed.Get("/user/quota", s.quota)
 	authed.Get("/user/profile", s.profile)
 	authed.Patch("/user/profile", s.updateProfile)
@@ -79,6 +90,14 @@ func currentUser(c *fiber.Ctx) *auth.User {
 }
 
 func errorHandler(c *fiber.Ctx, err error) error {
+	var limitErr payment.LimitError
+	if errors.As(err, &limitErr) {
+		return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{"error": limitErr.Error()})
+	}
+	var publicErr payment.PublicError
+	if errors.As(err, &publicErr) {
+		return c.Status(fiber.StatusBadGateway).JSON(fiber.Map{"error": publicErr.Error()})
+	}
 	var fiberErr *fiber.Error
 	if errors.As(err, &fiberErr) {
 		return c.Status(fiberErr.Code).JSON(fiber.Map{"error": fiberErr.Message})

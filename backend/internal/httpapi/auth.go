@@ -1,8 +1,6 @@
 package httpapi
 
 import (
-	"bytes"
-	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
@@ -51,12 +49,6 @@ func (s *Server) clearAuthCookie(c *fiber.Ctx) {
 		Name: authCookie, Value: "", Path: "/", MaxAge: -1,
 		HTTPOnly: true, Secure: s.deps.CookieSecure, SameSite: "Lax",
 	})
-}
-
-func decodeStrict(raw []byte, out any) error {
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	return dec.Decode(out)
 }
 
 type registerBody struct {

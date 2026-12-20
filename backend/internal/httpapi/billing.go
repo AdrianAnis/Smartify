@@ -150,3 +150,20 @@ func (s *Server) quota(c *fiber.Ctx) error {
 	return c.JSON(sum)
 }
 
+func (s *Server) billing(c *fiber.Ctx) error {
+	user := currentUser(c)
+	sum, err := s.buildSummary(c, user)
+	if err != nil {
+		return err
+	}
+	transactions, err := s.deps.Payments.ListOwn(c.Context(), user.UserID)
+	if err != nil {
+		return err
+	}
+	return c.JSON(fiber.Map{
+		"planId": sum.PlanID, "planCode": sum.PlanCode, "planName": sum.PlanName, "cadence": sum.Cadence,
+		"periodStartedAt": sum.StartedAt, "expiredAt": sum.ExpiredAt, "periodEndsAt": sum.PeriodEndsAt,
+		"next": sum.Next, "generation": sum.Generation, "chatbot": sum.Chatbot, "paper": sum.Paper, "features": sum.Features,
+		"transactions": transactions,
+	})
+}
