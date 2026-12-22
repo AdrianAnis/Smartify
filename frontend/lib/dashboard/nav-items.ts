@@ -1,6 +1,7 @@
 import {
   IconBilling,
   IconBlueprint,
+  IconClasses,
   IconCreateQuiz,
   IconHome,
   IconPaperCheck,
@@ -31,6 +32,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Kuis",
     items: [
       { name: "Beranda", href: "/dashboard", icon: IconHome, exact: true, onMobileBar: true },
+      { name: "Kelas", href: "/dashboard/kelas", icon: IconClasses, exact: false, onMobileBar: true },
       { name: "Kuis saya", href: "/dashboard/kuis", icon: IconQuizzes, exact: false, sections: ["/quiz"], onMobileBar: true },
       { name: "Buat kuis", href: "/generate", icon: IconCreateQuiz, exact: false, onMobileBar: true },
     ],
@@ -58,14 +60,15 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
+export function mobileBarItems(groups: NavGroup[]) {
+  return groups.flatMap((group) => group.items).filter((item) => item.onMobileBar);
+}
 
-export const MOBILE_BAR_ITEMS: NavItem[] = NAV_ITEMS.filter((item) => item.onMobileBar);
-
-export const MOBILE_MORE_GROUPS: NavGroup[] = NAV_GROUPS.map((group) => ({
-  label: group.label,
-  items: group.items.filter((item) => !item.onMobileBar),
-})).filter((group) => group.items.length > 0);
+export function mobileMoreGroups(groups: NavGroup[]) {
+  return groups
+    .map((group) => ({ label: group.label, items: group.items.filter((item) => !item.onMobileBar) }))
+    .filter((group) => group.items.length > 0);
+}
 
 function isWithin(pathname: string, base: string) {
   return pathname === base || pathname.startsWith(base + "/");
@@ -77,6 +80,6 @@ export function isNavItemActive(item: NavItem, pathname: string | null) {
   return ownMatch || (item.sections ?? []).some((section) => isWithin(pathname, section));
 }
 
-export function findActiveNavItem(pathname: string | null) {
-  return NAV_ITEMS.find((item) => isNavItemActive(item, pathname)) ?? null;
+export function findActiveNavItem(groups: NavGroup[], pathname: string | null) {
+  return groups.flatMap((group) => group.items).find((item) => isNavItemActive(item, pathname)) ?? null;
 }

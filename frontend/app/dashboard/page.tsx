@@ -3,8 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { QuizRow, QuizRowHeader } from "@/components/dashboard/QuizRow";
+import { KelasGuruList } from "@/components/kelas/KelasGuruList";
 import { HomeSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { LoadError } from "@/components/ui/LoadError";
+import { useResource } from "@/lib/api/use-resource";
+import { withoutTrailingPeriod } from "@/lib/kelas/format";
+import { recentlyActiveKelas } from "@/lib/kelas/rules";
+import type { KelasListResponse } from "@/lib/kelas/types";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useQuizList } from "@/lib/dashboard/use-quiz-list";
 import { usePlanSummary } from "@/lib/subscription/use-plan-summary";
@@ -40,12 +45,14 @@ export default function HomePage() {
   const user = useCurrentUser();
   const { state: quizState, retry } = useQuizList();
   const planState = usePlanSummary();
+  const { state: kelasState, retry: retryKelas } = useResource<KelasListResponse>("/api/kelas", "Daftar kelas belum bisa dimuat");
 
-  if (quizState.status === "loading" || planState.status === "loading") return <HomeSkeleton />;
+  if (quizState.status === "loading" || planState.status === "loading" || kelasState.status === "loading") return <HomeSkeleton />;
 
   const quizzes = quizState.status === "ready" ? quizState.quizzes : [];
   const summary = planState.status === "ready" ? planState.summary : null;
   const recent = quizzes.slice(0, RECENT_LIMIT);
+  const recentKelas = kelasState.status === "ready" ? recentlyActiveKelas(kelasState.data.kelas, RECENT_LIMIT) : [];
   const firstName = user?.nama.trim().split(/\s+/)[0];
 
   return (
@@ -82,6 +89,35 @@ export default function HomePage() {
       )}
 
       {summary?.plan?.id === "starter" && <UpgradeCard />}
+
+      {kelasState.status === "error" && (
+        <LoadError title="Daftar kelas belum bisa dimuat" message={withoutTrailingPeriod(kelasState.message)} onRetry={retryKelas} />
+      )}
+
+      {kelasState.status === "ready" && (
+        <section aria-labelledby="recent-kelas-title">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="recent-kelas-title" className="text-xl font-bold text-foreground">
+              Kelas terbaru
+            </h2>
+            <Link
+              href="/dashboard/kelas"
+              className="focus-ring inline-flex min-h-12 items-center rounded-md text-base font-semibold text-primary-strong underline-offset-4 hover:underline"
+            >
+              {recentKelas.length > 0 ? "Lihat semua kelas" : "Buka halaman Kelas"}
+            </Link>
+          </div>
+          {recentKelas.length > 0 ? (
+            <div className="mt-3">
+              <KelasGuruList label="Kelas terbaru" items={recentKelas} />
+            </div>
+          ) : (
+            <p className="mt-3 rounded-xl border border-border bg-card px-5 py-4 text-base text-muted">
+              Belum ada kelas aktif. Buat kelas agar siswa bisa bergabung dan nilainya masuk ke rekap.
+            </p>
+          )}
+        </section>
+      )}
 
       {recent.length > 0 && (
         <section aria-labelledby="recent-title">

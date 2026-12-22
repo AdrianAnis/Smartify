@@ -1,21 +1,22 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { PlanButton } from "@/components/dashboard/PlanButton";
 import { AccountMenu } from "@/components/dashboard/AccountMenu";
 import { SIDEBAR_NAV_ID } from "@/components/dashboard/Sidebar";
 import { IconSidebarCollapsed, IconSidebarExpanded } from "@/components/icons/SmartifyIcons";
-import { buildBreadcrumbs } from "@/lib/dashboard/breadcrumbs";
+import type { Crumb } from "@/lib/dashboard/breadcrumbs";
 
 interface TopbarProps {
   collapsed: boolean;
   onToggleCollapsed: () => void;
+  homeHref: string;
+  crumbs: Crumb[];
+  actions?: ReactNode;
 }
 
-export function Topbar({ collapsed, onToggleCollapsed }: TopbarProps) {
-  const crumbs = buildBreadcrumbs(usePathname());
+export function Topbar({ collapsed, onToggleCollapsed, homeHref, crumbs, actions }: TopbarProps) {
   const toggleLabel = collapsed ? "Buka sidebar" : "Tutup sidebar";
 
   return (
@@ -36,7 +37,7 @@ export function Topbar({ collapsed, onToggleCollapsed }: TopbarProps) {
         )}
       </button>
 
-      <Link href="/dashboard" className="focus-ring flex items-center rounded-md lg:hidden">
+      <Link href={homeHref} className="focus-ring flex items-center rounded-md lg:hidden">
         <Image src="/logo_smartify.svg" alt="Smartify, ke Beranda" width={108} height={25} className="h-[25px] w-auto" />
       </Link>
 
@@ -72,7 +73,7 @@ export function Topbar({ collapsed, onToggleCollapsed }: TopbarProps) {
       )}
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
-        <PlanButton />
+        {actions}
         <AccountMenu />
       </div>
     </header>

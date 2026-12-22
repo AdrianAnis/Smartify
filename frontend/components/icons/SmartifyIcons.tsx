@@ -7,6 +7,7 @@ export {
   ChartColumnIcon as IconResult,
   CheckIcon as IconCheck,
   CirclePlayIcon as IconTutorial,
+  CircleUserIcon as IconProfile,
   CreditCardIcon as IconBilling,
   EllipsisIcon as IconMore,
   FileCheckIcon as IconPaperCheck,
@@ -24,5 +25,6 @@ export {
   SmartphoneIcon as IconDevice,
   TableIcon as IconBlueprint,
   UploadIcon as IconUpload,
+  UsersIcon as IconClasses,
   XIcon as IconClose,
 } from "lucide-react";
