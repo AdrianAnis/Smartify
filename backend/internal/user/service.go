@@ -24,6 +24,22 @@ const (
 	resetTokenTTL       = time.Hour
 )
 
+const (
+	RoleGuru  = "guru"
+	RoleSiswa = "siswa"
+)
+
+func IsSelfServiceRole(role string) bool {
+	return role == RoleGuru || role == RoleSiswa
+}
+
+func HomePathFor(role string) string {
+	if role == RoleSiswa {
+		return "/siswa"
+	}
+	return "/dashboard"
+}
+
 var (
 	ErrEmailTaken          = errors.New("Email sudah terdaftar")
 	ErrInvalidCredential   = errors.New("Email atau password salah")
@@ -88,7 +104,11 @@ func (s *Service) createVerification(ctx context.Context, email string) (string,
 	return code, nil
 }
 
-func (s *Service) InitiateRegistration(ctx context.Context, email, password, nama string) error {
+func (s *Service) InitiateRegistration(ctx context.Context, email, password, nama, role string) error {
+	if !IsSelfServiceRole(role) {
+		return errors.New("Peran akun tidak valid")
+	}
+
 	existing, err := s.repo.FindByEmail(ctx, email)
 	if err != nil {
 		return err
@@ -102,7 +122,7 @@ func (s *Service) InitiateRegistration(ctx context.Context, email, password, nam
 		return err
 	}
 
-	if err := s.repo.SaveTempRegistration(ctx, email, string(hash), nama, s.now().Add(verificationTTL)); err != nil {
+	if err := s.repo.SaveTempRegistration(ctx, email, string(hash), nama, role, s.now().Add(verificationTTL)); err != nil {
 		return errors.New("gagal menyimpan data sementara")
 	}
 
@@ -161,7 +181,7 @@ func (s *Service) VerifyAndCreateUser(ctx context.Context, email, code string) (
 		return nil, ErrRegistrationExpired
 	}
 
-	created, err := s.repo.InsertUser(ctx, email, temp.PasswordHash, temp.Nama)
+	created, err := s.repo.InsertUser(ctx, email, temp.PasswordHash, temp.Nama, temp.Role)
 	if err != nil {
 		return nil, errors.New("gagal membuat akun")
 	}
@@ -187,21 +207,21 @@ func (s *Service) Login(ctx context.Context, email, password string, rememberMe 
 		return nil, nil, ErrInvalidCredential
 	}
 
-	session, err := s.CreateSession(ctx, account.UserID, rememberMe)
+	session, err := s.CreateSession(ctx, account.UserID, account.Role, rememberMe)
 	if err != nil {
 		return nil, nil, err
 	}
 	return account, session, nil
 }
 
-func (s *Service) CreateSession(ctx context.Context, userID int64, rememberMe bool) (*Session, error) {
+func (s *Service) CreateSession(ctx context.Context, userID int64, role string, rememberMe bool) (*Session, error) {
 	days := sessionDays
 	if rememberMe {
 		days = sessionDaysRemember
 	}
 	ttl := time.Duration(days) * 24 * time.Hour
 
-	token, err := auth.IssueToken(s.secret, userID, ttl)
+	token, err := auth.IssueToken(s.secret, userID, role, ttl)
 	if err != nil {
 		return nil, err
 	}

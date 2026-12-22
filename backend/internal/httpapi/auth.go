@@ -8,6 +8,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 
 	"smartify/backend/internal/ratelimit"
+	"smartify/backend/internal/user"
 )
 
 var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
@@ -55,6 +56,7 @@ type registerBody struct {
 	Nama     string `json:"nama"`
 	Email    string `json:"email"`
 	Password string `json:"password"`
+	Peran    string `json:"peran"`
 }
 
 func (s *Server) register(c *fiber.Ctx) error {
@@ -65,6 +67,10 @@ func (s *Server) register(c *fiber.Ctx) error {
 	nama := strings.TrimSpace(body.Nama)
 	email := strings.ToLower(strings.TrimSpace(body.Email))
 	password := body.Password
+	role := strings.TrimSpace(body.Peran)
+	if role == "" {
+		role = user.RoleGuru
+	}
 
 	if email == "" || password == "" || nama == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Semua field harus diisi"})
@@ -75,11 +81,14 @@ func (s *Server) register(c *fiber.Ctx) error {
 	if !emailPattern.MatchString(email) {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Format email tidak valid"})
 	}
+	if !user.IsSelfServiceRole(role) {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Pilih daftar sebagai guru atau siswa"})
+	}
 	if s.rateLimited(c, "register", email) {
 		return nil
 	}
 
-	if err := s.deps.Users.InitiateRegistration(c.Context(), email, password, nama); err != nil {
+	if err := s.deps.Users.InitiateRegistration(c.Context(), email, password, nama, role); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -171,7 +180,7 @@ func (s *Server) login(c *fiber.Ctx) error {
 
 	s.setAuthCookie(c, session.Token, session.MaxAge)
 	return c.JSON(fiber.Map{
-		"success": true, "redirectTo": "/dashboard",
+		"success": true, "redirectTo": user.HomePathFor(account.Role),
 		"user": fiber.Map{
 			"user_id": account.UserID, "email": account.Email, "nama": account.Nama,
 			"role": account.Role, "avatar_url": account.AvatarURL,

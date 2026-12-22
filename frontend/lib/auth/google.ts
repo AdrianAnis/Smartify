@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "crypto";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { GoogleProfile } from "./auth-service";
+import type { SelfServiceRole } from "./roles";
 
 export const GOOGLE_OAUTH_COOKIE = "google_oauth";
 export const GOOGLE_OAUTH_COOKIE_PATH = "/api/auth/google";
@@ -17,6 +18,7 @@ export interface GoogleOAuthState {
   codeVerifier: string;
   nonce: string;
   redirect: string;
+  peran: SelfServiceRole;
 }
 
 export class GoogleAuthError extends Error {
@@ -44,7 +46,7 @@ function getGoogleConfig() {
   };
 }
 
-export function createGoogleAuthRequest(redirect: string) {
+export function createGoogleAuthRequest(redirect: string, peran: SelfServiceRole) {
   const { clientId, redirectUri } = getGoogleConfig();
 
   const oauthState: GoogleOAuthState = {
@@ -52,6 +54,7 @@ export function createGoogleAuthRequest(redirect: string) {
     codeVerifier: base64Url(randomBytes(32)),
     nonce: base64Url(randomBytes(16)),
     redirect,
+    peran,
   };
 
   const codeChallenge = base64Url(
@@ -84,7 +87,7 @@ export function parseOAuthState(raw: string | undefined): GoogleOAuthState | nul
       typeof value?.nonce === "string" &&
       typeof value?.redirect === "string"
     ) {
-      return value;
+      return { ...value, peran: value.peran === "siswa" ? "siswa" : "guru" };
     }
   } catch {
     return null;

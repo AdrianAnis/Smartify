@@ -23,7 +23,13 @@ export const RATE_LIMITS = {
   paperUpload: { ip: [200, HOUR], email: [150, HOUR] },
   paperProcess: { ip: [30, HOUR], email: [20, HOUR] },
   asisten: { ip: [90, HOUR], email: [60, HOUR] },
+  gabungKelas: { ip: [60, 10 * MINUTE], email: [10, 10 * MINUTE] },
+  materi: { ip: [20, HOUR], email: [10, HOUR] },
+  penjelasan: { ip: [120, HOUR], email: [30, HOUR] },
+  foto: { ip: [30, HOUR], email: [10, HOUR] },
 } as const;
+
+const FAIL_CLOSED_RETRY_SECONDS = 60;
 
 export function getClientIp(request: NextRequest): string {
   return (
@@ -34,7 +40,7 @@ export function getClientIp(request: NextRequest): string {
   );
 }
 
-async function hit(rule: RateLimitRule): Promise<RateLimitResult> {
+async function hit(rule: RateLimitRule, failClosed: boolean): Promise<RateLimitResult> {
   const { data, error } = await supabaseServer.rpc("rate_limit_hit", {
     p_key: rule.key,
     p_limit: rule.limit,
@@ -45,7 +51,7 @@ async function hit(rule: RateLimitRule): Promise<RateLimitResult> {
 
   if (error || !row) {
     console.error("Rate limit error:", error);
-    return { allowed: true, retryAfter: 0 };
+    return failClosed ? { allowed: false, retryAfter: FAIL_CLOSED_RETRY_SECONDS } : { allowed: true, retryAfter: 0 };
   }
 
   return { allowed: row.allowed, retryAfter: row.retry_after };
@@ -53,9 +59,10 @@ async function hit(rule: RateLimitRule): Promise<RateLimitResult> {
 
 export async function checkRateLimit(
   rules: RateLimitRule[],
+  options: { failClosed?: boolean } = {},
 ): Promise<RateLimitResult> {
   for (const rule of rules) {
-    const result = await hit(rule);
+    const result = await hit(rule, options.failClosed ?? false);
     if (!result.allowed) return result;
   }
   return { allowed: true, retryAfter: 0 };

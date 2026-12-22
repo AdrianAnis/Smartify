@@ -34,14 +34,16 @@ func NewVerifier(db *supabase.Client, secret string) *Verifier {
 }
 
 type claims struct {
-	UserID int64 `json:"userId"`
+	UserID int64  `json:"userId"`
+	Role   string `json:"role,omitempty"`
 	jwt.RegisteredClaims
 }
 
-func IssueToken(secret []byte, userID int64, ttl time.Duration) (string, error) {
+func IssueToken(secret []byte, userID int64, role string, ttl time.Duration) (string, error) {
 	now := time.Now()
 	c := claims{
 		UserID: userID,
+		Role:   role,
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),

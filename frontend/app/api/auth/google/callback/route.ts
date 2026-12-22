@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const profile = await exchangeCodeForProfile(code, oauthState);
-    const user = await findOrCreateGoogleUser(profile);
+    const user = await findOrCreateGoogleUser(profile, oauthState.peran);
     const { token, maxAge } = await createSession(user);
 
     const response = NextResponse.redirect(

@@ -2,6 +2,7 @@ import { SignJWT, jwtVerify } from "jose";
 import type { NextRequest } from "next/server";
 import { supabaseServer } from "../supabase/server";
 import { getActiveEntitlement } from "../subscription/entitlement.server";
+import type { SelfServiceRole } from "./roles";
 
 export const AUTH_COOKIE = "auth_token";
 
@@ -59,7 +60,7 @@ export interface GoogleProfile {
 
 const GOOGLE_USER_COLUMNS = "user_id, email, nama, role, avatar_url, google_id";
 
-export async function findOrCreateGoogleUser(profile: GoogleProfile) {
+export async function findOrCreateGoogleUser(profile: GoogleProfile, peran: SelfServiceRole) {
   const email = profile.email.trim().toLowerCase();
 
   const { data: byGoogleId } = await supabaseServer
@@ -97,7 +98,7 @@ export async function findOrCreateGoogleUser(profile: GoogleProfile) {
     .insert({
       email,
       nama: profile.nama || email.split("@")[0],
-      role: "guru",
+      role: peran,
       password_hash: null,
       google_id: profile.googleId,
       avatar_url: profile.avatarUrl,

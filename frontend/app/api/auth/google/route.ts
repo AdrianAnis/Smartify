@@ -20,7 +20,8 @@ export async function GET(request: NextRequest) {
     if (!limit.allowed) return loginError("rate");
 
     const redirect = getSafeRedirect(request.nextUrl.searchParams.get("redirect"));
-    const { url, oauthState } = createGoogleAuthRequest(redirect);
+    const peran = request.nextUrl.searchParams.get("peran") === "siswa" ? "siswa" : "guru";
+    const { url, oauthState } = createGoogleAuthRequest(redirect, peran);
 
     const response = NextResponse.redirect(url);
     response.cookies.set(GOOGLE_OAUTH_COOKIE, JSON.stringify(oauthState), {

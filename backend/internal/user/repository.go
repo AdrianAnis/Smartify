@@ -26,6 +26,7 @@ type Verification struct {
 type TempRegistration struct {
 	PasswordHash string    `json:"password_hash"`
 	Nama         string    `json:"nama"`
+	Role         string    `json:"role"`
 	ExpiresAt    time.Time `json:"expires_at"`
 }
 
@@ -65,10 +66,10 @@ func (r *Repository) FindByEmail(ctx context.Context, email string) (*Account, e
 	return &rows[0], nil
 }
 
-func (r *Repository) InsertUser(ctx context.Context, email, passwordHash, nama string) (*Account, error) {
+func (r *Repository) InsertUser(ctx context.Context, email, passwordHash, nama, role string) (*Account, error) {
 	var rows []Account
 	body := map[string]any{
-		"email": email, "password_hash": passwordHash, "nama": nama, "role": "guru",
+		"email": email, "password_hash": passwordHash, "nama": nama, "role": role,
 	}
 	if err := r.db.Insert(ctx, "users", body, &rows); err != nil {
 		return nil, err
@@ -131,11 +132,11 @@ func (r *Repository) MarkVerificationUsed(ctx context.Context, id int64) error {
 	return r.db.Update(ctx, "email_verifications", eq("id", fmt.Sprint(id)), map[string]any{"is_used": true}, nil)
 }
 
-func (r *Repository) SaveTempRegistration(ctx context.Context, email, passwordHash, nama string, expiresAt time.Time) error {
+func (r *Repository) SaveTempRegistration(ctx context.Context, email, passwordHash, nama, role string, expiresAt time.Time) error {
 	_ = r.db.Delete(ctx, "temporary_registrations", url.Values{"expires_at": {"lt." + nowRFC3339()}})
 	_ = r.db.Delete(ctx, "temporary_registrations", eq("email", email))
 	return r.db.Insert(ctx, "temporary_registrations", map[string]any{
-		"email": email, "password_hash": passwordHash, "nama": nama,
+		"email": email, "password_hash": passwordHash, "nama": nama, "role": role,
 		"expires_at": expiresAt.UTC().Format(time.RFC3339Nano),
 	}, nil)
 }
@@ -143,7 +144,7 @@ func (r *Repository) SaveTempRegistration(ctx context.Context, email, passwordHa
 func (r *Repository) FindTempRegistration(ctx context.Context, email string) (*TempRegistration, error) {
 	var rows []TempRegistration
 	q := url.Values{
-		"select": {"password_hash,nama,expires_at"},
+		"select": {"password_hash,nama,role,expires_at"},
 		"email":  {"eq." + email},
 		"limit":  {"1"},
 	}
