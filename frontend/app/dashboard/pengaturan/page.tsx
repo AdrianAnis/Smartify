@@ -4,9 +4,12 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { LoadError } from "@/components/ui/LoadError";
+import { FotoProfilEditor } from "@/components/profil/FotoProfilEditor";
 import { AccountAccess } from "@/components/pengaturan/AccountAccess";
 import { LogoutSection } from "@/components/pengaturan/LogoutSection";
 import { WhatsAppSupportLink } from "@/components/support/WhatsAppSupportLink";
+import { readJson } from "@/lib/api/client";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
 
 interface ProfileForm {
   nama: string;
@@ -111,6 +114,7 @@ function TextField({
 }
 
 export default function SettingsPage() {
+  const user = useCurrentUser();
   const [loadState, setLoadState] = useState<LoadState>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
   const [form, setForm] = useState<ProfileForm>(EMPTY_FORM);
@@ -124,7 +128,7 @@ export default function SettingsPage() {
     const load = async () => {
       try {
         const res = await fetch("/api/user/profile");
-        const data: unknown = await res.json();
+        const data: unknown = await readJson(res);
         if (!res.ok) throw new Error(readError(data, "Profil belum bisa dimuat"));
         if (cancelled) return;
         setForm(toForm(data));
@@ -168,7 +172,7 @@ export default function SettingsPage() {
           lama_mengajar_tahun: form.lamaMengajar === "" ? null : Number(form.lamaMengajar),
         }),
       });
-      const data: unknown = await res.json();
+      const data: unknown = await readJson(res);
       if (!res.ok) throw new Error(readError(data, "Profil belum tersimpan"));
       setForm(toForm(data));
       setShowErrors(false);
@@ -189,6 +193,11 @@ export default function SettingsPage() {
         <h2 id="profile-title" className="text-xl font-bold text-foreground">
           Profil guru
         </h2>
+        {user && (
+          <div className="mt-6">
+            <FotoProfilEditor key={user.user_id} user={user} keterangan="Terlihat oleh siswa di kelas Anda." />
+          </div>
+        )}
 
         {loadState.status === "loading" && (
           <div className="mt-6 grid gap-6 md:grid-cols-2" aria-busy="true">
