@@ -36,6 +36,8 @@ export interface PlanDefinition {
   kisiKisi: boolean;
   chatbotMessagesPerPeriod: number | null;
   paperChecksPerPeriod: number | null;
+  maxKelas: number | null;
+  penjelasanPerPeriod: number | null;
 }
 
 const STARTER_BASE = {
@@ -47,6 +49,7 @@ const STARTER_BASE = {
   kisiKisi: false,
   chatbotMessagesPerPeriod: 0,
   paperChecksPerPeriod: 0,
+  maxKelas: 2,
   checkout: true,
 } as const;
 
@@ -57,6 +60,7 @@ const PRO_BASE = {
   hardDifficulty: true,
   remedial: true,
   kisiKisi: true,
+  maxKelas: 5,
   checkout: true,
 } as const;
 
@@ -69,6 +73,7 @@ export const PLAN_BY_CODE: Record<PlanKey, PlanDefinition> = {
     durationDays: MONTHLY_DAYS,
     priceIdr: 49000,
     generatePerPeriod: 15,
+    penjelasanPerPeriod: 250,
   },
   starter_weekly: {
     ...STARTER_BASE,
@@ -78,6 +83,7 @@ export const PLAN_BY_CODE: Record<PlanKey, PlanDefinition> = {
     durationDays: WEEKLY_DAYS,
     priceIdr: 15000,
     generatePerPeriod: 4,
+    penjelasanPerPeriod: 60,
   },
   pro_monthly: {
     ...PRO_BASE,
@@ -89,6 +95,7 @@ export const PLAN_BY_CODE: Record<PlanKey, PlanDefinition> = {
     generatePerPeriod: 60,
     chatbotMessagesPerPeriod: 300,
     paperChecksPerPeriod: 100,
+    penjelasanPerPeriod: 800,
   },
   pro_weekly: {
     ...PRO_BASE,
@@ -100,6 +107,7 @@ export const PLAN_BY_CODE: Record<PlanKey, PlanDefinition> = {
     generatePerPeriod: 14,
     chatbotMessagesPerPeriod: 70,
     paperChecksPerPeriod: 25,
+    penjelasanPerPeriod: 200,
   },
   enterprise: {
     id: "enterprise",
@@ -117,6 +125,8 @@ export const PLAN_BY_CODE: Record<PlanKey, PlanDefinition> = {
     kisiKisi: true,
     chatbotMessagesPerPeriod: null,
     paperChecksPerPeriod: null,
+    maxKelas: null,
+    penjelasanPerPeriod: null,
   },
 };
 

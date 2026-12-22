@@ -40,6 +40,15 @@ export function describePlanFeatures(plan: PlanDefinition): PlanFeatureRow[] {
     { label: "Generate soal remedial", included: plan.remedial },
     { label: "Generate kisi-kisi", included: plan.kisiKisi },
     { label: "AI Insight analisis kelas", included: true },
+    {
+      label: plan.maxKelas === null ? "Kelas: sesuai kesepakatan" : `${plan.maxKelas} kelas aktif`,
+      included: true,
+    },
+    { label: "Unggah materi kelas, memakai 1 kuota generate per materi", included: true },
+    {
+      label: quotaLabel(plan.penjelasanPerPeriod, "Penjelasan materi untuk siswa", period),
+      included: plan.penjelasanPerPeriod !== 0,
+    },
     { label: "Ekspor CSV, XLSX, dan DOCX", included: true },
     ...(ASISTEN_ENABLED
       ? [

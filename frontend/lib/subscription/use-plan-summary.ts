@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { resolvePlan, type PlanDefinition } from "@/lib/subscription/plans";
+import { readJson } from "@/lib/api/client";
 
 export interface QuotaLine {
   used: number;
@@ -73,7 +74,7 @@ export function usePlanSummary() {
       try {
         const res = await fetch("/api/user/quota");
         if (!res.ok) throw new Error(`Quota request failed: ${res.status}`);
-        const summary = parseSummary(await res.json());
+        const summary = parseSummary(await readJson(res));
         if (!cancelled) setState({ status: "ready", summary });
       } catch (err) {
         console.error("Load plan summary error:", err);
