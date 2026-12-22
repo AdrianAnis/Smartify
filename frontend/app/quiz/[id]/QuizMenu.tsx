@@ -6,6 +6,7 @@ import { EllipsisVerticalIcon, Pencil, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useDismissable } from "@/lib/hooks/use-dismissable";
 import { QUIZ_TITLE_MAX_LENGTH } from "@/lib/quiz/editable";
+import { readJson } from "@/lib/api/client";
 
 interface Props {
   id: string;
@@ -42,7 +43,7 @@ export function QuizMenu({ id, judul, status, onRenamed }: Props) {
     setError("");
     try {
       const res = await fetch(`/api/quiz/${id}`, init);
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data.error);
       onSuccess();
     } catch (err) {

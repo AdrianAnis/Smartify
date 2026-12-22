@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEve
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { RotateCw } from "lucide-react";
+import { DialogCloseButton } from "@/components/ui/DialogCloseButton";
 import { previewPhoto } from "@/lib/quiz/compress-photo";
 import { FULL_CROP, isFullCrop, moveCrop, nextRotation, resizeCrop, type CropCorner, type CropRect, type Rotation } from "@/lib/quiz/crop";
 
@@ -140,14 +141,17 @@ export function PhotoCropper({ file, position, total, busy, onApply, onSkip }: P
         aria-labelledby={titleId}
         className="flex max-h-[94dvh] w-full max-w-2xl flex-col rounded-t-xl border border-border bg-card sm:rounded-xl"
       >
-        <div className="shrink-0 px-5 pt-5 sm:px-6">
-          <p className="text-base text-muted">
-            Foto {position} dari {total}
-          </p>
-          <h2 id={titleId} className="mt-1 text-xl font-bold text-foreground">
-            Potong foto
-          </h2>
-          <p className="mt-1 text-base text-muted">Geser kotak atau tarik sudutnya sampai hanya halaman buku yang terlihat.</p>
+        <div className="flex shrink-0 items-start gap-3 pl-5 pr-3 pt-5 sm:pl-6">
+          <div className="min-w-0 flex-1">
+            <p className="text-base text-muted">
+              Foto {position} dari {total}
+            </p>
+            <h2 id={titleId} className="mt-1 text-xl font-bold text-foreground">
+              Potong foto
+            </h2>
+            <p className="mt-1 text-base text-muted">Geser kotak atau tarik sudutnya sampai hanya halaman buku yang terlihat.</p>
+          </div>
+          <DialogCloseButton onClick={onSkip} disabled={busy} />
         </div>
 
         <div className="min-h-0 flex-1 overflow-auto px-5 py-4 sm:px-6">

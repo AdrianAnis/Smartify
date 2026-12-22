@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import type { QuizSoal } from "@/lib/quiz/types";
+import { readJson } from "@/lib/api/client";
 
 interface QuestionEditorProps {
   quizId: string;
@@ -63,7 +64,7 @@ export function QuestionEditor({
               }),
         }),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data.error);
       onSaved(data.soal);
     } catch (err) {

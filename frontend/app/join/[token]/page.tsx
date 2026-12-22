@@ -1,12 +1,15 @@
 "use client";
 
 import { use, useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { STUDENT_SHOWCASE_COPY } from "@/components/auth/AuthShowcase";
 import { QuizFacts } from "@/components/quiz/QuizFacts";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { AlertCircle, Loader2, ArrowRight } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
+import { readJson } from "@/lib/api/client";
+import { studentRegisterHref } from "@/lib/auth/roles";
 
 interface KuisInfo {
   sesiId: number;
@@ -16,6 +19,9 @@ interface KuisInfo {
   durasiMenit: number;
   status: string;
   isRegistered?: boolean;
+  kuisKelas?: boolean;
+  namaAkun?: string | null;
+  namaKelas?: string | null;
 }
 
 export default function JoinPage({
@@ -28,6 +34,7 @@ export default function JoinPage({
   const [kuisInfo, setKuisInfo] = useState<KuisInfo | null>(null);
   const [nama, setNama] = useState("");
   const [error, setError] = useState("");
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [notice, setNotice] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isJoining, setIsJoining] = useState(false);
@@ -36,9 +43,10 @@ export default function JoinPage({
     async function fetchKuisInfo(t: string) {
       try {
         const res = await fetch(`/api/join/${t}`);
-        const data = await res.json();
+        const data = await readJson(res);
         if (!res.ok) {
           setError(data.error ?? "Tautan tidak valid.");
+          setNeedsLogin(data.perluMasuk === true);
           return;
         }
 
@@ -81,9 +89,9 @@ export default function JoinPage({
       const res = await fetch(`/api/join/${token}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nama: nama.trim() }),
+        body: JSON.stringify(kuisInfo?.kuisKelas ? {} : { nama: nama.trim() }),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
         setError(data.error ?? "Gagal bergabung.");
         return;
@@ -100,12 +108,12 @@ export default function JoinPage({
     return (
       <AuthLayout showcase showcaseCopy={STUDENT_SHOWCASE_COPY}>
         <div className="space-y-4" aria-busy="true">
-          <Skeleton className="mx-auto h-8 w-52" />
-          <Skeleton className="mx-auto h-4 w-64" />
-          <div className="pt-4">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="mt-2 h-12 w-full" />
-          </div>
+          <span className="sr-only" role="status">
+            Memuat kuis
+          </span>
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-5 w-full" />
+          <Skeleton className="mt-2 h-28 w-full" />
           <Skeleton className="h-12 w-full" />
         </div>
       </AuthLayout>
@@ -113,66 +121,94 @@ export default function JoinPage({
   }
 
   if (error && !kuisInfo) {
+    const joinPath = `/join/${token}`;
     return (
       <AuthLayout showcase showcaseCopy={STUDENT_SHOWCASE_COPY} formTitle="Tidak bisa bergabung" formDescription={error}>
-        <p className="text-sm text-muted">Minta guru mengirim tautan atau kode QR yang baru.</p>
+        {needsLogin ? (
+          <div className="space-y-3">
+            <Link href={`/auth/login?redirect=${encodeURIComponent(joinPath)}`} className="btn-primary w-full">
+              Masuk dengan akun siswa
+            </Link>
+            <Link
+              href={studentRegisterHref(joinPath)}
+              className="btn-secondary w-full"
+            >
+              Buat akun siswa
+            </Link>
+          </div>
+        ) : (
+          <p className="text-sm text-muted">Minta guru mengirim tautan atau kode QR yang baru.</p>
+        )}
       </AuthLayout>
     );
   }
 
+  const isClassQuiz = Boolean(kuisInfo?.kuisKelas);
+  const facts = kuisInfo
+    ? [
+        ...(isClassQuiz && kuisInfo.namaKelas ? [{ label: "Kelas", value: kuisInfo.namaKelas }] : []),
+        { label: "Jumlah soal", value: `${kuisInfo.totalSoal} soal` },
+        { label: "Waktu mengerjakan", value: `${kuisInfo.durasiMenit} menit` },
+        ...(isClassQuiz && kuisInfo.namaAkun ? [{ label: "Masuk sebagai", value: kuisInfo.namaAkun }] : []),
+      ]
+    : [];
+
   return (
-    <AuthLayout
-      showcase
-      showcaseCopy={STUDENT_SHOWCASE_COPY}
-      formTitle={kuisInfo?.judul}
-      formDescription="Tulis nama, lalu tunggu guru memulai kuis."
-    >
-      {kuisInfo && <QuizFacts totalSoal={kuisInfo.totalSoal} durasiMenit={kuisInfo.durasiMenit} />}
+    <AuthLayout showcase showcaseCopy={STUDENT_SHOWCASE_COPY}>
+      <h1 className="break-words text-2xl font-bold leading-tight tracking-[-0.02em] text-foreground">{kuisInfo?.judul}</h1>
+      <p className="mt-2 text-base text-muted">
+        {isClassQuiz
+          ? "Waktu mulai berjalan saat guru menekan Mulai. Nilai Anda masuk ke rekap kelas."
+          : "Tulis nama Anda, lalu tunggu guru memulai kuis."}
+      </p>
+
+      <div className="mt-6">
+        <QuizFacts items={facts} />
+      </div>
 
       <form onSubmit={handleJoin} className="mt-6 space-y-4">
-        <div>
-          <label htmlFor="nama" className="block text-sm font-medium text-label">
-            Nama
-          </label>
-          <input
-            id="nama"
-            type="text"
-            autoComplete="off"
-            autoFocus
-            value={nama}
-            onChange={(e) => setNama(e.target.value)}
-            placeholder="Nama lengkap"
-            maxLength={50}
-            className="field-input mt-2 px-4"
-            required
-          />
-        </div>
+        {!isClassQuiz && (
+          <div>
+            <label htmlFor="nama" className="block text-base font-semibold text-foreground">
+              Nama
+            </label>
+            <input
+              id="nama"
+              type="text"
+              autoComplete="off"
+              autoFocus
+              value={nama}
+              onChange={(e) => setNama(e.target.value)}
+              placeholder="Nama lengkap"
+              maxLength={50}
+              className="field-input mt-2"
+              required
+            />
+          </div>
+        )}
 
         {notice && (
-          <p role="status" className="flex items-start gap-2.5 rounded-md border border-warning/40! bg-warning-subtle p-3 text-sm text-warning-text">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p role="status" className="flex items-start gap-2.5 rounded-md border border-warning/40! bg-warning-subtle p-3 text-base text-warning-text">
+            <AlertCircle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
             {notice}
           </p>
         )}
 
         {error && (
-          <p role="alert" className="flex items-start gap-2.5 rounded-md border border-danger-border! bg-danger-subtle p-3 text-sm text-danger-text">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p role="alert" className="flex items-start gap-2.5 rounded-md border border-danger-border! bg-danger-subtle p-3 text-base text-danger-text">
+            <AlertCircle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
             {error}
           </p>
         )}
 
-        <button type="submit" disabled={isJoining || !nama.trim()} className="btn-primary w-full">
+        <button type="submit" disabled={isJoining || (!isClassQuiz && !nama.trim())} className="btn-primary w-full">
           {isJoining ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
               Bergabung...
             </>
           ) : (
-            <>
-              Masuk ruang tunggu
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </>
+            "Masuk ruang tunggu"
           )}
         </button>
       </form>

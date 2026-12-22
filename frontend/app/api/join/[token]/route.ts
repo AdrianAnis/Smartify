@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getActiveSesiByToken } from "@/lib/classroom/session";
+import { getActiveSesiByToken, PARTICIPANT_COOKIE, setParticipantCookie } from "@/lib/classroom/session";
 import { joinAsParticipant, getParticipantByToken, listParticipants } from "@/lib/classroom/participant";
-import { PARTICIPANT_COOKIE } from "@/lib/classroom/session";
+import { checkClassQuizAccess, findStudentParticipant, joinAsStudent } from "@/lib/kelas/kuis-kelas.server";
 import { publishQuizRealtimeEvent } from "@/lib/classroom/realtime";
 import { checkRateLimit, rulesFor, tooManyRequests } from "@/lib/auth/rate-limit";
 import { endQuizIfExpired } from "@/lib/classroom/end-quiz";
@@ -35,18 +35,34 @@ export async function GET(
       kuis.status = "selesai";
     }
 
+    const access = await checkClassQuizAccess(request, sesi.kuis_id);
+    if (access.kind === "denied") return access.response;
+
     const participantCookie = request.cookies.get(PARTICIPANT_COOKIE)?.value;
     let currentParticipant = null;
+    let reattachToken: string | null = null;
 
-    if (participantCookie) {
-      const p = await getParticipantByToken(participantCookie);
+    if (access.kind === "member") {
+      const own = await findStudentParticipant(sesi.kuis_id, access.user.user_id);
+      if (own) {
+        currentParticipant = { peserta_id: own.peserta_id, nama: own.nama, status: own.status };
+        if (participantCookie !== own.session_token) reattachToken = own.session_token;
+      }
+    } else if (participantCookie) {
+      const p = await getParticipantByToken(participantCookie, request);
       if (p && p.kuis_id === sesi.kuis_id) {
         currentParticipant = p;
       }
     }
 
+    const respond = (body: Record<string, unknown>, init?: ResponseInit) => {
+      const response = NextResponse.json(body, init);
+      if (reattachToken) setParticipantCookie(response, reattachToken);
+      return response;
+    };
+
     if (kuis.status === "selesai") {
-      return NextResponse.json(
+      return respond(
         {
           error: "Sesi kuis sudah berakhir.",
           status: "selesai",
@@ -57,7 +73,7 @@ export async function GET(
     }
 
     if (kuis.status === "ongoing" && !currentParticipant) {
-      return NextResponse.json(
+      return respond(
         {
           error: "Kuis sudah dimulai. Pendaftaran peserta baru telah ditutup.",
           status: "ongoing",
@@ -69,7 +85,7 @@ export async function GET(
 
     const participants = await listParticipants(sesi.kuis_id);
 
-    return NextResponse.json({
+    return respond({
       sesiId: sesi.sesi_id,
       kuisId: sesi.kuis_id,
       judul: kuis.judul,
@@ -79,6 +95,9 @@ export async function GET(
       jumlahPeserta: participants.length,
       namaPeserta: currentParticipant && kuis.status === "waiting" ? participants.map((p) => p.nama) : [],
       isRegistered: Boolean(currentParticipant),
+      kuisKelas: access.kind === "member",
+      namaAkun: access.kind === "member" ? access.user.nama : null,
+      namaKelas: access.kind === "member" ? access.namaKelas : null,
       participant: currentParticipant
         ? {
             pesertaId: currentParticipant.peserta_id,
@@ -116,6 +135,14 @@ export async function POST(
       );
     }
 
+    const access = await checkClassQuizAccess(request, sesi.kuis_id);
+    if (access.kind === "denied") return access.response;
+
+    if (access.kind === "member") {
+      const own = await findStudentParticipant(sesi.kuis_id, access.user.user_id);
+      if (own) return studentJoinResponse(own, sesi.kuis_id);
+    }
+
     const [limit, { count: participantCount }] = await Promise.all([
       checkRateLimit(rulesFor("joinQuiz", request)),
       supabaseServer
@@ -129,6 +156,12 @@ export async function POST(
         { error: "Ruang tunggu sudah penuh. Hubungi guru." },
         { status: 409 },
       );
+    }
+
+    if (access.kind === "member") {
+      const peserta = await joinAsStudent(sesi.kuis_id, sesi.sesi_id, access.user);
+      await publishQuizRealtimeEvent(token, "participant_changed");
+      return studentJoinResponse(peserta, sesi.kuis_id);
     }
 
     const body = await request.json();
@@ -168,14 +201,7 @@ export async function POST(
       kuisId: sesi.kuis_id,
     });
 
-    response.cookies.set(PARTICIPANT_COOKIE, sessionToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 8,
-    });
-
+    setParticipantCookie(response, sessionToken);
     return response;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Terjadi kesalahan.";
@@ -185,4 +211,10 @@ export async function POST(
     console.error("Join participant error:", error);
     return NextResponse.json({ error: "Gagal bergabung ke kuis." }, { status: 500 });
   }
+}
+
+function studentJoinResponse(peserta: { peserta_id: number; nama: string; session_token: string }, kuisId: number) {
+  const response = NextResponse.json({ pesertaId: peserta.peserta_id, nama: peserta.nama, kuisId });
+  setParticipantCookie(response, peserta.session_token);
+  return response;
 }

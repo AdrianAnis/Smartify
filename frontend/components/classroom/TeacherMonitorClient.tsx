@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Users, AlertTriangle, StopCircle, Trophy } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { readJson } from "@/lib/api/client";
 
 interface ParticipantMonitor {
   pesertaId: number;
@@ -60,7 +61,7 @@ export function TeacherMonitorClient({
         return;
       }
 
-      const data = await res.json();
+      const data = await readJson(res);
       if (data.kuis) setKuis(data.kuis);
       if (data.participants) setParticipants(data.participants);
     } catch (error) {
@@ -127,7 +128,7 @@ export function TeacherMonitorClient({
     setEndError("");
     try {
       const res = await fetch(`/api/quiz/${kuisId}/end`, { method: "POST" });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
         setEndError(data.error ?? "Gagal mengakhiri kuis.");
         return;

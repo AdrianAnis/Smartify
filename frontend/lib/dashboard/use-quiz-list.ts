@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toAnswerMode, type AnswerMode, type QuizStatus } from "@/lib/quiz/labels";
+import { readJson } from "@/lib/api/client";
 
 export interface QuizListItem {
   public_id: string;
@@ -56,7 +57,7 @@ export function useQuizList() {
           router.replace("/auth/login");
           return;
         }
-        const data: unknown = await res.json();
+        const data: unknown = await readJson(res);
         const record = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
         if (!res.ok) {
           throw new Error(typeof record.error === "string" ? record.error : "Daftar kuis belum bisa dimuat");

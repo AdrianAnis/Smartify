@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Tidak ada sesi peserta." }, { status: 401 });
   }
 
-  const peserta = await getParticipantByToken(sessionToken);
+  const peserta = await getParticipantByToken(sessionToken, request);
   if (!peserta) {
     return NextResponse.json({ error: "Sesi tidak valid." }, { status: 401 });
   }

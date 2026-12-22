@@ -18,6 +18,8 @@ import {
 import { supabase } from "@/lib/supabase/client";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DIFFICULTY_LABELS } from "@/lib/quiz/labels";
+import { readJson } from "@/lib/api/client";
+import { Avatar } from "@/components/ui/Avatar";
 
 interface Peserta {
   public_id: string;
@@ -25,6 +27,7 @@ interface Peserta {
   nama: string;
   status: string;
   joined_at: string;
+  foto: string | null;
 }
 
 interface Props {
@@ -79,7 +82,7 @@ export function WaitingRoomClient({
     const fetchId = ++latestFetchIdRef.current;
     try {
       const res = await fetch(`/api/quiz/${kuisId}/participants`);
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
         console.error(`Failed to refresh waiting-room participants: HTTP ${res.status}`);
         return;
@@ -127,7 +130,7 @@ export function WaitingRoomClient({
     setStartError("");
     try {
       const res = await fetch(`/api/quiz/${kuisId}/start`, { method: "POST" });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
         setStartError(data.error ?? "Gagal memulai sesi.");
         return;
@@ -195,7 +198,7 @@ export function WaitingRoomClient({
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
         <section className="rounded-xl bg-card p-5 border border-border">
           <div className="flex items-center gap-2 text-primary">
             <ScanLine className="h-5 w-5" />
@@ -301,16 +304,14 @@ export function WaitingRoomClient({
 
           <div className="mt-4 flex min-h-[240px] flex-1 rounded-xl bg-soft p-4 sm:p-5">
             {hasPeserta ? (
-              <ul className="flex flex-wrap content-start gap-3">
+              <ul className="flex min-w-0 flex-wrap content-start gap-3">
                 {peserta.map((p) => (
                   <li
                     key={p.peserta_id}
-                    className="group inline-flex animate-[pop-in_220ms_ease-out] items-center gap-2.5 rounded-xl bg-white py-2 pl-2 pr-2 border border-border motion-reduce:animate-none"
+                    className="group inline-flex max-w-full animate-[pop-in_220ms_ease-out] items-center gap-2.5 rounded-xl border border-border bg-white py-1 pl-2 pr-1 motion-reduce:animate-none"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-bold text-primary">
-                      {p.nama.charAt(0).toUpperCase()}
-                    </span>
-                    <span className="max-w-[14rem] truncate text-base font-semibold text-gray-900">
+                    <Avatar nama={p.nama} foto={p.foto} tone="tint" className="h-8 w-8 text-sm" />
+                    <span className="min-w-0 max-w-[14rem] truncate text-base font-semibold text-gray-900">
                       {p.nama}
                     </span>
                     <button
@@ -320,7 +321,7 @@ export function WaitingRoomClient({
                         setKickTarget(p);
                       }}
                       aria-label={`Keluarkan ${p.nama}`}
-                      className="flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition-all hover:bg-danger-subtle hover:text-danger-strong focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger sm:opacity-0 sm:group-hover:opacity-100"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted transition-all hover:bg-danger-subtle hover:text-danger-strong focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger sm:opacity-0 sm:group-hover:opacity-100"
                     >
                       <X className="h-4 w-4" />
                     </button>

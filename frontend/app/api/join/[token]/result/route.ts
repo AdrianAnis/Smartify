@@ -20,7 +20,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const peserta = await getParticipantByToken(participantToken);
+    const peserta = await getParticipantByToken(participantToken, request, { cukupPemilik: true });
     if (!peserta || peserta.kuis_id !== sesi.kuis_id) {
       return NextResponse.json({ error: "Peserta tidak valid." }, { status: 403 });
     }
@@ -75,7 +75,8 @@ export async function GET(
         pilihan_jawaban (
           pilihan_id,
           teks_pilihan,
-          is_benar
+          is_benar,
+          urutan
         ),
         kunci_jawaban (
           jawaban_text
@@ -116,6 +117,11 @@ export async function GET(
         studentAnswer: g?.jawaban ?? "",
         isBenar: g?.is_benar ?? false,
         correctAnswer,
+        pilihan: s.tipe_soal === "pilihan_ganda" && Array.isArray(s.pilihan_jawaban)
+          ? [...s.pilihan_jawaban]
+              .sort((a, b) => a.urutan - b.urutan)
+              .map((p) => ({ pilihanId: p.pilihan_id, teks: p.teks_pilihan, benar: p.is_benar }))
+          : [],
       };
     });
 
@@ -128,6 +134,7 @@ export async function GET(
       statusKelulusan: hasil.status_kelulusan,
       gradedAt: hasil.graded_at,
       correctCount,
+      kuisKelas: peserta.siswa_id !== null,
       reviewAvailable,
       reviewQuestions: reviewAvailable ? reviewQuestions : [],
     });

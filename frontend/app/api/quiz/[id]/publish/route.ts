@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
+import { openWaitingRoom } from "@/lib/classroom/session";
 import { requireQuizOwner } from "@/lib/quiz/quiz-owner";
 import { loadQuestions } from "@/lib/quiz/questions";
 import type { QuizSoal } from "@/lib/quiz/types";
@@ -50,7 +51,16 @@ export async function POST(
       return NextResponse.json({ error: "Kuis sudah dipublish" }, { status: 409 });
     }
 
-    return NextResponse.json({ success: true, status: "published" });
+    if (owner.kuis.mode_jawaban !== "digital") return NextResponse.json({ success: true, status: "published" });
+
+    try {
+      await openWaitingRoom(owner.kuis.kuis_id);
+    } catch (error) {
+      console.error("Open waiting room after publish error:", error instanceof Error ? error.name : "unknown");
+      return NextResponse.json({ success: true, status: "published" });
+    }
+
+    return NextResponse.json({ success: true, status: "waiting" });
   } catch (error) {
     console.error("Publish quiz error:", error);
     return NextResponse.json({ error: "Gagal mempublish kuis" }, { status: 500 });

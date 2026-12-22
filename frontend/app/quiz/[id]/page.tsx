@@ -26,6 +26,7 @@ import { canCreateKisi } from "@/lib/kisi-kisi/rules";
 import type { QuizDetail, QuizSoal } from "@/lib/quiz/types";
 import { QuizMenu } from "./QuizMenu";
 import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
+import { readJson } from "@/lib/api/client";
 
 type DetailTab = "soal" | "hasil";
 
@@ -222,13 +223,13 @@ export default function QuizDetailPage() {
           router.replace(`/auth/login?redirect=/quiz/${id}`);
           return;
         }
-        const data = await res.json();
+        const data = await readJson(res);
         if (!res.ok) throw new Error(data.error);
         setKuis({ ...data.kuis, mode_jawaban: toAnswerMode(data.kuis?.mode_jawaban) });
         setSoal(Array.isArray(data.soal) ? data.soal : []);
 
         if (sRes.ok) {
-          const sData = await sRes.json();
+          const sData = await readJson(sRes);
           if (sData.stats) setSummary(sData.stats);
         }
       } catch (err) {
@@ -262,8 +263,12 @@ export default function QuizDetailPage() {
     setPublishError("");
     try {
       const res = await fetch(`/api/quiz/${id}/publish`, { method: "POST" });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data.error);
+      if (data.status === "waiting") {
+        router.push(`/quiz/${id}/waiting-room`);
+        return;
+      }
       setKuis((prev) => (prev ? { ...prev, status: "published" } : prev));
       setPublishOpen(false);
     } catch (err) {
@@ -390,10 +395,10 @@ export default function QuizDetailPage() {
       <ConfirmDialog
         open={publishOpen}
         tone="primary"
-        title="Publish kuis?"
-        description={`Kuis "${kuis.judul}" dengan ${soal.length} soal akan siap dimainkan. Soal masih bisa diedit sampai ruang tunggu dibuka.`}
+        title="Publish dan buka ruang tunggu?"
+        description={`Kuis "${kuis.judul}" dengan ${soal.length} soal langsung masuk ruang tunggu, dan siswa bisa bergabung lewat kode QR. Waktu baru berjalan saat Anda menekan Mulai. Setelah ini soal tidak bisa diedit lagi.`}
         confirmLabel="Publish"
-        loadingLabel="Mempublish..."
+        loadingLabel="Membuka ruang tunggu..."
         loading={publishing}
         error={publishError}
         onConfirm={handlePublish}

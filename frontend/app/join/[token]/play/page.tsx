@@ -15,10 +15,12 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { QuestionFigure } from "@/components/quiz/QuestionFigure";
+import { SoalDrawer, SoalDrawerTrigger } from "@/components/quiz/SoalDrawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { MAX_TAB_VIOLATIONS } from "@/lib/classroom/rules";
 import { supabase } from "@/lib/supabase/client";
+import { readJson } from "@/lib/api/client";
 
 const ANSWER_SAVE_RETRIES = 2;
 const ANSWER_RETRY_DELAY_MS = 1000;
@@ -155,7 +157,7 @@ export default function StudentQuizPlayPage({
     async function loadQuiz(t: string) {
       try {
         const res = await fetch(`/api/join/${t}/questions`);
-        const data = await res.json();
+        const data = await readJson(res);
         if (!res.ok) {
           if (res.status === 401 || res.status === 403) {
             router.replace(`/join/${t}`);
@@ -274,7 +276,7 @@ export default function StudentQuizPlayPage({
 
       try {
         const res = await fetch(`/api/join/${token}/submit`, { method: "POST" });
-        const data = await res.json();
+        const data = await readJson(res);
         if (res.ok) {
           router.replace(`/join/${token}/result`);
           return;
@@ -314,12 +316,12 @@ export default function StudentQuizPlayPage({
     async function syncQuizStatus() {
       try {
         const res = await fetch(`/api/join/${token}`, { cache: "no-store" });
-        const data = await res.json();
+        const data = await readJson(res);
         if (data.status === "selesai" || data.status === "finished") {
           const resultRes = await fetch(`/api/join/${token}/result?ready=1`, {
             cache: "no-store",
           });
-          const resultData = await resultRes.json();
+          const resultData = await readJson(resultRes);
           if (resultRes.ok && resultData.ready) {
             router.replace(`/join/${token}/result`);
           } else if (!resultRes.ok) {
@@ -363,7 +365,7 @@ export default function StudentQuizPlayPage({
 
     try {
       const res = await fetch(`/api/join/${token}/violations`, { method: "POST" });
-      const data = await res.json();
+      const data = await readJson(res);
       if (data.autoSubmitted) {
         isAutoSubmittingRef.current = true;
         router.replace(`/join/${token}/result`);
@@ -545,14 +547,10 @@ export default function StudentQuizPlayPage({
               <span>{formatTimer(remainingSeconds)}</span>
             </div>
 
-            <button
-              type="button"
+            <SoalDrawerTrigger
+              label={`Buka daftar soal, ${answeredCount} dari ${questions.length} sudah dijawab`}
               onClick={() => setDrawerOpen(true)}
-              aria-label={`Buka daftar soal, ${answeredCount} dari ${questions.length} sudah dijawab`}
-              className="focus-ring -mr-4 flex h-11 w-10 items-center justify-center rounded-l-xl bg-primary text-primary-foreground sm:-mr-6 lg:hidden"
-            >
-              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-            </button>
+            />
           </div>
         </div>
         <div
@@ -700,42 +698,23 @@ export default function StudentQuizPlayPage({
         </aside>
       </main>
 
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/40 lg:hidden"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setDrawerOpen(false);
+      <SoalDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)}>
+        <QuestionListPanel
+          questions={questions}
+          answers={answers}
+          currentIndex={currentIndex}
+          answeredCount={answeredCount}
+          onSelect={(index) => {
+            setCurrentIndex(index);
+            setDrawerOpen(false);
           }}
-        >
-          <div role="dialog" aria-modal="true" aria-label="Daftar Soal" className="relative w-[min(20rem,calc(100%-3rem))] bg-card">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(false)}
-              aria-label="Tutup daftar soal"
-              className="focus-ring absolute right-full top-1/2 flex h-14 w-10 -translate-y-1/2 items-center justify-center rounded-l-xl bg-primary text-primary-foreground"
-            >
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-            <div className="h-full overflow-y-auto">
-              <QuestionListPanel
-                questions={questions}
-                answers={answers}
-                currentIndex={currentIndex}
-                answeredCount={answeredCount}
-                onSelect={(index) => {
-                  setCurrentIndex(index);
-                  setDrawerOpen(false);
-                }}
-                onSubmit={() => {
-                  setDrawerOpen(false);
-                  setSubmitDialogOpen(true);
-                }}
-                onClose={() => setDrawerOpen(false)}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+          onSubmit={() => {
+            setDrawerOpen(false);
+            setSubmitDialogOpen(true);
+          }}
+          onClose={() => setDrawerOpen(false)}
+        />
+      </SoalDrawer>
 
       <ConfirmDialog
         open={submitDialogOpen}

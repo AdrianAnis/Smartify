@@ -1,8 +1,19 @@
 import "server-only";
 import { randomUUID } from "crypto";
+import type { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export const PARTICIPANT_COOKIE = "participant_token";
+
+export function setParticipantCookie(response: NextResponse, sessionToken: string) {
+  response.cookies.set(PARTICIPANT_COOKIE, sessionToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 8,
+  });
+}
 
 export const ANSWER_GRACE_MS = 15_000;
 

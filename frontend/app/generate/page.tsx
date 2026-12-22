@@ -1,7 +1,7 @@
 "use client";
 
 import { QUIZ_TITLE_MAX_LENGTH } from "@/lib/quiz/editable";
-import { useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,10 @@ import { MAX_MATERIAL_PHOTOS } from "@/lib/quiz/material-photos";
 import { PhotoReadError, compressPhoto } from "@/lib/quiz/compress-photo";
 import type { CropRect, Rotation } from "@/lib/quiz/crop";
 import { PhotoCropper } from "@/components/quiz/PhotoCropper";
+import { KelasPicker } from "@/components/kelas/KelasPicker";
+import { readJson } from "@/lib/api/client";
+import { useResource } from "@/lib/api/use-resource";
+import type { KelasListResponse } from "@/lib/kelas/types";
 
 type QuizType = "pilihan_ganda" | "isian_singkat" | "campuran";
 type Difficulty = "easy" | "medium" | "hard";
@@ -55,8 +59,15 @@ const FIELD_LABELS: Record<FieldKey, string> = {
 
 const STEP_FIELDS: FieldKey[][] = [["file"], ["title", "pilgan", "isian", "total", "duration", "kkm"], []];
 
-export default function GenerateQuizPage() {
+interface GenerateQuizPageProps {
+  searchParams: Promise<{ kelas?: string }>;
+}
+
+export default function GenerateQuizPage({ searchParams }: GenerateQuizPageProps) {
+  const { kelas: kelasParam } = use(searchParams);
   const router = useRouter();
+  const kelasState = useResource<KelasListResponse>("/api/kelas", "Daftar kelas belum bisa dimuat");
+  const [kelasPick, setKelasPick] = useState<string | null>(null);
   const planState = usePlanSummary();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -254,9 +265,10 @@ export default function GenerateQuizPage() {
       formData.append("isianCount", String(isian));
       formData.append("duration", String(duration));
       formData.append("kkm", String(kkm));
+      if (selectedKelas) formData.append("kelasId", selectedKelas.id);
 
       const res = await fetch("/api/generate", { method: "POST", body: formData });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data.error || "Kuis belum berhasil dibuat");
 
       setLoadingStep(LOADING_STEPS.length);
@@ -270,6 +282,11 @@ export default function GenerateQuizPage() {
     }
   };
 
+  const kelasAktif = kelasState.state.status === "ready" ? kelasState.state.data.kelas.filter((item) => !item.isArchived) : [];
+  const kelasDariTautan = kelasAktif.some((item) => item.id === kelasParam) ? (kelasParam ?? "") : "";
+  const selectedKelasId = kelasPick ?? kelasDariTautan;
+  const selectedKelas = kelasAktif.find((item) => item.id === selectedKelasId);
+
   const missingFields = STEP_FIELDS[step].filter((key) => errors[key]).map((key) => FIELD_LABELS[key]);
   const fieldError = (key: FieldKey) => (showErrors && errors[key] ? errors[key] : undefined);
   const summaryRows = [
@@ -279,6 +296,7 @@ export default function GenerateQuizPage() {
     { label: "Jumlah soal", value: `${totalQuestions} soal` },
     { label: "Tingkat kesulitan", value: DIFFICULTY_LABELS[difficulty] },
     { label: "Durasi dan KKM", value: `${duration} menit, KKM ${kkm}` },
+    { label: "Kelas", value: selectedKelas ? selectedKelas.nama : "Tanpa kelas" },
   ];
 
   return (
@@ -479,6 +497,10 @@ export default function GenerateQuizPage() {
 
         {step === 1 && (
           <div className="mt-5 space-y-6">
+            {kelasAktif.length > 0 && (
+              <KelasPicker id="kelas" kelas={kelasAktif} value={selectedKelasId} onChange={setKelasPick} />
+            )}
+
             <div>
               <label htmlFor="title" className="mb-2 block text-base font-semibold text-foreground">
                 Nama kuis

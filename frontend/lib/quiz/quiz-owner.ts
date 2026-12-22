@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getUserFromRequest, type SessionUser } from "@/lib/auth/auth-service";
+import { isStudentRole } from "@/lib/auth/roles";
 import { toAnswerMode, type AnswerMode } from "@/lib/quiz/labels";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -80,7 +81,7 @@ export async function requireQuizOwner(
     };
   }
 
-  if (!kuis || (kuis.guru_id !== user.user_id && user.role !== "admin")) {
+  if (isStudentRole(user.role) || !kuis || (kuis.guru_id !== user.user_id && user.role !== "admin")) {
     return {
       ok: false,
       response: NextResponse.json({ error: "Kuis tidak ditemukan" }, { status: 404 }),

@@ -9,6 +9,7 @@ import { AuthBackdrop } from "@/components/auth/AuthShowcase";
 import { NameSlides } from "@/components/classroom/NameSlides";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { MAX_TAB_VIOLATIONS } from "@/lib/classroom/rules";
+import { readJson } from "@/lib/api/client";
 
 interface WaitingQuizInfo {
   judul: string;
@@ -46,7 +47,7 @@ export default function StudentWaitingPage({
     async (t: string) => {
       try {
         const res = await fetch(`/api/join/${t}/result?ready=1`, { cache: "no-store" });
-        const data = await res.json();
+        const data = await readJson(res);
         if (res.ok && data.ready) {
           router.replace(`/join/${t}/result`);
         } else if (!res.ok) {
@@ -63,7 +64,7 @@ export default function StudentWaitingPage({
     async function initWaiting(t: string) {
       try {
         const res = await fetch(`/api/join/${t}`);
-        const data = await res.json();
+        const data = await readJson(res);
         if (data.status === "ongoing") {
           router.replace(`/join/${t}/play`);
           return;
@@ -85,7 +86,7 @@ export default function StudentWaitingPage({
         setQuizInfo({ judul: data.judul, totalSoal: data.totalSoal, durasiMenit: data.durasiMenit });
 
         const meRes = await fetch(`/api/join/${t}/me`);
-        const meData = await meRes.json();
+        const meData = await readJson(meRes);
         if (meData.nama) setNama(meData.nama);
 
         setIsReady(true);
@@ -101,7 +102,7 @@ export default function StudentWaitingPage({
     async (t: string) => {
       try {
         const res = await fetch(`/api/join/${t}`, { cache: "no-store" });
-        const data = await res.json();
+        const data = await readJson(res);
 
         if (data.isRegistered === false) {
           router.replace(`/join/${t}?kicked=1`);

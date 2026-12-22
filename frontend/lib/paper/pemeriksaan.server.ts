@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getUserFromRequest, type SessionUser } from "@/lib/auth/auth-service";
+import { isStudentRole } from "@/lib/auth/roles";
 import { loadQuestions } from "@/lib/quiz/questions";
 import type { QuizSoal } from "@/lib/quiz/types";
 import { VisionError, readImageText } from "@/lib/ai/google-vision";
@@ -89,7 +90,7 @@ export async function findOpenPemeriksaan(kuisId: number): Promise<Pemeriksaan |
 export async function requirePemeriksaanOwner(request: NextRequest, publicId: string): Promise<OwnerResult> {
   const [user, pemeriksaan] = await Promise.all([getUserFromRequest(request), findPemeriksaan(publicId)]);
   if (!user) return { ok: false, response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
-  if (!pemeriksaan || pemeriksaan.guru_id !== user.user_id) {
+  if (isStudentRole(user.role) || !pemeriksaan || pemeriksaan.guru_id !== user.user_id) {
     return { ok: false, response: NextResponse.json({ error: "Pemeriksaan tidak ditemukan" }, { status: 404 }) };
   }
   return { ok: true, user, pemeriksaan };

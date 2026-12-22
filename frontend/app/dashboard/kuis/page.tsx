@@ -6,6 +6,7 @@ import { IconSearch } from "@/components/icons/SmartifyIcons";
 import { QuizRow, QuizRowHeader } from "@/components/dashboard/QuizRow";
 import { QuizListSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { LoadError } from "@/components/ui/LoadError";
+import { MessagePanel } from "@/components/ui/MessagePanel";
 import { isRunningStatus, useQuizList, type QuizListItem } from "@/lib/dashboard/use-quiz-list";
 
 type StatusTab = "semua" | "draft" | "published" | "berjalan" | "selesai";
@@ -22,16 +23,6 @@ function matchesTab(quiz: QuizListItem, tab: StatusTab) {
   if (tab === "semua") return true;
   if (tab === "berjalan") return isRunningStatus(quiz.status);
   return quiz.status === tab;
-}
-
-function MessagePanel({ title, description, action }: { title: string; description: string; action: React.ReactNode }) {
-  return (
-    <div className="rounded-xl border border-border bg-card px-6 py-12 text-center">
-      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
-      <p className="mx-auto mt-2 max-w-md text-base text-muted">{description}</p>
-      <div className="mt-6">{action}</div>
-    </div>
-  );
 }
 
 export default function MyQuizzesPage() {

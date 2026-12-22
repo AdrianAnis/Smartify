@@ -22,7 +22,7 @@ export async function POST(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const peserta = await getParticipantByToken(participantToken);
+    const peserta = await getParticipantByToken(participantToken, request);
     if (!peserta || peserta.kuis_id !== sesi.kuis_id) {
       return NextResponse.json({ error: "Peserta tidak valid." }, { status: 403 });
     }

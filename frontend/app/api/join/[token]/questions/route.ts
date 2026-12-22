@@ -27,7 +27,7 @@ export async function GET(
       );
     }
 
-    const peserta = await getParticipantByToken(participantToken);
+    const peserta = await getParticipantByToken(participantToken, request);
     if (!peserta || peserta.kuis_id !== sesi.kuis_id) {
       return NextResponse.json(
         { error: "Peserta tidak valid untuk kuis ini." },

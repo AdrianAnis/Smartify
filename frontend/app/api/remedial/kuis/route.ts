@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getUserFromRequest } from "@/lib/auth/auth-service";
+import { isStudentRole } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,7 @@ export async function GET(request: NextRequest) {
   try {
     const user = await getUserFromRequest(request);
     if (!user) return NextResponse.json({ error: "Belum masuk" }, { status: 401 });
+    if (isStudentRole(user.role)) return NextResponse.json({ error: "Akun Anda tidak punya akses ke fitur ini." }, { status: 403 });
 
     const { data: kuisRows, error: kuisError } = await supabaseServer
       .from("kuis")

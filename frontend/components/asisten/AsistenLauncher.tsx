@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { usePathname } from "next/navigation";
 import { IconAssistant } from "@/components/icons/SmartifyIcons";
+import { DialogCloseButton } from "@/components/ui/DialogCloseButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { quizIdFromPath } from "@/lib/asisten/context";
 import {
@@ -107,9 +108,7 @@ export function AsistenLauncher({ open, onOpenChange, width, onWidthChange, onRe
               <h2 id={titleId} className="text-lg font-bold text-foreground">
                 Asisten AI
               </h2>
-              <button ref={closeRef} type="button" onClick={close} className="btn-outline px-5">
-                Tutup
-              </button>
+              <DialogCloseButton ref={closeRef} onClick={close} />
             </div>
             <div className="min-h-0 flex-1">{panel}</div>
           </aside>

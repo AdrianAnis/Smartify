@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { QUIZ_TITLE_MAX_LENGTH } from "@/lib/quiz/editable";
 import { getUserFromRequest } from "@/lib/auth/auth-service";
+import { isStudentRole } from "@/lib/auth/roles";
 import { checkRateLimit, rulesFor, tooManyRequests } from "@/lib/auth/rate-limit";
 import { extractPdfText } from "@/lib/ai/pdf-text";
 import { extractPdfImages } from "@/lib/ai/pdf-images";
@@ -17,13 +18,13 @@ import {
   type QuizType,
 } from "@/lib/quiz/generate-questions";
 import { createQuizWithQuestions } from "@/lib/quiz/create-quiz";
+import { findOwnedActiveKelas } from "@/lib/kelas/access.server";
 import { getActiveSubscription } from "@/lib/subscription/plans";
 import { QuotaLimitError, runWithGenerationQuota } from "@/lib/subscription/quota.server";
 import { MAX_MATERIAL_PHOTOS, MAX_MATERIAL_PHOTO_BYTES } from "@/lib/quiz/material-photos";
+import { readPdfFile } from "@/lib/ai/pdf-file";
 
 export const maxDuration = 60;
-
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 function badRequest(error: string) {
   return NextResponse.json({ error }, { status: 400 });
@@ -52,14 +53,9 @@ async function readMaterial(formData: FormData): Promise<Material | { error: str
     return { kind: "photos", photos: buffers };
   }
 
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "Unggah materi PDF atau foto halaman buku" };
-  if (file.size > MAX_FILE_SIZE) return { error: "Ukuran file maksimal 10 MB" };
-  const buffer = new Uint8Array(await file.arrayBuffer());
-  if (new TextDecoder("latin1").decode(buffer.subarray(0, 5)) !== "%PDF-") {
-    return { error: "File harus berupa PDF" };
-  }
-  return { kind: "pdf", buffer, name: file.name, size: file.size };
+  const pdf = await readPdfFile(formData.get("file"), "Unggah materi PDF atau foto halaman buku");
+  if ("error" in pdf) return pdf;
+  return { kind: "pdf", ...pdf };
 }
 
 function toInt(value: FormDataEntryValue | null) {
@@ -73,6 +69,9 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (isStudentRole(user.role)) {
+      return NextResponse.json({ error: "Akun Anda tidak punya akses ke fitur ini." }, { status: 403 });
+    }
 
     const formData = await request.formData();
     const title = String(formData.get("title") ?? "").trim();
@@ -82,6 +81,7 @@ export async function POST(request: NextRequest) {
     const kkm = toInt(formData.get("kkm"));
     let pilganCount = toInt(formData.get("pilganCount"));
     let isianCount = toInt(formData.get("isianCount"));
+    const kelasPublicId = String(formData.get("kelasId") ?? "").trim();
 
     const material = await readMaterial(formData);
     if ("error" in material) return badRequest(material.error);
@@ -111,6 +111,9 @@ export async function POST(request: NextRequest) {
 
     const limit = await checkRateLimit(rulesFor("generate", request, user.email));
     if (!limit.allowed) return tooManyRequests(limit.retryAfter);
+
+    const kelas = kelasPublicId ? await findOwnedActiveKelas(user.user_id, kelasPublicId) : null;
+    if (kelasPublicId && !kelas) return badRequest("Kelas tidak ditemukan atau sudah diarsipkan. Pilih kelas lain.");
 
     const subscription = getActiveSubscription({
       subscriptionStatus: user.subscription_status,
@@ -178,6 +181,7 @@ export async function POST(request: NextRequest) {
         file: material.kind === "pdf" ? { name: material.name, size: material.size } : undefined,
         questions,
         images,
+        kelasId: kelas?.kelas_id,
       });
 
       return { result: publicId, usage };

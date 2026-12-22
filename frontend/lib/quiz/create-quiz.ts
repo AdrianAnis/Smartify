@@ -21,6 +21,7 @@ export interface CreateQuizInput {
   questions: GeneratedQuestion[];
   images?: QuestionImage[];
   remedial?: { parentKuisId: number; roster: string[] };
+  kelasId?: number;
 }
 
 function generateQuizCode() {
@@ -44,6 +45,7 @@ async function insertKuis(input: CreateQuizInput) {
         status: "draft",
         kode_kuis: generateQuizCode(),
         ...(input.remedial ? { parent_kuis_id: input.remedial.parentKuisId } : {}),
+        ...(input.kelasId ? { kelas_id: input.kelasId } : {}),
       })
       .select("kuis_id, public_id")
       .single();

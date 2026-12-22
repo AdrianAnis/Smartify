@@ -1,40 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Flag, X } from "lucide-react";
 import { AuthBackdrop } from "@/components/auth/AuthShowcase";
 import { Confetti } from "@/components/quiz/Confetti";
-import { QuestionFigure } from "@/components/quiz/QuestionFigure";
 import { ScoreCalculating } from "@/components/quiz/ScoreCalculating";
 import { useCountUp } from "@/lib/hooks/use-count-up";
-
-interface ReviewQuestion {
-  soalId: number;
-  urutan: number;
-  teksSoal: string;
-  gambarUrl: string | null;
-  tipeSoal: string;
-  topik: string;
-  penjelasan: string;
-  studentAnswer: string;
-  isBenar: boolean;
-  correctAnswer: string;
-}
-
-interface ResultData {
-  nama: string;
-  judul: string;
-  kkm: number;
-  totalSoal: number;
-  score: number;
-  statusKelulusan: "lulus" | "remedial";
-  gradedAt: string;
-  correctCount: number;
-  reviewAvailable: boolean;
-  reviewQuestions: ReviewQuestion[];
-}
+import { readJson } from "@/lib/api/client";
+import type { ResultData } from "@/lib/classroom/hasil-types";
 
 const REVEAL_DELAY_MS = 2600;
 const COUNT_UP_MS = 1800;
@@ -55,8 +31,6 @@ export default function StudentQuizResultPage({
   const [result, setResult] = useState<ResultData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showReview, setShowReview] = useState(false);
-  const reviewRef = useRef<HTMLDivElement>(null);
   const [waited, setWaited] = useState(false);
   const revealed = waited && result !== null;
   const animatedScore = useCountUp(revealed ? (result?.score ?? 0) : 0, COUNT_UP_MS);
@@ -71,7 +45,7 @@ export default function StudentQuizResultPage({
 
       try {
         const res = await fetch(`/api/join/${t}/result`);
-        const data = await res.json();
+        const data = await readJson(res);
         if (cancelled) return;
         if (!res.ok) {
           setError(data.error ?? "Gagal memuat hasil kuis.");
@@ -95,14 +69,6 @@ export default function StudentQuizResultPage({
     const timer = setTimeout(() => setWaited(true), reduceMotion ? 0 : REVEAL_DELAY_MS);
     return () => clearTimeout(timer);
   }, []);
-
-  function toggleReview() {
-    const next = !showReview;
-    setShowReview(next);
-    if (next) {
-      setTimeout(() => reviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-    }
-  }
 
   if (isLoading) return <ScoreCalculating durationMs={REVEAL_DELAY_MS} />;
 
@@ -215,70 +181,17 @@ export default function StudentQuizResultPage({
               ))}
             </dl>
             {result.reviewAvailable ? (
-              <button
-                type="button"
-                onClick={toggleReview}
+              <Link
+                href={`/join/${token}/result/pembahasan`}
                 className="btn-primary mt-5 w-full animate-[rise-in_600ms_ease-out_2300ms_backwards] motion-reduce:animate-none"
               >
-                {showReview ? "Sembunyikan pembahasan" : "Lihat jawaban dan pembahasan"}
-              </button>
+                Lihat jawaban dan pembahasan
+              </Link>
             ) : (
               <p className="mt-5 text-sm text-muted">Pembahasan soal tersedia setelah guru mengakhiri kuis.</p>
             )}
           </section>
         </div>
-
-        {showReview && (
-          <section className="px-4 pb-8 sm:px-6">
-            <div ref={reviewRef} className="scroll-mt-4 space-y-4 rounded-3xl bg-card p-4 text-foreground sm:p-6">
-              <h2 className="text-lg font-bold text-foreground">Jawaban dan pembahasan</h2>
-              {result.reviewQuestions.map((q, idx) => (
-                <article key={q.soalId} className="space-y-3 rounded-xl bg-card p-5 border border-border">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-foreground">Soal {idx + 1}.</span>
-                      <span className="rounded-md bg-input px-2 py-0.5 text-xs font-medium text-muted">
-                        {q.topik}
-                      </span>
-                    </div>
-                    {q.isBenar ? (
-                      <span className="shrink-0 rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-semibold text-success-text">Benar</span>
-                    ) : (
-                      <span className="shrink-0 rounded-full bg-danger-subtle px-2.5 py-0.5 text-xs font-semibold text-danger-text">Salah</span>
-                    )}
-                  </div>
-
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{q.teksSoal}</p>
-                  <QuestionFigure src={q.gambarUrl} className="" />
-
-                  <div className="space-y-1.5 rounded-xl bg-soft p-3.5 text-sm">
-                    <div className="flex gap-2">
-                      <span className="w-28 shrink-0 font-medium text-muted">Jawabanmu:</span>
-                      <span
-                        className={`font-semibold ${q.isBenar ? "text-success-text" : "text-danger-text"}`}
-                      >
-                        {q.studentAnswer || "(Tidak dijawab)"}
-                      </span>
-                    </div>
-                    {!q.isBenar && q.correctAnswer && (
-                      <div className="flex gap-2">
-                        <span className="w-28 shrink-0 font-medium text-muted">Kunci jawaban:</span>
-                        <span className="font-semibold text-success-text">{q.correctAnswer}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {q.penjelasan && (
-                    <div className="rounded-md bg-success-subtle p-3.5 text-sm leading-relaxed text-success-text">
-                      <span className="mb-0.5 block font-semibold">Penjelasan</span>
-                      {q.penjelasan}
-                    </div>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
       </div>
     </main>
   );

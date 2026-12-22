@@ -7,6 +7,7 @@ import { QuestionEditor } from "@/components/quiz/QuestionEditor";
 import { QuestionFigure } from "@/components/quiz/QuestionFigure";
 import { QUESTION_TYPE_LABELS } from "@/lib/quiz/labels";
 import type { QuizSoal } from "@/lib/quiz/types";
+import { readJson } from "@/lib/api/client";
 
 interface QuestionListProps {
   quizId: string;
@@ -140,7 +141,7 @@ export function QuestionList({ quizId, soal, editable, onChange, onEditingChange
     setDeleteError("");
     try {
       const res = await fetch(`/api/quiz/${quizId}/questions/${deleteTarget.soal.public_id}`, { method: "DELETE" });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data.error);
       onChange(soal.filter((item) => item.soal_id !== deleteTarget.soal.soal_id));
       setDeleteTarget(null);
