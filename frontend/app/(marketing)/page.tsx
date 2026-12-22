@@ -5,7 +5,7 @@ import { screens, type Screen } from "@/components/marketing/content/layar";
 import { REGISTER } from "@/components/marketing/content/site";
 import { Glyph, type GlyphName } from "@/components/marketing/icons";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { FaqAccordion } from "@/components/marketing/lists";
+import { CheckList, FaqAccordion } from "@/components/marketing/lists";
 import { Pricing } from "@/components/marketing/Pricing";
 import { DeviceShowcase } from "@/components/marketing/Screens";
 import { ButtonLink, CtaBand, ScreenRow, SectionHeading } from "@/components/marketing/ui";
@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
 
 const facts: { glyph: GlyphName; title: string; text: string }[] = [
   { glyph: "berkas", title: "PDF atau foto buku", text: "Gunakan materi ajar yang sudah Anda miliki." },
-  { glyph: "hp", title: "Siswa tanpa akun", text: "Siswa membuka tautan, mengisi nama, lalu mengerjakan." },
+  { glyph: "hp", title: "Siswa tanpa akun", text: "Untuk kuis umum, siswa cukup membuka tautan dan mengisi nama." },
   { glyph: "qris", title: "Bayar lewat QRIS", text: "Tanpa perpanjangan otomatis." },
 ];
 
@@ -29,6 +29,18 @@ const steps: { screen: Screen; title: string; text: string }[] = [
   { screen: screens.questions, title: "Periksa soalnya", text: "Kunci dan penjelasan sudah terisi. Soal dari AI bisa keliru, jadi periksa sebelum dibagikan." },
   { screen: screens.studentQuestion, title: "Bagikan ke kelas", text: "Siswa mengerjakan lewat HP. Perpindahan tab dicatat sebagai informasi untuk guru, bukan penilaian otomatis." },
   { screen: screens.remedial, title: "Siapkan remedial", text: "Siswa di bawah KKM (nilai minimal untuk lulus) sudah ditandai. Guru kemudian membuat soal barunya." },
+];
+
+const kelasPoints = [
+  "Siswa bergabung dengan kode 6 karakter atau kode QR, lalu Anda menyetujui permintaannya.",
+  "Kuis untuk kelas hanya bisa dibuka anggotanya, dan nilainya masuk ke rekap kelas.",
+  "Setiap kelas punya warna dan gambar sendiri, jadi mudah dibedakan.",
+];
+
+const materiPoints = [
+  "Unggah PDF materi ke kelas, lalu Smartify membaginya menjadi beberapa topik.",
+  "Siswa mengisi hobi, pelajaran favorit, dan gaya bahasa yang nyaman dibaca di profilnya.",
+  "Penjelasan disusun AI dari materi Anda, jadi bahasannya tetap sama dengan yang diajarkan. Materi tersimpan 90 hari.",
 ];
 
 const jsonLd = [
@@ -102,6 +114,38 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="site-section" aria-labelledby="kelas">
+        <div className="site-panel site-panel-light">
+          <div className="site-wrap">
+            <SectionHeading
+              id="kelas"
+              center
+              title="Kelas untuk siswa Anda,"
+              accent="materi untuk setiap siswa"
+              description="Kumpulkan siswa dalam kelas, lalu bagikan kuis dan materi di satu tempat. Siswa masuk dengan akun siswa miliknya sendiri."
+            />
+            <div className="mt-16 grid gap-20 sm:mt-24 sm:gap-28">
+              <ScreenRow
+                screen={screens.classList}
+                title="Satu kelas, satu kode gabung"
+                text="Buat kelas untuk setiap rombel, lalu bagikan kodenya di depan kelas."
+              >
+                <CheckList items={kelasPoints} className="mt-6" />
+              </ScreenRow>
+              <ScreenRow
+                flip
+                screen={screens.classMaterials}
+                phone={screens.studentMaterial}
+                title="Materi dijelaskan ulang untuk setiap siswa"
+                text="Siswa yang suka sepak bola membaca contoh tentang sepak bola. Siswa yang suka musik membaca contoh tentang musik."
+              >
+                <CheckList items={materiPoints} className="mt-6" />
+              </ScreenRow>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="site-section site-wrap" aria-labelledby="harga">

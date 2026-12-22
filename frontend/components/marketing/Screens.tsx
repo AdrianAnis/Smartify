@@ -28,6 +28,15 @@ export function FramedScreen({ screen, className = "" }: ScreenProps) {
   );
 }
 
+export function PairedScreens({ screen, phone }: { screen: Screen; phone: Screen }) {
+  return (
+    <div className="relative pb-10 pr-10 sm:pb-12 sm:pr-16">
+      <FramedScreen screen={screen} />
+      <PhoneScreen screen={phone} className="absolute bottom-0 right-0 w-28 sm:w-40" />
+    </div>
+  );
+}
+
 export function DeviceShowcase() {
   return (
     <div className="relative mx-auto max-w-5xl pb-6 sm:pr-16">

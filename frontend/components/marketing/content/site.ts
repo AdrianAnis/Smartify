@@ -1,6 +1,6 @@
 import type { GlyphName } from "../icons";
 
-export const REGISTER = { href: "/auth/register", label: "Buat akun guru" };
+export const REGISTER = { href: "/auth/register", label: "Buat akun" };
 export const LOGIN = { href: "/auth/login", label: "Masuk" };
 
 export interface SiteLink {

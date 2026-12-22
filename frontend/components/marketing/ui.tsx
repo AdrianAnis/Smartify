@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { REGISTER } from "./content/site";
 import type { Screen } from "./content/layar";
-import { FramedScreen } from "./Screens";
+import { FramedScreen, PairedScreens } from "./Screens";
 
 type ButtonVariant = "primary" | "white" | "ghost";
 
@@ -59,6 +59,7 @@ export function SectionHeading({ title, accent, description, center = false, id,
 
 interface ScreenRowProps {
   screen: Screen;
+  phone?: Screen;
   title: string;
   text: string;
   number?: number;
@@ -67,7 +68,7 @@ interface ScreenRowProps {
   children?: ReactNode;
 }
 
-export function ScreenRow({ screen, title, text, number, flip = false, id, children }: ScreenRowProps) {
+export function ScreenRow({ screen, phone, title, text, number, flip = false, id, children }: ScreenRowProps) {
   return (
     <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-24">
       <div className={`max-w-md ${flip ? "lg:order-2" : ""}`}>
@@ -79,7 +80,7 @@ export function ScreenRow({ screen, title, text, number, flip = false, id, child
         {children}
       </div>
       <div data-reveal="" className="min-w-0">
-        <FramedScreen screen={screen} />
+        {phone ? <PairedScreens screen={screen} phone={phone} /> : <FramedScreen screen={screen} />}
       </div>
     </div>
   );
