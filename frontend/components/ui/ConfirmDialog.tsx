@@ -2,6 +2,7 @@
 
 import { useEffect, useId, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { DialogCloseButton } from "@/components/ui/DialogCloseButton";
 import type { LucideIcon } from "lucide-react";
 
 interface ConfirmDialogProps {
@@ -56,8 +57,9 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className={`w-full max-w-md rounded-xl border border-border bg-card p-8 ${Icon ? "text-center" : ""}`}
+        className={`relative w-full max-w-md rounded-xl border border-border bg-card p-8 ${Icon ? "text-center" : ""}`}
       >
+        <DialogCloseButton onClick={onCancel} disabled={loading} className="absolute right-3 top-3" />
         {Icon && (
           <span
             className={`mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full ${
@@ -67,7 +69,7 @@ export function ConfirmDialog({
             <Icon className="h-9 w-9" aria-hidden="true" />
           </span>
         )}
-        <h2 id={titleId} className="text-xl font-bold text-foreground">
+        <h2 id={titleId} className={`text-xl font-bold text-foreground ${Icon ? "px-8" : "pr-8"}`}>
           {title}
         </h2>
         <p id={descriptionId} className="mt-3 text-base leading-6 text-muted">

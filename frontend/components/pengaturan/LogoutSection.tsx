@@ -14,7 +14,7 @@ export function LogoutSection() {
         </h2>
         <p className="mt-1 text-base text-muted">Akhiri sesi di perangkat ini. Untuk masuk lagi, guru perlu login ulang.</p>
       </div>
-      <button type="button" onClick={logout} disabled={loggingOut} className="btn-outline w-full shrink-0 border-danger-text text-danger-text sm:w-auto">
+      <button type="button" onClick={logout} disabled={loggingOut} className="btn-outline-danger w-full shrink-0 sm:w-auto">
         <LogOutIcon aria-hidden="true" className="h-5 w-5" />
         {loggingOut ? "Sedang keluar..." : "Keluar"}
       </button>

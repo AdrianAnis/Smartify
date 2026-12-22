@@ -7,6 +7,7 @@ import { MailIcon } from "lucide-react";
 import { onPasswordResetComplete } from "@/lib/auth/password-reset-broadcast";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthAlert, AuthField, AuthSubmitButton, AuthTextLink } from "@/components/auth/AuthFields";
+import { readJson } from "@/lib/api/client";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function ForgotPasswordPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      const data = await response.json();
+      const data = await readJson(response);
       if (!response.ok) throw new Error(data.error);
       setSent(true);
     } catch (err: unknown) {

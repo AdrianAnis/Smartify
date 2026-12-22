@@ -22,6 +22,7 @@ export function NumberField({
   onChange,
   suffix,
   error,
+  hint,
 }: {
   id: string;
   label: string;
@@ -29,12 +30,18 @@ export function NumberField({
   onChange: (value: number | null) => void;
   suffix: string;
   error?: string;
+  hint?: string;
 }) {
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-base font-semibold text-foreground">
         {label}
       </label>
+      {hint && (
+        <p id={`${id}-hint`} className="-mt-1 mb-2 text-base text-muted">
+          {hint}
+        </p>
+      )}
       <div className="relative">
         <input
           id={id}
@@ -43,7 +50,7 @@ export function NumberField({
           value={value ?? ""}
           onChange={(e) => onChange(parseCount(e.target.value))}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-describedby={[hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined}
           className={`field-input pl-4 pr-20 ${error ? "border-danger-text" : ""}`}
         />
         <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-base text-muted">{suffix}</span>

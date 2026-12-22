@@ -5,6 +5,7 @@ import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 export interface TabItem<T extends string> {
   id: T;
   label: string;
+  badge?: { count: number; label: string };
 }
 
 interface TabsProps<T extends string> {
@@ -63,6 +64,12 @@ export function Tabs<T extends string>({ label, tabs, active, onChange, actions,
                 }`}
               >
                 {tab.label}
+                {tab.badge && tab.badge.count > 0 && (
+                  <span className="ml-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary-strong px-1.5 text-sm font-semibold tabular-nums text-white">
+                    {tab.badge.count}
+                    <span className="sr-only"> {tab.badge.label}</span>
+                  </span>
+                )}
               </button>
             );
           })}

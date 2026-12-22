@@ -2,6 +2,7 @@
 
 import { useEffect, useId, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { DialogCloseButton } from "@/components/ui/DialogCloseButton";
 
 interface SheetProps {
   open: boolean;
@@ -45,9 +46,7 @@ export function Sheet({ open, title, onClose, children, tall = false }: SheetPro
           <h2 id={titleId} className="text-lg font-bold text-foreground">
             {title}
           </h2>
-          <button type="button" onClick={onClose} autoFocus className="btn-outline px-5">
-            Tutup
-          </button>
+          <DialogCloseButton onClick={onClose} autoFocus />
         </div>
         <div className="flex-1 overflow-y-auto">{children}</div>
       </div>

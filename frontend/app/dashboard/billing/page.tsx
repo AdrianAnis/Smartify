@@ -9,6 +9,7 @@ import { formatRupiah } from "@/lib/subscription/plan-features";
 import { formatEndsAt, formatLongDate, periodUnit, resolvePlan } from "@/lib/subscription/plans";
 import { parseNext, type NextPeriod, type QuotaLine } from "@/lib/subscription/use-plan-summary";
 import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
+import { readJson } from "@/lib/api/client";
 
 interface Transaction {
   internalRef: string;
@@ -121,7 +122,7 @@ export default function BillingPage() {
           router.replace("/auth/login");
           return;
         }
-        const body = await res.json();
+        const body = await readJson(res);
         if (!res.ok) throw new Error(body.error);
         setData(body);
         setError("");

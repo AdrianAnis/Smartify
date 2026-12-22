@@ -6,6 +6,7 @@ import Link from "next/link";
 import { broadcastPasswordResetComplete } from "@/lib/auth/password-reset-broadcast";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthAlert, AuthSubmitButton, AuthTextLink, PasswordField } from "@/components/auth/AuthFields";
+import { readJson } from "@/lib/api/client";
 
 interface ResetPasswordFormProps {
   token: string;
@@ -42,7 +43,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         body: JSON.stringify({ token, password, confirmPassword }),
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
       if (!response.ok) throw new Error(data.error);
 
       broadcastPasswordResetComplete();
