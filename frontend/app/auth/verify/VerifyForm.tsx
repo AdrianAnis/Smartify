@@ -4,12 +4,14 @@ import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthAlert, AuthSubmitButton, AuthTextLink } from "@/components/auth/AuthFields";
+import { readJson } from "@/lib/api/client";
 
 interface VerifyFormProps {
   emailParam: string;
+  loginHref: string;
 }
 
-export default function VerifyForm({ emailParam: email }: VerifyFormProps) {
+export default function VerifyForm({ emailParam: email, loginHref }: VerifyFormProps) {
   const router = useRouter();
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
@@ -66,12 +68,12 @@ export default function VerifyForm({ emailParam: email }: VerifyFormProps) {
         body: JSON.stringify({ email, code: finalCode }),
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (!response.ok) throw new Error(data.error);
 
       setSuccess("Email berhasil diverifikasi! Mengarahkan ke halaman login...");
-      setTimeout(() => router.push("/auth/login"), 2000);
+      setTimeout(() => router.push(loginHref), 2000);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan");
     } finally {
@@ -96,7 +98,7 @@ export default function VerifyForm({ emailParam: email }: VerifyFormProps) {
         body: JSON.stringify({ email }),
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
       if (!response.ok) throw new Error(data.error);
 
       setSuccess("Kode verifikasi baru telah dikirim ke email Anda");
@@ -117,7 +119,7 @@ export default function VerifyForm({ emailParam: email }: VerifyFormProps) {
           masuk atau folder spam.
         </>
       }
-      footer={<AuthTextLink href="/auth/login">Kembali ke halaman masuk</AuthTextLink>}
+      footer={<AuthTextLink href={loginHref}>Kembali ke halaman masuk</AuthTextLink>}
     >
       {error && <AuthAlert tone="error">{error}</AuthAlert>}
       {success && <AuthAlert tone="success">{success}</AuthAlert>}

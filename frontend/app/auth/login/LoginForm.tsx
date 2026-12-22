@@ -5,10 +5,17 @@ import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
 import { AuthAlert, AuthDivider, AuthField, AuthSubmitButton, AuthTextLink, PasswordField } from "@/components/auth/AuthFields";
+import { readJson } from "@/lib/api/client";
+import { studentRegisterHref } from "@/lib/auth/roles";
 
 interface LoginFormProps {
   redirectTo: string;
   initialError?: string;
+}
+
+function registerHrefFor(redirectTo: string) {
+  if (!redirectTo.startsWith("/siswa") && !redirectTo.startsWith("/join/")) return "/auth/register";
+  return studentRegisterHref(redirectTo);
 }
 
 export default function LoginForm({ redirectTo, initialError = "" }: LoginFormProps) {
@@ -30,7 +37,7 @@ export default function LoginForm({ redirectTo, initialError = "" }: LoginFormPr
         body: JSON.stringify({ email, password }),
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (!response.ok) throw new Error(data.error);
 
@@ -49,7 +56,7 @@ export default function LoginForm({ redirectTo, initialError = "" }: LoginFormPr
       formTitle="Masuk Sekarang"
       footer={
         <>
-          Belum punya akun? <AuthTextLink href="/auth/register">Daftar</AuthTextLink>
+          Belum punya akun? <AuthTextLink href={registerHrefFor(redirectTo)}>Daftar</AuthTextLink>
         </>
       }
     >
