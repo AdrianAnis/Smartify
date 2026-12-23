@@ -1,9 +1,11 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
 import { MobileBottomNav } from "@/components/dashboard/MobileBottomNav";
+import { InstallOverlay } from "@/components/pwa/InstallOverlay";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { useLocalStorageBoolean } from "@/lib/hooks/use-local-storage-boolean";
 import type { Crumb } from "@/lib/dashboard/breadcrumbs";
@@ -34,6 +36,7 @@ export function AppShell({
   style,
   children,
 }: AppShellProps) {
+  const pathname = usePathname();
   const [collapsed, setCollapsed] = useLocalStorageBoolean(COLLAPSE_STORAGE_KEY);
 
   return (
@@ -57,6 +60,7 @@ export function AppShell({
       </div>
       <MobileBottomNav groups={groups} />
       {aside}
+      {pathname === homeHref && <InstallOverlay />}
     </div>
   );
 }
