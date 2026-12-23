@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
-import { SITE_DESCRIPTION, SITE_TITLE, pageMetadata } from "@/lib/seo";
+import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, pageMetadata } from "@/lib/seo";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
     shortcut: "/icon_smartify.svg",
     apple: "/apple-icon.png",
   },
+  appleWebApp: { title: SITE_NAME },
 };
 
 export default function RootLayout({
@@ -32,6 +34,7 @@ export default function RootLayout({
         className={`${dmSans.className} min-h-full flex flex-col font-sans`}
       >
         {children}
+        <ServiceWorkerRegistrar />
       </body>
     </html>
   );
