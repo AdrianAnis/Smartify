@@ -7,6 +7,7 @@ import { LoadError } from "@/components/ui/LoadError";
 import { FotoProfilEditor } from "@/components/profil/FotoProfilEditor";
 import { AccountAccess } from "@/components/pengaturan/AccountAccess";
 import { LogoutSection } from "@/components/pengaturan/LogoutSection";
+import { InstallSection } from "@/components/pwa/InstallSection";
 import { WhatsAppSupportLink } from "@/components/support/WhatsAppSupportLink";
 import { readJson } from "@/lib/api/client";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
@@ -307,6 +308,8 @@ export default function SettingsPage() {
           Hubungi lewat WhatsApp
         </WhatsAppSupportLink>
       </section>
+
+      <InstallSection className="mt-6" />
 
       <LogoutSection />
     </div>

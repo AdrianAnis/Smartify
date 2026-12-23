@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FotoProfilEditor } from "@/components/profil/FotoProfilEditor";
+import { InstallSection } from "@/components/pwa/InstallSection";
 import { AkunForm } from "@/components/siswa/AkunForm";
 import { ProfilForm } from "@/components/siswa/ProfilForm";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -138,6 +139,8 @@ export default function ProfilPage() {
           )}
         </div>
       </section>
+
+      <InstallSection />
 
       {hasProfil && (
         <section aria-labelledby="hapus-profil-heading" className="rounded-xl border border-border bg-card p-5 sm:p-7">
