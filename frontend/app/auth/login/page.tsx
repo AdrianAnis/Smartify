@@ -4,6 +4,7 @@ import { getSafeRedirect } from "@/lib/auth/safe-redirect";
 const GOOGLE_ERRORS: Record<string, string> = {
   google_cancelled: "Login dengan Google dibatalkan.",
   google_failed: "Login dengan Google gagal. Silakan coba lagi.",
+  google_unregistered: "Akun belum terdaftar. Silakan daftar dulu.",
   google_unverified: "Email Google Anda belum terverifikasi.",
   google_config: "Login dengan Google belum dikonfigurasi.",
   google_rate: "Terlalu banyak percobaan. Silakan coba lagi beberapa menit lagi.",

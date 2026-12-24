@@ -60,7 +60,7 @@ export interface GoogleProfile {
 
 const GOOGLE_USER_COLUMNS = "user_id, email, nama, role, avatar_url, google_id";
 
-export async function findOrCreateGoogleUser(profile: GoogleProfile, peran: SelfServiceRole) {
+export async function findOrCreateGoogleUser(profile: GoogleProfile, peran: SelfServiceRole | null) {
   const email = profile.email.trim().toLowerCase();
 
   const { data: byGoogleId } = await supabaseServer
@@ -92,6 +92,8 @@ export async function findOrCreateGoogleUser(profile: GoogleProfile, peran: Self
     }
     return linked;
   }
+
+  if (!peran) return null;
 
   const { data: created, error } = await supabaseServer
     .from("users")

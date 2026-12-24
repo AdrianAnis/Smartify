@@ -4,6 +4,10 @@ export const STUDENT_ONBOARDING = "/siswa/onboarding";
 
 export type SelfServiceRole = "guru" | "siswa";
 
+export function parseSelfServiceRole(value: unknown): SelfServiceRole | null {
+  return value === "guru" || value === "siswa" ? value : null;
+}
+
 const STUDENT_API_PREFIX = "/api/siswa";
 
 const TEACHER_API_PREFIXES = [

@@ -44,6 +44,7 @@ export async function GET(request: NextRequest) {
   try {
     const profile = await exchangeCodeForProfile(code, oauthState);
     const user = await findOrCreateGoogleUser(profile, oauthState.peran);
+    if (!user) return loginError("unregistered");
     const { token, maxAge } = await createSession(user);
 
     const response = NextResponse.redirect(

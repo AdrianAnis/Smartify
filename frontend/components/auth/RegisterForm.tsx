@@ -32,8 +32,7 @@ function tujuanSetelahDaftar(peran: SelfServiceRole, redirectTo: string | null) 
 }
 
 function googleHref(peran: SelfServiceRole, redirectTo: string | null) {
-  const params = new URLSearchParams({ redirect: tujuanSetelahDaftar(peran, redirectTo) });
-  if (peran === "siswa") params.set("peran", "siswa");
+  const params = new URLSearchParams({ redirect: tujuanSetelahDaftar(peran, redirectTo), peran });
   return `/api/auth/google?${params.toString()}`;
 }
 

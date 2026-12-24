@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, rulesFor } from "@/lib/auth/rate-limit";
+import { parseSelfServiceRole } from "@/lib/auth/roles";
 import { getSafeRedirect } from "@/lib/auth/safe-redirect";
 import {
   GOOGLE_OAUTH_COOKIE,
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
     if (!limit.allowed) return loginError("rate");
 
     const redirect = getSafeRedirect(request.nextUrl.searchParams.get("redirect"));
-    const peran = request.nextUrl.searchParams.get("peran") === "siswa" ? "siswa" : "guru";
+    const peran = parseSelfServiceRole(request.nextUrl.searchParams.get("peran"));
     const { url, oauthState } = createGoogleAuthRequest(redirect, peran);
 
     const response = NextResponse.redirect(url);
