@@ -38,10 +38,6 @@ const roadmap: Phase[] = [
         title: "Kelas AI",
         text: "Guru memilih materi, lalu Smartify menyiapkan penjelasannya. Bahasa dan contoh disesuaikan dengan kemampuan tiap siswa. Siswa yang cepat paham bisa maju, dan yang butuh bantuan tetap bisa mengikuti.",
       },
-      {
-        title: "Deteksi jawaban kertas",
-        text: "Guru memotret lembar jawaban siswa. Smartify membaca tulisan tangannya dan menyiapkan hasil koreksi. Nilai akhir tetap ditentukan guru.",
-      },
     ],
   },
   {

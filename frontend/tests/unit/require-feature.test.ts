@@ -21,7 +21,7 @@ function userWith(status: string, endsInDays = 3): SessionUser {
   };
 }
 
-const features: ProFeature[] = ["kisiKisi", "remedial", "paperCheck", "asisten"];
+const features: ProFeature[] = ["kisiKisi", "remedial"];
 
 describe("requireFeature per kode paket", () => {
   it.each(["starter_monthly", "starter_weekly"])("%s ditolak untuk semua fitur Pro", (status) => {
@@ -39,7 +39,7 @@ describe("requireFeature per kode paket", () => {
   });
 
   it("paket yang sudah berakhir ditolak", () => {
-    expect(requireFeature(userWith("pro_weekly", -1), "asisten").ok).toBe(false);
+    expect(requireFeature(userWith("pro_weekly", -1), "remedial").ok).toBe(false);
   });
 
   it("pengguna tanpa paket ditolak", () => {

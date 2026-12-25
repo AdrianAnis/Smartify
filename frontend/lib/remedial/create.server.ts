@@ -17,11 +17,8 @@ import {
 
 export const REMEDIAL_NOT_FINISHED = "Remedial hanya bisa dibuat dari kuis yang sudah selesai dan punya nilai siswa.";
 
-const REMEDIAL_DIGITAL_ONLY = "Remedial saat ini hanya untuk kuis digital. Kuis kertas belum didukung.";
-
 export function ensureRemedialSource(kuis: Kuis) {
   if (kuis.status !== "selesai") throw new ActionError(REMEDIAL_NOT_FINISHED, 409);
-  if (kuis.mode_jawaban !== "digital") throw new ActionError(REMEDIAL_DIGITAL_ONLY, 409);
 }
 
 export async function loadRemedialCandidates(kuis: Kuis) {
@@ -36,7 +33,7 @@ function remedialQuizType(kuis: Kuis, pilganCount: number, isianCount: number): 
   return kuis.jenis_soal === "isian_singkat" ? "isian_singkat" : "pilihan_ganda";
 }
 
-export function ensureRemedialPlan(subscription: ActiveSubscription, jumlahSoal: number, difficulty: Difficulty) {
+function ensureRemedialPlan(subscription: ActiveSubscription, jumlahSoal: number, difficulty: Difficulty) {
   const { plan } = subscription;
   if (plan.maxQuestionsPerGenerate !== null && jumlahSoal > plan.maxQuestionsPerGenerate) {
     throw new ActionError(

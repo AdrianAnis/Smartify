@@ -1,6 +1,4 @@
-import { ASISTEN_ENABLED } from "@/lib/asisten/feature";
 import { periodUnit, type PlanDefinition } from "./plans";
-import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 
 export interface PlanFeatureRow {
   label: string;
@@ -50,22 +48,6 @@ export function describePlanFeatures(plan: PlanDefinition): PlanFeatureRow[] {
       included: plan.penjelasanPerPeriod !== 0,
     },
     { label: "Ekspor CSV, XLSX, dan DOCX", included: true },
-    ...(ASISTEN_ENABLED
-      ? [
-          {
-            label: quotaLabel(plan.chatbotMessagesPerPeriod, "AI Chatbot", period),
-            included: plan.chatbotMessagesPerPeriod !== 0,
-          },
-        ]
-      : []),
-    ...(PAPER_CHECK_ENABLED
-      ? [
-          {
-            label: quotaLabel(plan.paperChecksPerPeriod, "Pemeriksa kertas", period),
-            included: plan.paperChecksPerPeriod !== 0,
-          },
-        ]
-      : []),
   ];
 }
 

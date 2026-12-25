@@ -8,7 +8,6 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   IconDevice,
   IconPaper,
-  IconPaperCheck,
   type IconComponent,
 } from "@/components/icons/SmartifyIcons";
 import { RemedialRoster } from "@/components/remedial/RemedialRoster";
@@ -19,13 +18,11 @@ import { QuizDetailSkeleton } from "@/components/quiz/QuizDetailSkeleton";
 import {
   DIFFICULTY_LABELS,
   QUIZ_TYPE_LABELS,
-  toAnswerMode,
 } from "@/lib/quiz/labels";
 import { EDITABLE_STATUSES } from "@/lib/quiz/editable";
 import { canCreateKisi } from "@/lib/kisi-kisi/rules";
 import type { QuizDetail, QuizSoal } from "@/lib/quiz/types";
 import { QuizMenu } from "./QuizMenu";
-import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 import { readJson } from "@/lib/api/client";
 
 type DetailTab = "soal" | "hasil";
@@ -64,13 +61,6 @@ function buildQuestionActions(id: string, kuis: QuizDetail): QuizAction[] {
   const withKisi = (actions: QuizAction[]): QuizAction[] =>
     kuis.total_soal > 0 && canCreateKisi(kuis.status) ? [{ key: "kisi-kisi", actionLabel: "Buat kisi-kisi", href: `/dashboard/kisi-kisi/${id}` }, ...actions] : actions;
 
-  if (kuis.mode_jawaban === "kertas") {
-    const paperCheck: QuizAction[] = PAPER_CHECK_ENABLED
-      ? [{ key: "paper-check", actionLabel: "Periksa kertas", icon: IconPaperCheck, href: `/dashboard/pemeriksaan-kertas/${id}` }]
-      : [];
-    return withKisi([...paperCheck, downloadPaper]);
-  }
-
   switch (kuis.status) {
     case "published":
       return withKisi([{ key: "start", actionLabel: "Buka ruang tunggu", icon: IconDevice, href: `${base}/waiting-room` }, downloadPaper]);
@@ -97,7 +87,6 @@ function buildResultActions(id: string, kuis: QuizDetail, summary: ResultSummary
 
 function nextStepText(kuis: QuizDetail) {
   if (kuis.status === "draft") return "Periksa soal di bawah, ubah yang kurang pas, lalu tekan Publish Kuis.";
-  if (kuis.mode_jawaban === "kertas") return "Siswa menjawab di kertas. Cetak naskah soal untuk kelas.";
   if (kuis.status === "published") return "Kuis sudah dipublish. Buka ruang tunggu saat kelas siap.";
   if (kuis.status === "selesai") return "Kuis sudah selesai. Hasil kelas bisa dilihat dan diunduh.";
   return "Kuis sedang berjalan di kelas.";
@@ -105,14 +94,11 @@ function nextStepText(kuis: QuizDetail) {
 
 function ResultPanel({ kuis, summary }: { kuis: QuizDetail; summary: ResultSummary | null }) {
   if (!summary || summary.finishedStudents === 0) {
-    const paperText = PAPER_CHECK_ENABLED
-      ? "Hasil kuis kertas muncul di sini setelah lembar jawaban diperiksa."
-      : "Kuis kertas dinilai sendiri oleh guru, hasilnya tidak tercatat di sini.";
-    const text =
-      kuis.mode_jawaban === "kertas"
-        ? paperText
-        : "Belum ada siswa yang menyelesaikan kuis ini. Hasil muncul di sini setelah kuis dijalankan di kelas.";
-    return <p className="text-base text-muted">{text}</p>;
+    return (
+      <p className="text-base text-muted">
+        Belum ada siswa yang menyelesaikan kuis ini. Hasil muncul di sini setelah kuis dijalankan di kelas.
+      </p>
+    );
   }
 
   const stats = [
@@ -225,7 +211,7 @@ export default function QuizDetailPage() {
         }
         const data = await readJson(res);
         if (!res.ok) throw new Error(data.error);
-        setKuis({ ...data.kuis, mode_jawaban: toAnswerMode(data.kuis?.mode_jawaban) });
+        setKuis(data.kuis);
         setSoal(Array.isArray(data.soal) ? data.soal : []);
 
         if (sRes.ok) {

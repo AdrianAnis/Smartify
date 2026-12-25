@@ -14,15 +14,15 @@ func at(d time.Duration) *time.Time {
 
 func TestPlanTableMatchesSpec(t *testing.T) {
 	type row struct {
-		days, generate, soal, chatbot, paper int
-		price                                int
-		pro                                  bool
+		days, generate, soal int
+		price                int
+		pro                  bool
 	}
 	want := map[PlanCode]row{
-		StarterMonthly: {30, 15, 20, 0, 0, 49000, false},
-		StarterWeekly:  {7, 4, 20, 0, 0, 15000, false},
-		ProMonthly:     {30, 60, 30, 300, 100, 149000, true},
-		ProWeekly:      {7, 14, 30, 70, 25, 45000, true},
+		StarterMonthly: {30, 15, 20, 49000, false},
+		StarterWeekly:  {7, 4, 20, 15000, false},
+		ProMonthly:     {30, 60, 30, 149000, true},
+		ProWeekly:      {7, 14, 30, 45000, true},
 	}
 	for code, w := range want {
 		p, ok := GetPlan(code)
@@ -30,7 +30,7 @@ func TestPlanTableMatchesSpec(t *testing.T) {
 			t.Fatalf("%s tidak ada", code)
 		}
 		if p.DurationDays != w.days || *p.GeneratePerPeriod != w.generate || *p.MaxQuestionsPerGenerate != w.soal ||
-			*p.ChatbotMessagesPerPeriod != w.chatbot || *p.PaperChecksPerPeriod != w.paper || *p.PriceIDR != w.price {
+			*p.PriceIDR != w.price {
 			t.Errorf("%s tidak sesuai tabel", code)
 		}
 		if p.Remedial != w.pro || p.KisiKisi != w.pro || p.MixedQuestionTypes != w.pro || p.HardDifficulty != w.pro {

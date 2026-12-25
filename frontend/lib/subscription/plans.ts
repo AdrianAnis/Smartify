@@ -34,8 +34,6 @@ export interface PlanDefinition {
   hardDifficulty: boolean;
   remedial: boolean;
   kisiKisi: boolean;
-  chatbotMessagesPerPeriod: number | null;
-  paperChecksPerPeriod: number | null;
   maxKelas: number | null;
   penjelasanPerPeriod: number | null;
 }
@@ -47,8 +45,6 @@ const STARTER_BASE = {
   hardDifficulty: false,
   remedial: false,
   kisiKisi: false,
-  chatbotMessagesPerPeriod: 0,
-  paperChecksPerPeriod: 0,
   maxKelas: 2,
   checkout: true,
 } as const;
@@ -93,8 +89,6 @@ export const PLAN_BY_CODE: Record<PlanKey, PlanDefinition> = {
     durationDays: MONTHLY_DAYS,
     priceIdr: 149000,
     generatePerPeriod: 60,
-    chatbotMessagesPerPeriod: 300,
-    paperChecksPerPeriod: 100,
     penjelasanPerPeriod: 800,
   },
   pro_weekly: {
@@ -105,8 +99,6 @@ export const PLAN_BY_CODE: Record<PlanKey, PlanDefinition> = {
     durationDays: WEEKLY_DAYS,
     priceIdr: 45000,
     generatePerPeriod: 14,
-    chatbotMessagesPerPeriod: 70,
-    paperChecksPerPeriod: 25,
     penjelasanPerPeriod: 200,
   },
   enterprise: {
@@ -123,8 +115,6 @@ export const PLAN_BY_CODE: Record<PlanKey, PlanDefinition> = {
     hardDifficulty: true,
     remedial: true,
     kisiKisi: true,
-    chatbotMessagesPerPeriod: null,
-    paperChecksPerPeriod: null,
     maxKelas: null,
     penjelasanPerPeriod: null,
   },
@@ -236,20 +226,15 @@ export function quotaExhaustedMessage(label: string, subscription: ActiveSubscri
   return `Kuota ${label} ${periodUnit(subscription.plan)} ini sudah habis (${used} dari ${limit}). Kuota baru tersedia pada ${formatLongDate(subscription.expiredAt)}.`;
 }
 
-export type ProFeature = "kisiKisi" | "remedial" | "paperCheck" | "asisten";
+export type ProFeature = "kisiKisi" | "remedial";
 
 export const PRO_FEATURE_NAMES: Record<ProFeature, string> = {
   kisiKisi: "Kisi-kisi",
   remedial: "Remedial",
-  paperCheck: "Pemeriksaan kertas",
-  asisten: "Asisten AI",
 };
 
 export function planHasFeature(plan: PlanDefinition, feature: ProFeature) {
-  if (feature === "kisiKisi") return plan.kisiKisi;
-  if (feature === "remedial") return plan.remedial;
-  if (feature === "asisten") return plan.chatbotMessagesPerPeriod !== 0;
-  return plan.paperChecksPerPeriod !== 0;
+  return plan[feature];
 }
 
 export function isCheckoutPlanId(value: unknown): value is CheckoutPlanId {

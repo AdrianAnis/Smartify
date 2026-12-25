@@ -251,7 +251,6 @@ export async function kuisKelasForGuru(guruId: number, kelasId: number): Promise
       .eq("guru_id", guruId)
       .is("kelas_id", null)
       .is("parent_kuis_id", null)
-      .eq("mode_jawaban", "digital")
       .in("status", ["draft", "published"])
       .order("created_at", { ascending: false })
       .limit(100),

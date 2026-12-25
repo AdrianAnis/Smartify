@@ -16,7 +16,6 @@ export async function GET(request: NextRequest) {
       .select("kuis_id, public_id, judul, total_soal, kkm, created_at")
       .eq("guru_id", user.user_id)
       .eq("status", "selesai")
-      .eq("mode_jawaban", "digital")
       .order("created_at", { ascending: false })
       .limit(200);
     if (kuisError) throw kuisError;

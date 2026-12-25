@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toAnswerMode, type AnswerMode, type QuizStatus } from "@/lib/quiz/labels";
+import type { QuizStatus } from "@/lib/quiz/labels";
 import { readJson } from "@/lib/api/client";
 
 export interface QuizListItem {
@@ -10,7 +10,6 @@ export interface QuizListItem {
   judul: string;
   total_soal: number;
   status: QuizStatus;
-  mode_jawaban: AnswerMode;
   created_at: string;
 }
 
@@ -28,7 +27,6 @@ function toQuizListItem(raw: unknown): QuizListItem | null {
     judul: row.judul,
     total_soal: typeof row.total_soal === "number" ? row.total_soal : 0,
     status: (typeof row.status === "string" ? row.status : "draft") as QuizStatus,
-    mode_jawaban: toAnswerMode(row.mode_jawaban),
     created_at: typeof row.created_at === "string" ? row.created_at : "",
   };
 }

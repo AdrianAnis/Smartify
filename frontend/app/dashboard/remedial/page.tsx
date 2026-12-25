@@ -10,7 +10,7 @@ export default function RemedialPickPage() {
     <ProGate feature="remedial">
       <FeatureHeader
         title="Remedial"
-        description="Remedial dibuat dari kuis digital yang sudah selesai. KKM adalah nilai minimal agar siswa dianggap lulus. Sistem menyarankan siswa yang nilainya di bawah KKM, guru yang memutuskan siapa yang ikut."
+        description="Remedial dibuat dari kuis yang sudah selesai. KKM adalah nilai minimal agar siswa dianggap lulus. Sistem menyarankan siswa yang nilainya di bawah KKM, guru yang memutuskan siapa yang ikut."
         steps={REMEDIAL_STEPS}
         current={0}
       />

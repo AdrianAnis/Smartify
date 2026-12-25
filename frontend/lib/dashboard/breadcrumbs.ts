@@ -15,7 +15,6 @@ const QUIZ_SUBPAGES: Record<string, string> = {
 const FEATURE_STEP_LABELS: Record<string, string> = {
   "kisi-kisi": "Buat kisi-kisi",
   remedial: "Buat remedial",
-  "pemeriksaan-kertas": "Periksa lembar",
 };
 
 const PAYMENT_SUBPAGES: Record<string, string> = {

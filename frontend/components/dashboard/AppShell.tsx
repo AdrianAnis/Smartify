@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
@@ -18,10 +18,6 @@ interface AppShellProps {
   homeHref: string;
   crumbs: Crumb[];
   actions?: ReactNode;
-  aside?: ReactNode;
-  contentClassName?: string;
-  animatePadding?: boolean;
-  style?: CSSProperties;
   children: ReactNode;
 }
 
@@ -30,22 +26,18 @@ export function AppShell({
   homeHref,
   crumbs,
   actions,
-  aside,
-  contentClassName = "",
-  animatePadding = true,
-  style,
   children,
 }: AppShellProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useLocalStorageBoolean(COLLAPSE_STORAGE_KEY);
 
   return (
-    <div className="min-h-dvh bg-background" style={style}>
+    <div className="min-h-dvh bg-background">
       <Sidebar collapsed={collapsed} groups={groups} homeHref={homeHref} />
       <div
-        className={`motion-reduce:transition-none ${animatePadding ? "transition-[padding] duration-200" : ""} ${
+        className={`transition-[padding] duration-200 motion-reduce:transition-none ${
           collapsed ? "lg:pl-[72px]" : "lg:pl-[264px]"
-        } ${contentClassName}`}
+        }`}
       >
         <Topbar
           collapsed={collapsed}
@@ -59,7 +51,6 @@ export function AppShell({
         </main>
       </div>
       <MobileBottomNav groups={groups} />
-      {aside}
       {pathname === homeHref && <InstallOverlay />}
     </div>
   );

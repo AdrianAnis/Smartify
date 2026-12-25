@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from "react";
 
 const CHANGE_EVENT = "smartify-local-storage";
 
-export function subscribeLocalStorage(onChange: () => void) {
+function subscribeLocalStorage(onChange: () => void) {
   window.addEventListener("storage", onChange);
   window.addEventListener(CHANGE_EVENT, onChange);
   return () => {
@@ -13,7 +13,7 @@ export function subscribeLocalStorage(onChange: () => void) {
   };
 }
 
-export function readLocalStorage(key: string) {
+function readLocalStorage(key: string) {
   try {
     return window.localStorage.getItem(key);
   } catch {
