@@ -31,10 +31,10 @@ type actionConfig struct {
 }
 
 var actions = map[string]actionConfig{
-	"register":       {3, 3600, 3, 3600},
+	"register":       {40, 3600, 3, 3600},
 	"resendCode":     {10, 3600, 3, 900},
-	"verify":         {30, 900, 5, 900},
-	"login":          {20, 900, 5, 900},
+	"verify":         {100, 900, 5, 900},
+	"login":          {100, 900, 5, 900},
 	"forgotPassword": {10, 3600, 3, 3600},
 	"resetPassword":  {10, 900, 0, 0},
 }
