@@ -233,7 +233,7 @@ Buka [http://localhost:3000](http://localhost:3000).
 Kelas dan Akun Siswa
 --------------------
 
-Fitur kelas mengikuti PRD v0.4 (F1.2, F2, F3, F4.2, F4.3, F5, F6, dan F7.3). Guru membuat kelas, siswa mendaftar dengan akun lalu bergabung lewat kode atau QR, dan nilai kuis kelas masuk ke rekap.
+Guru membuat kelas, siswa mendaftar dengan akun lalu bergabung lewat kode atau QR, dan nilai kuis kelas masuk ke rekap.
 
 | Bagian | Lokasi |
 |---|---|
