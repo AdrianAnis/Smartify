@@ -57,7 +57,7 @@ export const TUTORIAL_FEATURES: TutorialFeature[] = [
   {
     id: "remedial",
     title: "Remedial",
-    summary: "Kuis remedial dari kuis digital yang sudah selesai.",
+    summary: "Kuis remedial dari kuis yang sudah selesai.",
     steps: [
       { title: "Pilih kuis", text: "Buka Remedial di menu samping. Daftar menampilkan KKM dan jumlah siswa yang nilainya di bawah KKM." },
       { title: "Konfirmasi siswa", text: "Siswa di bawah KKM sudah tercentang. Pastikan daftarnya benar, ubah bila perlu, lalu lanjut." },
@@ -66,7 +66,6 @@ export const TUTORIAL_FEATURES: TutorialFeature[] = [
     ],
     notes: [
       "Siswa masuk dengan mengetik nama, jadi sistem belum bisa memastikan orangnya sama. Pengawasan guru tetap diperlukan.",
-      "Saat ini remedial hanya untuk kuis digital.",
       "Fitur ini tersedia di paket Pro.",
     ],
   },

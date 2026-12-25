@@ -25,85 +25,75 @@ const (
 )
 
 type Plan struct {
-	Code                     PlanCode
-	Tier                     Tier
-	Name                     string
-	Cadence                  string
-	DurationDays             int
-	PriceIDR                 *int
-	Checkout                 bool
-	GeneratePerPeriod        *int
-	MaxQuestionsPerGenerate  *int
-	MixedQuestionTypes       bool
-	HardDifficulty           bool
-	Remedial                 bool
-	KisiKisi                 bool
-	ChatbotMessagesPerPeriod *int
-	PaperChecksPerPeriod     *int
+	Code                    PlanCode
+	Tier                    Tier
+	Name                    string
+	Cadence                 string
+	DurationDays            int
+	PriceIDR                *int
+	Checkout                bool
+	GeneratePerPeriod       *int
+	MaxQuestionsPerGenerate *int
+	MixedQuestionTypes      bool
+	HardDifficulty          bool
+	Remedial                bool
+	KisiKisi                bool
 }
 
 func intPtr(v int) *int { return &v }
 
 var plans = map[PlanCode]Plan{
 	StarterMonthly: {
-		Code:                     "starter_monthly",
-		Tier:                     TierStarter,
-		Name:                     "Starter",
-		Cadence:                  "monthly",
-		DurationDays:             30,
-		PriceIDR:                 intPtr(49000),
-		Checkout:                 true,
-		GeneratePerPeriod:        intPtr(15),
-		MaxQuestionsPerGenerate:  intPtr(20),
-		ChatbotMessagesPerPeriod: intPtr(0),
-		PaperChecksPerPeriod:     intPtr(0),
+		Code:                    "starter_monthly",
+		Tier:                    TierStarter,
+		Name:                    "Starter",
+		Cadence:                 "monthly",
+		DurationDays:            30,
+		PriceIDR:                intPtr(49000),
+		Checkout:                true,
+		GeneratePerPeriod:       intPtr(15),
+		MaxQuestionsPerGenerate: intPtr(20),
 	},
 	StarterWeekly: {
-		Code:                     "starter_weekly",
-		Tier:                     TierStarter,
-		Name:                     "Starter Mingguan",
-		Cadence:                  "weekly",
-		DurationDays:             7,
-		PriceIDR:                 intPtr(15000),
-		Checkout:                 true,
-		GeneratePerPeriod:        intPtr(4),
-		MaxQuestionsPerGenerate:  intPtr(20),
-		ChatbotMessagesPerPeriod: intPtr(0),
-		PaperChecksPerPeriod:     intPtr(0),
+		Code:                    "starter_weekly",
+		Tier:                    TierStarter,
+		Name:                    "Starter Mingguan",
+		Cadence:                 "weekly",
+		DurationDays:            7,
+		PriceIDR:                intPtr(15000),
+		Checkout:                true,
+		GeneratePerPeriod:       intPtr(4),
+		MaxQuestionsPerGenerate: intPtr(20),
 	},
 	ProMonthly: {
-		Code:                     "pro_monthly",
-		Tier:                     TierPro,
-		Name:                     "Pro",
-		Cadence:                  "monthly",
-		DurationDays:             30,
-		PriceIDR:                 intPtr(149000),
-		Checkout:                 true,
-		GeneratePerPeriod:        intPtr(60),
-		MaxQuestionsPerGenerate:  intPtr(30),
-		MixedQuestionTypes:       true,
-		HardDifficulty:           true,
-		Remedial:                 true,
-		KisiKisi:                 true,
-		ChatbotMessagesPerPeriod: intPtr(300),
-		PaperChecksPerPeriod:     intPtr(100),
+		Code:                    "pro_monthly",
+		Tier:                    TierPro,
+		Name:                    "Pro",
+		Cadence:                 "monthly",
+		DurationDays:            30,
+		PriceIDR:                intPtr(149000),
+		Checkout:                true,
+		GeneratePerPeriod:       intPtr(60),
+		MaxQuestionsPerGenerate: intPtr(30),
+		MixedQuestionTypes:      true,
+		HardDifficulty:          true,
+		Remedial:                true,
+		KisiKisi:                true,
 	},
 	ProWeekly: {
-		Code:                     "pro_weekly",
-		Tier:                     TierPro,
-		Name:                     "Pro Mingguan",
-		Cadence:                  "weekly",
-		DurationDays:             7,
-		PriceIDR:                 intPtr(45000),
-		Checkout:                 true,
-		GeneratePerPeriod:        intPtr(14),
-		MaxQuestionsPerGenerate:  intPtr(30),
-		MixedQuestionTypes:       true,
-		HardDifficulty:           true,
-		Remedial:                 true,
-		KisiKisi:                 true,
-		ChatbotMessagesPerPeriod: intPtr(70),
-		PaperChecksPerPeriod:     intPtr(25),
+		Code:                    "pro_weekly",
+		Tier:                    TierPro,
+		Name:                    "Pro Mingguan",
+		Cadence:                 "weekly",
+		DurationDays:            7,
+		PriceIDR:                intPtr(45000),
+		Checkout:                true,
+		GeneratePerPeriod:       intPtr(14),
+		MaxQuestionsPerGenerate: intPtr(30),
+		MixedQuestionTypes:      true,
+		HardDifficulty:          true,
+		Remedial:                true,
+		KisiKisi:                true,
 	},
 	Enterprise: {
 		Code:               "enterprise",

@@ -12,12 +12,10 @@ const STUDENT_API_PREFIX = "/api/siswa";
 
 const TEACHER_API_PREFIXES = [
   "/api/ai",
-  "/api/asisten",
   "/api/dashboard",
   "/api/generate",
   "/api/kelas",
   "/api/payment",
-  "/api/pemeriksaan",
   "/api/quiz",
   "/api/remedial",
   "/api/user/billing",

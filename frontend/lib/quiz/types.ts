@@ -1,5 +1,3 @@
-import type { AnswerMode } from "./labels";
-
 export interface ClassroomInsightStudent {
   nama: string;
   salah: number;
@@ -59,6 +57,5 @@ export interface QuizDetail {
   status: "draft" | "published" | "waiting" | "ongoing" | "selesai";
   kode_kuis: string;
   created_at: string;
-  mode_jawaban: AnswerMode;
   is_remedial: boolean;
 }

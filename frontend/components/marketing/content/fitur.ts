@@ -80,7 +80,7 @@ export const featurePages: FeaturePage[] = [
     description:
       "Konfirmasi siswa yang ikut remedial, lalu buat soal baru dari semua topik kuis asal.",
     metaDescription:
-      "Buat soal remedial dari kuis digital yang sudah selesai. Siswa di bawah KKM sudah ditandai, guru mengonfirmasi pesertanya dan memeriksa soalnya.",
+      "Buat soal remedial dari kuis yang sudah selesai. Siswa di bawah KKM sudah ditandai, guru mengonfirmasi pesertanya dan memeriksa soalnya.",
     pro: true,
     benefitsTitle: "Remedial yang tepat sasaran",
     benefits: [

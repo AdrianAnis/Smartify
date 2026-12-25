@@ -59,7 +59,7 @@ export function RemedialQuizPicker() {
       <div className="rounded-xl border border-border bg-card px-6 py-12 text-center">
         <h2 className="text-lg font-semibold text-foreground">Belum ada kuis yang selesai</h2>
         <p className="mx-auto mt-2 max-w-md text-base text-muted">
-          Remedial butuh nilai siswa. Jalankan kuis digital di kelas sampai selesai, lalu kembali ke sini.
+          Remedial butuh nilai siswa. Jalankan kuis di kelas sampai selesai, lalu kembali ke sini.
         </p>
         <Link href="/dashboard/kuis" className="btn-outline mt-6">
           Buka Kuis saya

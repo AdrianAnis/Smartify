@@ -34,7 +34,7 @@ export interface CreateKisiInput {
   subscription: ActiveSubscription;
 }
 
-export async function ensureKisiReady(kuis: Kuis) {
+async function ensureKisiReady(kuis: Kuis) {
   if (!canCreateKisi(kuis.status)) throw new ActionError(KISI_STARTED_MESSAGE, 409);
   const soal = await loadQuestions(kuis.kuis_id);
   if (soal.length === 0) {

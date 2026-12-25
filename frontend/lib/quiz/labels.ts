@@ -31,15 +31,3 @@ export const QUIZ_STATUS_STYLES: Record<QuizStatus, { label: string; className: 
   ongoing: { label: "Sedang berjalan", className: "border-amber-600 text-amber-800" },
   selesai: { label: "Selesai", className: "border-emerald-600 text-emerald-700" },
 };
-
-export type AnswerMode = "digital" | "kertas";
-
-const ANSWER_MODES: AnswerMode[] = ["digital", "kertas"];
-
-export function isAnswerMode(value: unknown): value is AnswerMode {
-  return typeof value === "string" && (ANSWER_MODES as string[]).includes(value);
-}
-
-export function toAnswerMode(value: unknown): AnswerMode {
-  return isAnswerMode(value) ? value : "digital";
-}

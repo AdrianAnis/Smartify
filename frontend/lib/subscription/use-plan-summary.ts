@@ -19,8 +19,6 @@ export interface PlanSummary {
   plan: PlanDefinition | null;
   expiredAt: string | null;
   generation: QuotaLine;
-  chatbot: QuotaLine;
-  paper: QuotaLine;
   next: NextPeriod | null;
 }
 
@@ -59,8 +57,6 @@ export function parseSummary(data: unknown): PlanSummary {
     plan: resolvePlan(record.planCode ?? record.planId),
     expiredAt: typeof record.expiredAt === "string" ? record.expiredAt : null,
     generation: parseQuota(record.generation),
-    chatbot: parseQuota(record.chatbot),
-    paper: parseQuota(record.paper),
     next: parseNext(record.next),
   };
 }

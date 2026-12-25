@@ -37,12 +37,11 @@ export async function POST(request: NextRequest, ctx: Ctx) {
       .eq("guru_id", auth.user.user_id)
       .is("kelas_id", null)
       .is("parent_kuis_id", null)
-      .eq("mode_jawaban", "digital")
       .in("status", ["draft", "published"])
       .select("kuis_id");
     if (error) throw error;
     if (!data?.length) {
-      return jsonError("Kuis tidak bisa dipasang. Pilih kuis digital milik Anda yang belum dimulai.", 409);
+      return jsonError("Kuis tidak bisa dipasang. Pilih kuis milik Anda yang belum dimulai.", 409);
     }
     return NextResponse.json(await kuisKelasForGuru(auth.user.user_id, auth.kelas.kelas_id));
   } catch (error) {

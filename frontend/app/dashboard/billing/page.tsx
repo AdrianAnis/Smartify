@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ASISTEN_ENABLED } from "@/lib/asisten/feature";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PlanPickerModal } from "@/components/billing/PlanPickerModal";
 import { formatRupiah } from "@/lib/subscription/plan-features";
 import { formatEndsAt, formatLongDate, periodUnit, resolvePlan } from "@/lib/subscription/plans";
 import { parseNext, type NextPeriod, type QuotaLine } from "@/lib/subscription/use-plan-summary";
-import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 import { readJson } from "@/lib/api/client";
 
 interface Transaction {
@@ -25,8 +23,6 @@ interface BillingData {
   expiredAt: string | null;
   next: unknown;
   generation: QuotaLine;
-  chatbot: QuotaLine;
-  paper: QuotaLine;
   transactions: Transaction[];
 }
 
@@ -251,16 +247,6 @@ export default function BillingPage() {
                   </>
                 ) : (
                   `${generation.used} generate terpakai periode ini.`
-                )}
-                {PAPER_CHECK_ENABLED && plan && plan.paperChecksPerPeriod !== 0 && (
-                  <span className="mt-2 block">
-                    Pemeriksaan kertas: {data.paper.remaining ?? "tanpa batas"} dari {data.paper.limit ?? "tanpa batas"}
-                  </span>
-                )}
-                {ASISTEN_ENABLED && plan && plan.chatbotMessagesPerPeriod !== 0 && (
-                  <span className="mt-1 block">
-                    Pesan Asisten AI: {data.chatbot.remaining ?? "tanpa batas"} dari {data.chatbot.limit ?? "tanpa batas"}
-                  </span>
                 )}
               </SummaryCell>
 

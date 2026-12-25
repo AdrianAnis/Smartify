@@ -100,18 +100,16 @@ describe("setara per minggu", () => {
 describe("tabel kuota per kode paket", () => {
   it("sama dengan tabel yang ditetapkan", () => {
     const table = {
-      starter_monthly: { days: 30, generate: 15, soal: 20, chatbot: 0, paper: 0, pro: false },
-      starter_weekly: { days: 7, generate: 4, soal: 20, chatbot: 0, paper: 0, pro: false },
-      pro_monthly: { days: 30, generate: 60, soal: 30, chatbot: 300, paper: 100, pro: true },
-      pro_weekly: { days: 7, generate: 14, soal: 30, chatbot: 70, paper: 25, pro: true },
+      starter_monthly: { days: 30, generate: 15, soal: 20, pro: false },
+      starter_weekly: { days: 7, generate: 4, soal: 20, pro: false },
+      pro_monthly: { days: 30, generate: 60, soal: 30, pro: true },
+      pro_weekly: { days: 7, generate: 14, soal: 30, pro: true },
     } as const;
     for (const code of PLAN_CODES) {
       const plan = PLAN_BY_CODE[code];
       expect(plan.durationDays).toBe(table[code].days);
       expect(plan.generatePerPeriod).toBe(table[code].generate);
       expect(plan.maxQuestionsPerGenerate).toBe(table[code].soal);
-      expect(plan.chatbotMessagesPerPeriod).toBe(table[code].chatbot);
-      expect(plan.paperChecksPerPeriod).toBe(table[code].paper);
       expect(plan.remedial).toBe(table[code].pro);
       expect(plan.kisiKisi).toBe(table[code].pro);
       expect(plan.mixedQuestionTypes).toBe(table[code].pro);
@@ -120,7 +118,7 @@ describe("tabel kuota per kode paket", () => {
   });
 
   it("paket mingguan Starter tidak punya fitur Pro", () => {
-    for (const feature of ["kisiKisi", "remedial", "paperCheck", "asisten"] as const) {
+    for (const feature of ["kisiKisi", "remedial"] as const) {
       expect(planHasFeature(PLAN_BY_CODE.starter_weekly, feature)).toBe(false);
       expect(planHasFeature(PLAN_BY_CODE.pro_weekly, feature)).toBe(true);
     }

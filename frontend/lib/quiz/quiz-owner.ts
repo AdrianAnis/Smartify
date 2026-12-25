@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getUserFromRequest, type SessionUser } from "@/lib/auth/auth-service";
 import { isStudentRole } from "@/lib/auth/roles";
-import { toAnswerMode, type AnswerMode } from "@/lib/quiz/labels";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -21,7 +20,6 @@ export interface Kuis {
   waktu_mulai_sesi: string | null;
   created_at: string;
   ai_insight?: unknown;
-  mode_jawaban: AnswerMode;
   parent_kuis_id: number | null;
 }
 
@@ -39,30 +37,11 @@ async function fetchKuis(publicId: string): Promise<Kuis | null> {
   const { data } = await supabaseServer
     .from("kuis")
     .select(
-      "kuis_id, public_id, guru_id, judul, jenis_soal, tingkat_kesulitan, durasi_menit, kkm, total_soal, status, kode_kuis, waktu_mulai_sesi, created_at, ai_insight",
+      "kuis_id, public_id, guru_id, judul, jenis_soal, tingkat_kesulitan, durasi_menit, kkm, total_soal, status, kode_kuis, waktu_mulai_sesi, created_at, ai_insight, parent_kuis_id",
     )
     .eq("public_id", publicId)
     .maybeSingle();
-  if (!data) return null;
-  return { ...(data as Omit<Kuis, "mode_jawaban" | "parent_kuis_id">), ...(await fetchDashboardV2Fields(data.kuis_id)) };
-}
-
-async function fetchDashboardV2Fields(kuisId: number): Promise<Pick<Kuis, "mode_jawaban" | "parent_kuis_id">> {
-  const { data, error } = await supabaseServer
-    .from("kuis")
-    .select("mode_jawaban, parent_kuis_id")
-    .eq("kuis_id", kuisId)
-    .maybeSingle();
-  if (error || !data) return { mode_jawaban: "digital", parent_kuis_id: null };
-  return {
-    mode_jawaban: toAnswerMode(data.mode_jawaban),
-    parent_kuis_id: typeof data.parent_kuis_id === "number" ? data.parent_kuis_id : null,
-  };
-}
-
-export async function findOwnedQuiz(userId: number, publicId: string): Promise<Kuis | null> {
-  const kuis = await fetchKuis(publicId);
-  return kuis && kuis.guru_id === userId ? kuis : null;
+  return data as Kuis | null;
 }
 
 export async function requireQuizOwner(

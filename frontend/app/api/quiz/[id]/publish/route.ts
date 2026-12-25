@@ -51,8 +51,6 @@ export async function POST(
       return NextResponse.json({ error: "Kuis sudah dipublish" }, { status: 409 });
     }
 
-    if (owner.kuis.mode_jawaban !== "digital") return NextResponse.json({ success: true, status: "published" });
-
     try {
       await openWaitingRoom(owner.kuis.kuis_id);
     } catch (error) {

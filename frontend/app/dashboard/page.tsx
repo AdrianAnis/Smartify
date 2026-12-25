@@ -14,7 +14,6 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useQuizList } from "@/lib/dashboard/use-quiz-list";
 import { usePlanSummary } from "@/lib/subscription/use-plan-summary";
 import { PLAN_BY_CODE } from "@/lib/subscription/plans";
-import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 
 const RECENT_LIMIT = 5;
 
@@ -30,7 +29,7 @@ function UpgradeCard() {
           <ul className="mt-3 space-y-1.5 text-base text-foreground">
             <li>{pro.generatePerPeriod} kuis per bulan, sampai {pro.maxQuestionsPerGenerate} soal per kuis</li>
             <li>Soal campuran pilihan ganda dan isian, tingkat sulit</li>
-            <li>{PAPER_CHECK_ENABLED ? "Kisi-kisi, remedial otomatis, dan pemeriksaan lembar jawaban kertas" : "Kisi-kisi dan remedial otomatis"}</li>
+            <li>Kisi-kisi dan remedial otomatis</li>
           </ul>
         </div>
         <Link href="/payment/checkout?paket=pro_monthly" className="btn-secondary w-full shrink-0 md:w-auto">

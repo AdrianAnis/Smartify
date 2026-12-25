@@ -2,9 +2,6 @@ import "server-only";
 import { z } from "zod";
 import {
   AiProviderError,
-  type AiChatCompletion,
-  type AiChatMessage,
-  type AiChatRequest,
   type AiJsonCompletion,
   type AiJsonRequest,
   type AiTextProvider,
@@ -15,21 +12,12 @@ const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
 const REQUEST_TIMEOUT_MS = 60_000;
 const UNAVAILABLE = "Layanan AI sedang bermasalah. Silakan coba beberapa saat lagi.";
 
-const toolCallSchema = z.object({
-  id: z.string(),
-  type: z.literal("function"),
-  function: z.object({ name: z.string(), arguments: z.string() }),
-});
-
 const deepseekResponseSchema = z.object({
   model: z.string().optional(),
   choices: z
     .array(
       z.object({
-        message: z.object({
-          content: z.string().nullable(),
-          tool_calls: z.array(toolCallSchema).nullish(),
-        }),
+        message: z.object({ content: z.string().nullable() }),
       }),
     )
     .min(1),
@@ -121,45 +109,4 @@ async function completeJson(request: AiJsonRequest): Promise<AiJsonCompletion> {
   return { content, usage };
 }
 
-function toDeepseekMessage(message: AiChatMessage) {
-  if (message.role === "tool") {
-    return { role: "tool", tool_call_id: message.toolCallId, content: message.content };
-  }
-  if (message.role === "assistant" && message.toolCalls?.length) {
-    return {
-      role: "assistant",
-      content: message.content,
-      tool_calls: message.toolCalls.map((call) => ({
-        id: call.id,
-        type: "function",
-        function: { name: call.name, arguments: call.arguments },
-      })),
-    };
-  }
-  return { role: message.role, content: message.content };
-}
-
-async function chat(request: AiChatRequest): Promise<AiChatCompletion> {
-  const { data, usage } = await callDeepseek({
-    messages: request.messages.map(toDeepseekMessage),
-    tools: request.tools.map((tool) => ({
-      type: "function",
-      function: { name: tool.name, description: tool.description, parameters: tool.parameters },
-    })),
-    max_tokens: request.maxTokens,
-    temperature: 0.3,
-  });
-
-  const message = data.choices[0].message;
-  return {
-    content: message.content ?? "",
-    toolCalls: (message.tool_calls ?? []).map((call) => ({
-      id: call.id,
-      name: call.function.name,
-      arguments: call.function.arguments,
-    })),
-    usage,
-  };
-}
-
-export const deepseekProvider: AiTextProvider = { completeJson, chat };
+export const deepseekProvider: AiTextProvider = { completeJson };

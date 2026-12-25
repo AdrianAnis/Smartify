@@ -9,10 +9,9 @@ interface SheetProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
-  tall?: boolean;
 }
 
-export function Sheet({ open, title, onClose, children, tall = false }: SheetProps) {
+export function Sheet({ open, title, onClose, children }: SheetProps) {
   const titleId = useId();
 
   useEffect(() => {
@@ -38,9 +37,7 @@ export function Sheet({ open, title, onClose, children, tall = false }: SheetPro
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`absolute inset-x-0 bottom-0 flex flex-col rounded-t-xl border-t border-border bg-card pb-[env(safe-area-inset-bottom)] ${
-          tall ? "h-[92dvh]" : "max-h-[85dvh]"
-        }`}
+        className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-xl border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-3">
           <h2 id={titleId} className="text-lg font-bold text-foreground">

@@ -106,7 +106,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Bagaimana soal remedial dibuat?",
-        answer: "Pilih kuis digital yang sudah selesai, lalu konfirmasi siswa yang ikut. Soal baru disusun dari semua topik kuis tersebut. Fitur ini ada di paket Pro.",
+        answer: "Pilih kuis yang sudah selesai, lalu konfirmasi siswa yang ikut. Soal baru disusun dari semua topik kuis tersebut. Fitur ini ada di paket Pro.",
       },
     ],
   },
