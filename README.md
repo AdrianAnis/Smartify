@@ -255,7 +255,10 @@ Perintah
 | `npm run start` | Menjalankan hasil build |
 | `npm run lint` | Menjalankan ESLint |
 | `npm test` | Menjalankan tes frontend |
+| `npm run test:e2e` | Menjalankan tes Playwright di browser |
 | `go test ./...` | Menjalankan tes backend, dari folder `backend/` |
+
+Tes Playwright jalan otomatis di GitHub Actions setiap ada push, memakai database Supabase sementara di Docker yang dibuat dari `supabase/migrations/`. Untuk menjalankannya sendiri, jalankan `supabase start` dari folder utama, lalu isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, dan `JWT_SECRET` di terminal dengan nilai dari `supabase status -o env`. Tes menolak dijalankan ke database yang bukan lokal.
 
 Struktur Proyek
 ---------------
@@ -274,12 +277,14 @@ frontend/
 │   └── api/                 route handlers
 ├── components/              komponen per fitur
 ├── lib/                     logika per fitur: ai, auth, quiz, classroom, kelas, materi, remedial, subscription, pwa
+├── e2e/                     tes Playwright
 ├── tests/unit/              tes Vitest
 └── proxy.ts                 proteksi rute
 backend/
 ├── cmd/server/              titik masuk server
 └── internal/                auth, httpapi, payment, subscription, reminder, mailer, ratelimit, user
 supabase/
+├── config.toml              pengaturan Supabase lokal
 ├── migrations/              skema database
 └── tests/                   tes database
 ```

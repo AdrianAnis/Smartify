@@ -33,3 +33,8 @@ next-env.d.ts
 
 /e2e/
 /playwright/.cache/
+frontend/e2e/.report/
+frontend/e2e/.results/
+
+supabase/.branches/
+supabase/.temp/
