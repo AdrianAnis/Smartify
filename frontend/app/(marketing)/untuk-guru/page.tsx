@@ -28,7 +28,7 @@ const scenarios = [
     id: "uts",
     screen: screens.scores,
     title: "UTS dari beberapa bab",
-    text: "Gabungkan materinya dalam satu PDF, lalu unduh rekap nilai ke Excel atau Word.",
+    text: "Gabungkan materinya dalam satu PDF, lalu unduh nilainya ke Excel.",
   },
 ];
 

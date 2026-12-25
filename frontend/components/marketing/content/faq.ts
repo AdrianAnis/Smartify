@@ -102,7 +102,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Bisakah nilai diunduh?",
-        answer: "Bisa, sebagai Excel (XLSX), CSV, atau Word (DOCX).",
+        answer: "Bisa. Nilai kuis sebagai Excel, rekap kelas sebagai CSV.",
       },
       {
         question: "Bagaimana soal remedial dibuat?",
