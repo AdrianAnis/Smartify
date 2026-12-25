@@ -2,11 +2,25 @@ import { signIn, submitLogin } from "./support/actions";
 import { createStudent, createTeacher } from "./support/db";
 import { expect, test } from "./support/test";
 
+const LOGIN_ATTEMPTS = 5;
+
 test("password yang salah ditolak", async ({ page }) => {
   const teacher = await createTeacher("Rina Wati");
   await page.goto("/auth/login");
   await submitLogin(page, teacher.email, "password-yang-salah");
   await expect(page.getByText("Email atau password salah")).toBeVisible();
+});
+
+test("login yang berhasil tidak mengurangi jatah percobaan", async ({ context }) => {
+  const teacher = await createTeacher("Rina Wati");
+  for (let count = 0; count <= LOGIN_ATTEMPTS; count += 1) await signIn(context, teacher);
+});
+
+test("password salah berulang kali mengunci akun sementara", async ({ context }) => {
+  const teacher = await createTeacher("Rina Wati");
+  const wrongPassword = { ...teacher, password: "password-yang-salah" };
+  for (let count = 0; count < LOGIN_ATTEMPTS; count += 1) await signIn(context, wrongPassword, 400);
+  await signIn(context, teacher, 429);
 });
 
 test("guru kembali ke halaman yang dituju setelah masuk", async ({ page }) => {

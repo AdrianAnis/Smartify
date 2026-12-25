@@ -4,13 +4,13 @@ import { activeToken, type Account } from "./db";
 
 const VIOLATION_INTERVAL_MS = 1_100;
 
-async function post(context: BrowserContext, path: string, data?: Record<string, unknown>) {
+async function post(context: BrowserContext, path: string, data?: Record<string, unknown>, expectedStatus = 200) {
   const response = await context.request.post(path, { data, headers: { "cf-connecting-ip": randomUUID() } });
-  expect(response.ok(), `POST ${path}: ${response.status()}`).toBe(true);
+  expect(response.status(), `POST ${path}`).toBe(expectedStatus);
 }
 
-export function signIn(context: BrowserContext, { email, password }: Account) {
-  return post(context, "/api/auth/login", { email, password });
+export function signIn(context: BrowserContext, { email, password }: Account, expectedStatus?: number) {
+  return post(context, "/api/auth/login", { email, password }, expectedStatus);
 }
 
 export async function submitLogin(page: Page, email: string, password: string) {

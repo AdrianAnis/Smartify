@@ -178,6 +178,7 @@ func (s *Server) login(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 
+	s.deps.RateLimit.ResetEmail(c.Context(), "login", email)
 	s.setAuthCookie(c, session.Token, session.MaxAge)
 	return c.JSON(fiber.Map{
 		"success": true, "redirectTo": user.HomePathFor(account.Role),
