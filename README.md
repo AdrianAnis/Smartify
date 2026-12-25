@@ -245,31 +245,6 @@ Fitur kelas mengikuti PRD v0.4 (F1.2, F2, F3, F4.2, F4.3, F5, F6, dan F7.3). Gur
 | API guru | `/api/kelas/**` |
 | API siswa | `/api/siswa/**` |
 
-### Keputusan yang diambil
-
-| Topik | Keputusan | Catatan |
-|---|---|---|
-| Arsitektur (D1) | Backend Go tetap dipakai untuk autentikasi dan pembayaran | Berbeda dari PRD. Fitur kelas ditulis sebagai route handler Next.js |
-| ID data | Tetap `bigint`, dengan `public_id` UUID untuk URL | Berbeda dari skema PRD yang memakai UUID sebagai kunci utama |
-| Siswa di bawah 18 tahun | Tidak ada alur persetujuan orang tua atau guru | Keputusan pemilik produk karena pengguna adalah siswa SMA. Berbeda dari PRD 11.6 dan D11, perlu ditinjau dari sisi hukum (UU PDP) sebelum rilis |
-| Batas kelas per paket (D3) | Starter 2, Pro 5, Enterprise tanpa batas, tanpa paket 0 | Dihitung dari kelas yang ada. Menghapus kelas membebaskan slot |
-| Hapus kelas | Tombol ikon merah di detail kelas, dengan konfirmasi | Anggota, permintaan, dan rekap ikut terhapus. Kuis tetap ada tanpa kelas. Ditolak selama ada kuis kelas yang sedang berjalan, agar kuis itu tidak berubah jadi kuis terbuka |
-| Kapasitas kelas | Diatur guru, 1 sampai 50 siswa aktif | Bisa diubah kapan saja, tetapi tidak boleh di bawah jumlah siswa aktif. Saat penuh, siswa baru ditolak. Dicek di fungsi database dengan penguncian baris |
-| QR kelas | Berisi tautan `/siswa/gabung/[kode]` | Siswa tetap menekan tombol untuk mengirim permintaan, sehingga membuka tautan saja tidak mengubah data |
-| Permintaan bergabung | Kode atau QR hanya mengirim permintaan. Siswa masuk kelas setelah guru menerima | Permintaan tersimpan di `kelas_anggota` dengan status `menunggu` sampai diterima, ditolak, atau dibatalkan siswa. Guru melihat nama, email, tanggal akun dibuat, dan kelas lain miliknya yang diikuti siswa. Maksimal 100 permintaan menunggu per kelas |
-| Siswa dikeluarkan | Status `dikeluarkan`, peserta kuis yang belum dikumpulkan di kuis kelas yang sedang berjalan ikut dihapus | Siswa hanya bisa kembali jika guru memulihkannya. Siswa yang keluar sendiri atau ditolak bisa mengirim permintaan lagi |
-| Kuis untuk kelas | Halaman Buat kuis punya pilihan kelas, juga tombol Buat kuis baru di tab Kuis | Tanpa kelas, alur lama tetap: guru membagikan tautan atau QR kuis sendiri |
-| Kode kelas | 6 karakter dari `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` | Tanpa I, O, 0, dan 1 agar tidak tertukar saat diketik |
-| Kuis kelas | Kuis yang belum dimulai dipasang ke kelas | Peserta wajib login sebagai anggota aktif, satu akun satu peserta. Kuis yang sudah dimulai tidak bisa dilepas agar rekap tetap |
-| Profil belajar | Hobi (maks. 5), pelajaran favorit (maks. 3), cerita singkat tentang diri (maks. 300 karakter), dan gaya bahasa | Diisi saat mendaftar. Jawaban disimpan sementara di `sessionStorage` dan dikirim saat siswa pertama kali masuk dengan email yang sama. Tidak ada izin minat terpisah, sesuai keputusan untuk siswa SMA. Guru tidak melihat isian ini |
-| `profil_key` | SHA-256 dari gaya bahasa, hobi, pelajaran favorit, dan cerita tentang diri | Urutan, huruf besar, dan spasi tidak memengaruhi kunci |
-| Rate limit gabung kelas | Fail-closed | Rute lama tetap memakai perilaku sebelumnya |
-| Materi kelas | Guru mengunggah PDF dari tab Materi. Teks diekstrak, dibagi AI menjadi 1 sampai 8 topik, lalu disimpan 90 hari (D6). File PDF tidak disimpan | Guru wajib mencentang pernyataan bahwa materi tidak berisi data pribadi siswa. Materi kedaluwarsa dihapus saat daftar materi kelas dibuka |
-| Kuota materi dan penjelasan (D10) | Setiap unggahan materi memakai 1 kuota generate. Penjelasan siswa per periode: Starter 250 (mingguan 60), Pro 800 (mingguan 200), Enterprise sesuai kesepakatan | Kuota generate dicatat di `generation_logs`, penjelasan di `pemakaian_penjelasan`. Menghapus materi tidak mengembalikan kuota. Setelah jatah penjelasan habis, siswa mendapat penjelasan dari profil yang paling mirip tanpa panggilan AI baru |
-| Penjelasan personal (F5) | Dibuat saat siswa membuka topik, sekali per (materi, topik, `profil_key`), lalu dipakai ulang untuk siswa dengan profil sama | Memakai hobi, pelajaran favorit, cerita tentang diri, dan gaya bahasa. Contoh di luar materi diberi label. Siswa hanya bisa membuka materi kelas tempat dia jadi anggota aktif. Penjelasan baru tidak dibuat jika paket guru tidak aktif |
-| Gambar penjelasan (F5.4) | Dari Wikimedia Commons dengan lisensi CC0, domain publik, CC BY, atau CC BY-SA | Server hanya memanggil API Commons dengan kata kunci dari AI, bukan URL dari pengguna. Judul, pembuat, lisensi, dan tautan sumber ditampilkan. Jika pencarian gagal, penjelasan tetap tampil tanpa gambar |
-| Biaya penjelasan (F5.7) | Model dan token dicatat di `materi` dan `penjelasan_personal` | `biaya_micro_idr` masih kosong karena tarif per token belum ada di kode, dan tabel `usage_events` belum ada |
-
 Perintah
 --------
 

@@ -7,7 +7,7 @@ import { usePlanSummary } from "@/lib/subscription/use-plan-summary";
 import { PRO_FEATURE_NAMES, planHasFeature, type ProFeature } from "@/lib/subscription/plans";
 
 const FEATURE_PITCH: Record<ProFeature, string> = {
-  kisiKisi: "Smartify menyusun indikator dan level kognitif untuk setiap soal, lalu kisi-kisinya bisa diunduh sebagai Word atau Excel.",
+  kisiKisi: "Smartify menyusun indikator dan level kognitif untuk setiap soal, lalu kisi-kisinya bisa diunduh sebagai Word.",
   remedial: "Smartify memilih siswa di bawah KKM dan membuat soal baru dari topik yang paling banyak salah.",
 };
 

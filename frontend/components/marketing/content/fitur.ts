@@ -131,7 +131,7 @@ export const featurePages: FeaturePage[] = [
     description:
       "Nilai terkumpul begitu kuis selesai, lengkap dengan persentase benar di setiap topik.",
     metaDescription:
-      "Rekap nilai otomatis dengan status lulus KKM, persentase benar per materi dan per soal, serta unduhan Excel dan Word untuk arsip guru.",
+      "Rekap nilai otomatis dengan status lulus KKM, persentase benar per materi dan per soal, serta unduhan Excel untuk arsip guru.",
     benefitsTitle: "Tiga hal yang langsung terlihat",
     benefits: [
       {
@@ -161,7 +161,7 @@ export const featurePages: FeaturePage[] = [
       },
       {
         question: "Format apa saja yang bisa diunduh?",
-        answer: "Rekap nilai bisa diunduh sebagai Excel (XLSX), CSV, dan Word (DOCX) di semua paket.",
+        answer: "Nilai kuis bisa diunduh sebagai Excel dan rekap kelas sebagai CSV, di semua paket.",
       },
       {
         question: "Apakah analisis tersedia di paket Starter?",

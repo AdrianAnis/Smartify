@@ -37,7 +37,7 @@ const TIERS: Record<PlanId, TierCopy> = {
       "Pilihan ganda atau isian singkat",
       "Kunci dan penjelasan di setiap soal",
       "Nilai otomatis dan analisis per topik",
-      "Unduh nilai ke Excel, CSV, dan Word",
+      "Unduh nilai kuis ke Excel dan rekap kelas ke CSV",
     ],
   },
   pro: {
