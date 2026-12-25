@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://smartifyedu.web.id";
+export const SITE_URL = "https://smartifyedu.vercel.app";
 export const SITE_NAME = "Smartify";
 export const SITE_TITLE = "Smartify, asisten kuis untuk guru SMA, SMK, dan MA";
 export const SITE_DESCRIPTION =
