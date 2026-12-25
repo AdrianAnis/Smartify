@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/url"
 
 	"smartify/backend/internal/supabase"
 )
@@ -38,6 +39,10 @@ var actions = map[string]actionConfig{
 	"resetPassword":  {10, 900, 0, 0},
 }
 
+func emailKey(action, email string) string {
+	return fmt.Sprintf("%s:email:%s", action, email)
+}
+
 func RulesFor(action, ip, email string) []Rule {
 	cfg, ok := actions[action]
 	if !ok {
@@ -45,7 +50,7 @@ func RulesFor(action, ip, email string) []Rule {
 	}
 	rules := []Rule{{Key: fmt.Sprintf("%s:ip:%s", action, ip), Limit: cfg.ipLimit, WindowSeconds: cfg.ipWindow}}
 	if email != "" && cfg.emailLimit > 0 {
-		rules = append(rules, Rule{Key: fmt.Sprintf("%s:email:%s", action, email), Limit: cfg.emailLimit, WindowSeconds: cfg.emailWindow})
+		rules = append(rules, Rule{Key: emailKey(action, email), Limit: cfg.emailLimit, WindowSeconds: cfg.emailWindow})
 	}
 	return rules
 }
@@ -58,6 +63,13 @@ func (l *Limiter) Allow(ctx context.Context, rules []Rule) (bool, int) {
 		}
 	}
 	return true, 0
+}
+
+func (l *Limiter) ResetEmail(ctx context.Context, action, email string) {
+	filter := url.Values{"key": {"eq." + emailKey(action, email)}}
+	if err := l.db.Delete(ctx, "rate_limits", filter); err != nil {
+		log.Println("rate limit reset error:", err)
+	}
 }
 
 func (l *Limiter) hit(ctx context.Context, rule Rule) (bool, int) {

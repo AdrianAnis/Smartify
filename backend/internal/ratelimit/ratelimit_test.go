@@ -1,6 +1,13 @@
 package ratelimit
 
-import "testing"
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"smartify/backend/internal/supabase"
+)
 
 func TestRulesForMatchesSpecification(t *testing.T) {
 	login := RulesFor("login", "1.2.3.4", "guru@example.com")
@@ -20,5 +27,20 @@ func TestRulesForSkipsEmailWhenEmpty(t *testing.T) {
 	}
 	if rules := RulesFor("tidakada", "1.2.3.4", "a@b.co"); rules != nil {
 		t.Fatalf("aksi tidak dikenal harus tanpa aturan: %+v", rules)
+	}
+}
+
+func TestResetEmailClearsOnlyThatAccount(t *testing.T) {
+	var requests []string
+	server := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		requests = append(requests, r.Method+" "+r.URL.Path+" "+r.URL.Query().Get("key"))
+		rw.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+
+	New(supabase.New(server.URL, "kunci-tes")).ResetEmail(context.Background(), "login", "guru@example.com")
+
+	if len(requests) != 1 || requests[0] != "DELETE /rest/v1/rate_limits eq.login:email:guru@example.com" {
+		t.Fatalf("hanya jatah akun itu yang boleh dihapus: %v", requests)
 	}
 }
