@@ -131,6 +131,26 @@ export async function recordTabViolation(pesertaId: number) {
   return { violations: newCount };
 }
 
+export async function getSubmittedResult(pesertaId: number, kuisId: number) {
+  const { data } = await supabaseServer
+    .from("hasil_kuis")
+    .select("score, status_kelulusan, score_per_question, kuis(kkm, total_soal)")
+    .eq("peserta_id", pesertaId)
+    .eq("kuis_id", kuisId)
+    .maybeSingle();
+  if (!data) return null;
+
+  const kuis = data.kuis as unknown as { kkm: number; total_soal: number } | null;
+  const scores = (data.score_per_question ?? []) as QuestionScore[];
+  return {
+    score: Number(data.score),
+    statusKelulusan: data.status_kelulusan as "lulus" | "remedial",
+    kkm: kuis?.kkm,
+    totalSoal: kuis?.total_soal,
+    benarCount: scores.filter((q) => q.is_benar).length,
+  };
+}
+
 export async function gradeAndSubmitQuiz(pesertaId: number, kuisId: number) {
   const { data: kuis } = await supabaseServer
     .from("kuis")
@@ -227,7 +247,8 @@ export async function gradeAndSubmitQuiz(pesertaId: number, kuisId: number) {
   await supabaseServer
     .from("peserta_kuis")
     .update({ status: "selesai", submitted_at: submittedAt })
-    .eq("peserta_id", pesertaId);
+    .eq("peserta_id", pesertaId)
+    .neq("status", "selesai");
 
   const { data: hasil, error: hasilError } = await supabaseServer
     .from("hasil_kuis")

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getActiveSesiByToken, PARTICIPANT_COOKIE } from "@/lib/classroom/session";
 import { getParticipantByToken } from "@/lib/classroom/participant";
-import { gradeAndSubmitQuiz } from "@/lib/classroom/quiz-play";
+import { getSubmittedResult, gradeAndSubmitQuiz } from "@/lib/classroom/quiz-play";
 import { publishQuizRealtimeEvent } from "@/lib/classroom/realtime";
 
 export async function POST(
@@ -30,8 +30,10 @@ export async function POST(
       return NextResponse.json({ error: "Kuis tidak sedang berlangsung." }, { status: 409 });
     }
 
-    const result = await gradeAndSubmitQuiz(peserta.peserta_id, sesi.kuis_id);
-    await publishQuizRealtimeEvent(token, "results_changed");
+    const submitted =
+      peserta.status === "selesai" ? await getSubmittedResult(peserta.peserta_id, sesi.kuis_id) : null;
+    const result = submitted ?? (await gradeAndSubmitQuiz(peserta.peserta_id, sesi.kuis_id));
+    if (!submitted) await publishQuizRealtimeEvent(token, "results_changed");
 
     return NextResponse.json({
       success: true,
