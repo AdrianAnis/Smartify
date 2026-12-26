@@ -66,6 +66,7 @@ export function WaitingRoomClient({
   const [peserta, setPeserta] = useState<Peserta[]>(initialPeserta);
   const [copied, setCopied] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
+  const [startOpen, setStartOpen] = useState(false);
   const [startError, setStartError] = useState("");
   const [kickTarget, setKickTarget] = useState<Peserta | null>(null);
   const [isKicking, setIsKicking] = useState(false);
@@ -130,12 +131,12 @@ export function WaitingRoomClient({
       const data = await res.json();
       if (!res.ok) {
         setStartError(data.error ?? "Gagal memulai sesi.");
+        setIsStarting(false);
         return;
       }
       router.push(`/quiz/${kuisId}/monitor`);
     } catch {
       setStartError("Terjadi kesalahan. Coba lagi.");
-    } finally {
       setIsStarting(false);
     }
   }
@@ -188,14 +189,14 @@ export function WaitingRoomClient({
     <div>
       <div className="mb-4">
         <div className="min-w-0">
-          <h1 className="line-clamp-1 text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{judul}</h1>
+          <h1 className="line-clamp-3 text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{judul}</h1>
           <p className="mt-1 text-base text-muted">
             Ruang tunggu. {totalSoal} soal, {durasiMenit} menit, {difficultyLabel}.
           </p>
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
         <section className="rounded-xl bg-card p-5 border border-border">
           <div className="flex items-center gap-2 text-primary">
             <ScanLine className="h-5 w-5" />
@@ -219,18 +220,18 @@ export function WaitingRoomClient({
                 imageSettings={{ ...QR_LOGO, height: 36, width: 36 }}
               />
             </span>
-            <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 transition-colors group-hover:text-gray-900">
+            <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors group-hover:text-gray-900">
               <Maximize2 className="h-3.5 w-3.5" />
               Klik untuk memperbesar
             </span>
           </button>
 
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
             <button
               type="button"
               onClick={() => void handleCopyLink()}
               id="btn-salin-link"
-              className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-gray-100 px-3 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-gray-100 px-2 sm:px-3 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {copied ? (
                 <>
@@ -248,7 +249,7 @@ export function WaitingRoomClient({
               type="button"
               onClick={handleDownloadQr}
               id="btn-download-qr"
-              className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-gray-100 px-3 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-gray-100 px-2 sm:px-3 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Download className="h-4 w-4" />
               Download QR
@@ -268,7 +269,10 @@ export function WaitingRoomClient({
             <div className="flex flex-col items-stretch gap-2 sm:items-end">
               <button
                 type="button"
-                onClick={handleStart}
+                onClick={() => {
+                  setStartError("");
+                  setStartOpen(true);
+                }}
                 disabled={isStarting || !hasPeserta}
                 id="btn-mulai-kuis"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -293,24 +297,18 @@ export function WaitingRoomClient({
             </div>
           </div>
 
-          {startError && (
-            <div className="mt-5 rounded-md border border-danger-border bg-danger-subtle px-4 py-3 text-sm text-danger-text">
-              {startError}
-            </div>
-          )}
-
           <div className="mt-4 flex min-h-[240px] flex-1 rounded-xl bg-soft p-4 sm:p-5">
             {hasPeserta ? (
               <ul className="flex flex-wrap content-start gap-3">
                 {peserta.map((p) => (
                   <li
                     key={p.peserta_id}
-                    className="group inline-flex animate-[pop-in_220ms_ease-out] items-center gap-2.5 rounded-xl bg-white py-2 pl-2 pr-2 border border-border motion-reduce:animate-none"
+                    className="group inline-flex max-w-full animate-[pop-in_220ms_ease-out] items-center gap-2.5 rounded-xl bg-white py-2 pl-2 pr-2 border border-border motion-reduce:animate-none"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-bold text-primary">
                       {p.nama.charAt(0).toUpperCase()}
                     </span>
-                    <span className="max-w-[14rem] truncate text-base font-semibold text-gray-900">
+                    <span className="min-w-0 text-base sm:max-w-[14rem] sm:truncate font-semibold text-gray-900">
                       {p.nama}
                     </span>
                     <button
@@ -320,7 +318,7 @@ export function WaitingRoomClient({
                         setKickTarget(p);
                       }}
                       aria-label={`Keluarkan ${p.nama}`}
-                      className="flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition-all hover:bg-danger-subtle hover:text-danger-strong focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger sm:opacity-0 sm:group-hover:opacity-100"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-gray-500 pointer-fine:h-7 pointer-fine:w-7 transition-all hover:bg-danger-subtle hover:text-danger-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -387,6 +385,20 @@ export function WaitingRoomClient({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={startOpen}
+        tone="primary"
+        title="Mulai kuis sekarang?"
+        description={`Ada ${peserta.length} siswa di ruang tunggu. Pastikan daftar siswa sudah benar. Setelah kuis dimulai, siswa tidak bisa dikeluarkan dan siswa lain tidak bisa bergabung.`}
+        confirmLabel="Mulai kuis"
+        cancelLabel="Periksa lagi"
+        loadingLabel="Memulai..."
+        loading={isStarting}
+        error={startError}
+        onConfirm={() => void handleStart()}
+        onCancel={() => setStartOpen(false)}
+      />
 
       <ConfirmDialog
         open={kickTarget !== null}

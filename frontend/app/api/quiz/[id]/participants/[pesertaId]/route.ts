@@ -11,6 +11,12 @@ export async function DELETE(
     const { id, pesertaId } = await ctx.params;
     const owner = await requireQuizOwner(request, id);
     if (!owner.ok) return owner.response;
+    if (owner.kuis.status !== "waiting") {
+      return NextResponse.json(
+        { error: "Siswa hanya bisa dikeluarkan saat masih di ruang tunggu." },
+        { status: 409 },
+      );
+    }
 
     const parsedPesertaId = await resolvePesertaId(owner.kuis.kuis_id, pesertaId);
     if (!parsedPesertaId) {
