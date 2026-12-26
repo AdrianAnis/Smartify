@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { SignJWT, jwtVerify } from "jose";
 import type { NextRequest } from "next/server";
 import { supabaseServer } from "../supabase/server";
@@ -25,6 +26,7 @@ export async function createSession(user: { user_id: number; email: string; role
     role: user.role,
   })
     .setProtectedHeader({ alg: "HS256" })
+    .setJti(randomUUID())
     .setIssuedAt()
     .setExpirationTime(`${days}d`)
     .sign(getJwtSecret());
