@@ -16,6 +16,14 @@ test("login yang berhasil tidak mengurangi jatah percobaan", async ({ context })
   for (let count = 0; count <= LOGIN_ATTEMPTS; count += 1) await signIn(context, teacher);
 });
 
+test("dua perangkat bisa masuk ke akun yang sama bersamaan", async ({ context, openPhone }) => {
+  const teacher = await createTeacher("Rina Wati");
+  const phone = await openPhone();
+  const sessions = [context, phone.context()];
+  await Promise.all(sessions.map((session) => signIn(session, teacher)));
+  for (const session of sessions) expect((await session.request.get("/api/kelas")).status()).toBe(200);
+});
+
 test("password salah berulang kali mengunci akun sementara", async ({ context }) => {
   const teacher = await createTeacher("Rina Wati");
   const wrongPassword = { ...teacher, password: "password-yang-salah" };
