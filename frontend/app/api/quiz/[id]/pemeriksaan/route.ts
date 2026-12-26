@@ -6,7 +6,12 @@ import { loadQuestions } from "@/lib/quiz/questions";
 import { dedupeNames } from "@/lib/classroom/names";
 import { requireFeature } from "@/lib/subscription/require-feature";
 import { MAX_STUDENTS_PER_CHECK } from "@/lib/paper/constants";
-import { buildPemeriksaanDetail, findOpenPemeriksaan, findPemeriksaan } from "@/lib/paper/pemeriksaan.server";
+import {
+  buildPemeriksaanDetail,
+  findOpenPemeriksaan,
+  findPemeriksaan,
+  rejectIfPaperCheckDisabled,
+} from "@/lib/paper/pemeriksaan.server";
 import { describeSheetQuota } from "@/lib/paper/quota.server";
 
 const bodySchema = z.object({
@@ -16,6 +21,8 @@ const bodySchema = z.object({
 
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/quiz/[id]/pemeriksaan">) {
   try {
+    const disabled = rejectIfPaperCheckDisabled();
+    if (disabled) return disabled;
     const { id } = await ctx.params;
     const owner = await requireQuizOwner(request, id);
     if (!owner.ok) return owner.response;
@@ -43,6 +50,8 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/quiz/[id
 
 export async function POST(request: NextRequest, ctx: RouteContext<"/api/quiz/[id]/pemeriksaan">) {
   try {
+    const disabled = rejectIfPaperCheckDisabled();
+    if (disabled) return disabled;
     const { id } = await ctx.params;
     const owner = await requireQuizOwner(request, id);
     if (!owner.ok) return owner.response;

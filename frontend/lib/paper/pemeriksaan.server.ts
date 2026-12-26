@@ -8,6 +8,7 @@ import type { QuizSoal } from "@/lib/quiz/types";
 import { VisionError, readImageText } from "@/lib/ai/google-vision";
 import { normalizeName } from "@/lib/classroom/names";
 import { PAPER_BUCKET, PHOTO_RETENTION_DAYS, type NomorStatus, type PaperCheckStatus, type SheetStatus } from "./constants";
+import { PAPER_CHECK_ENABLED } from "./feature";
 import { describeKey, gradeAnswer, scoreSheet, suggestStudent, type PaperQuestion } from "./grading";
 import { ReadSheetError, readSheetAnswers } from "./read-sheet";
 
@@ -86,7 +87,14 @@ export async function findOpenPemeriksaan(kuisId: number): Promise<Pemeriksaan |
   return data ? toPemeriksaan(data) : null;
 }
 
+export function rejectIfPaperCheckDisabled() {
+  if (PAPER_CHECK_ENABLED) return null;
+  return NextResponse.json({ error: "Pemeriksaan kertas belum tersedia." }, { status: 404 });
+}
+
 export async function requirePemeriksaanOwner(request: NextRequest, publicId: string): Promise<OwnerResult> {
+  const disabled = rejectIfPaperCheckDisabled();
+  if (disabled) return { ok: false, response: disabled };
   const [user, pemeriksaan] = await Promise.all([getUserFromRequest(request), findPemeriksaan(publicId)]);
   if (!user) return { ok: false, response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
   if (!pemeriksaan || pemeriksaan.guru_id !== user.user_id) {
