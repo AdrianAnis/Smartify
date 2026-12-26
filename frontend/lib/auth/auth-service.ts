@@ -57,7 +57,15 @@ export interface GoogleProfile {
   avatarUrl: string | null;
 }
 
-const GOOGLE_USER_COLUMNS = "user_id, email, nama, role, avatar_url, google_id";
+const GOOGLE_USER_COLUMNS = "user_id, email, nama, role, tipe_akun, avatar_url, google_id";
+const ADMIN_ACCOUNT_TYPE = "admin_smartify";
+
+export class AdminAccountError extends Error {}
+
+function rejectAdminAccount<T extends { tipe_akun: string }>(user: T): T {
+  if (user.tipe_akun === ADMIN_ACCOUNT_TYPE) throw new AdminAccountError();
+  return user;
+}
 
 export async function findOrCreateGoogleUser(profile: GoogleProfile) {
   const email = profile.email.trim().toLowerCase();
@@ -67,7 +75,7 @@ export async function findOrCreateGoogleUser(profile: GoogleProfile) {
     .select(GOOGLE_USER_COLUMNS)
     .eq("google_id", profile.googleId)
     .maybeSingle();
-  if (byGoogleId) return byGoogleId;
+  if (byGoogleId) return rejectAdminAccount(byGoogleId);
 
   const { data: byEmail } = await supabaseServer
     .from("users")
@@ -76,6 +84,7 @@ export async function findOrCreateGoogleUser(profile: GoogleProfile) {
     .maybeSingle();
 
   if (byEmail) {
+    rejectAdminAccount(byEmail);
     const { data: linked, error } = await supabaseServer
       .from("users")
       .update({
@@ -116,7 +125,7 @@ export async function findOrCreateGoogleUser(profile: GoogleProfile) {
           .select(GOOGLE_USER_COLUMNS)
           .eq(column, value)
           .maybeSingle();
-        if (existing) return existing;
+        if (existing) return rejectAdminAccount(existing);
       }
     }
     console.error("Create Google user error:", error);

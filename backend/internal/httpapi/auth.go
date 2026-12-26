@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"errors"
 	"fmt"
 	"regexp"
 	"strings"
@@ -8,6 +9,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 
 	"smartify/backend/internal/ratelimit"
+	"smartify/backend/internal/user"
 )
 
 var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
@@ -165,6 +167,9 @@ func (s *Server) login(c *fiber.Ctx) error {
 	}
 
 	account, session, err := s.deps.Users.Login(c.Context(), email, password, body.RememberMe)
+	if errors.Is(err, user.ErrAdminAccount) {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": err.Error()})
+	}
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}

@@ -5,6 +5,7 @@ const GOOGLE_ERRORS: Record<string, string> = {
   google_cancelled: "Login dengan Google dibatalkan.",
   google_failed: "Login dengan Google gagal. Silakan coba lagi.",
   google_unverified: "Email Google Anda belum terverifikasi.",
+  google_admin: "Akun admin hanya bisa masuk lewat Smartify Console.",
   google_config: "Login dengan Google belum dikonfigurasi.",
   google_rate: "Terlalu banyak percobaan. Silakan coba lagi beberapa menit lagi.",
 };

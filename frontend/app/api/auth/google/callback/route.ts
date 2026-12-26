@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   AUTH_COOKIE,
+  AdminAccountError,
   createSession,
   findOrCreateGoogleUser,
 } from "@/lib/auth/auth-service";
@@ -58,6 +59,7 @@ export async function GET(request: NextRequest) {
     });
     return clearOAuthCookie(response);
   } catch (error) {
+    if (error instanceof AdminAccountError) return loginError("admin");
     if (error instanceof GoogleAuthError) return loginError(error.reason);
     console.error("Google login callback error:", error);
     return loginError("failed");

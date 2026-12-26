@@ -22,12 +22,14 @@ const (
 	sessionDays         = 1
 	sessionDaysRemember = 30
 	resetTokenTTL       = time.Hour
+	adminAccountType    = "admin_smartify"
 )
 
 var (
 	ErrEmailTaken          = errors.New("Email sudah terdaftar")
 	ErrInvalidCredential   = errors.New("Email atau password salah")
 	ErrGoogleAccount       = errors.New("Akun ini terdaftar dengan Google. Silakan masuk dengan tombol Google.")
+	ErrAdminAccount        = errors.New("Akun admin hanya bisa masuk lewat Smartify Console.")
 	ErrInvalidCode         = errors.New("Kode verifikasi tidak valid")
 	ErrCodeExpired         = errors.New("Kode verifikasi sudah kadaluarsa")
 	ErrRegistrationGone    = errors.New("Data registrasi tidak ditemukan. Silakan registrasi ulang.")
@@ -185,6 +187,9 @@ func (s *Service) Login(ctx context.Context, email, password string, rememberMe 
 	}
 	if bcrypt.CompareHashAndPassword([]byte(*account.PasswordHash), []byte(password)) != nil {
 		return nil, nil, ErrInvalidCredential
+	}
+	if account.TipeAkun == adminAccountType {
+		return nil, nil, ErrAdminAccount
 	}
 
 	session, err := s.CreateSession(ctx, account.UserID, rememberMe)

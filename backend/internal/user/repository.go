@@ -14,6 +14,7 @@ type Account struct {
 	Email        string  `json:"email"`
 	Nama         string  `json:"nama"`
 	Role         string  `json:"role"`
+	TipeAkun     string  `json:"tipe_akun"`
 	AvatarURL    *string `json:"avatar_url"`
 	PasswordHash *string `json:"password_hash"`
 }
@@ -52,7 +53,7 @@ func eq(column, value string) url.Values {
 func (r *Repository) FindByEmail(ctx context.Context, email string) (*Account, error) {
 	var rows []Account
 	q := url.Values{
-		"select": {"user_id,email,nama,role,avatar_url,password_hash"},
+		"select": {"user_id,email,nama,role,tipe_akun,avatar_url,password_hash"},
 		"email":  {"eq." + email},
 		"limit":  {"1"},
 	}
