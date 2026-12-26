@@ -3,9 +3,10 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Users, AlertTriangle, StopCircle, Trophy } from "lucide-react";
+import { Users, StopCircle, Trophy } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PassBadge, TabSwitchBadge } from "./StudentBadges";
 
 interface ParticipantMonitor {
   pesertaId: number;
@@ -35,6 +36,45 @@ interface Props {
   initialKuis: QuizMonitorData;
   initialParticipants: ParticipantMonitor[];
   realtimeToken: string | null;
+}
+
+const STATUS_CHIPS: Record<string, { label: string; style: string }> = {
+  selesai: { label: "Selesai", style: "bg-success-subtle text-success-text" },
+  mengerjakan: { label: "Mengerjakan", style: "bg-warning-subtle text-warning-text" },
+};
+
+function StatusChip({ status }: { status: string }) {
+  const chip = STATUS_CHIPS[status] ?? { label: "Menunggu", style: "bg-gray-100 text-gray-700" };
+  return (
+    <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-medium ${chip.style}`}>
+      {chip.label}
+    </span>
+  );
+}
+
+function AnswerProgress({ answered, total }: { answered: number; total: number }) {
+  const percent = total > 0 ? Math.round((answered / total) * 100) : 0;
+  return (
+    <div className="flex items-center gap-3">
+      <div className="h-1.5 flex-1 rounded-full bg-gray-100">
+        <div className="h-1.5 rounded-full bg-primary transition-all duration-300" style={{ width: `${percent}%` }} />
+      </div>
+      <span className="w-12 text-right text-sm tabular-nums text-gray-500">
+        {answered}/{total}
+      </span>
+    </div>
+  );
+}
+
+function ScoreResult({ score, passed }: { score: number; passed: boolean }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-base font-bold tabular-nums text-gray-900">
+        {Number.isInteger(score) ? score : Number(score.toFixed(1))}
+      </span>
+      <PassBadge passed={passed} />
+    </div>
+  );
 }
 
 export function TeacherMonitorClient({
@@ -189,7 +229,7 @@ export function TeacherMonitorClient({
     <div className="space-y-6">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <h1 className="line-clamp-1 text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{kuis.judul}</h1>
+          <h1 className="line-clamp-3 text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{kuis.judul}</h1>
           <div className="mt-2 flex items-center gap-3">
             <p className="text-base text-muted">Monitor kuis</p>
             {isQuizEnded && (
@@ -200,9 +240,9 @@ export function TeacherMonitorClient({
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="text-right">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+        <div className="flex items-center justify-between gap-4 whitespace-nowrap sm:justify-start lg:shrink-0">
+          <div className="sm:text-right">
+            <p className="text-sm font-medium text-gray-500">
               Sisa waktu
             </p>
             <p
@@ -259,7 +299,7 @@ export function TeacherMonitorClient({
       <div className="overflow-hidden rounded-xl bg-card border border-border">
         <div className="flex items-center justify-between gap-2 px-6 py-5">
           <h2 className="text-base font-semibold text-gray-900">Progres siswa</h2>
-          <span className="text-xs text-gray-400">Diperbarui otomatis</span>
+          <span className="text-sm text-gray-500">Diperbarui otomatis</span>
         </div>
 
         {sortedParticipants.length === 0 ? (
@@ -268,25 +308,38 @@ export function TeacherMonitorClient({
             <p className="mt-3 text-sm font-medium text-gray-900">Belum ada peserta di sesi ini</p>
           </div>
         ) : (
-          <div className="overflow-x-auto border-t border-gray-100">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50 text-xs font-semibold uppercase tracking-wider text-gray-500">
-                <tr>
-                  <th className="px-6 py-3">No</th>
-                  <th className="px-6 py-3">Nama siswa</th>
-                  <th className="px-6 py-3">Status</th>
-                  <th className="px-6 py-3">Progres soal</th>
-                  <th className="px-6 py-3">Pindah tab</th>
-                  <th className="px-6 py-3 text-right">Nilai</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {sortedParticipants.map((p, idx) => {
-                  const progressPct = kuis.total_soal > 0
-                    ? Math.round((p.answeredCount / kuis.total_soal) * 100)
-                    : 0;
-
-                  return (
+          <>
+            <ul className="divide-y divide-gray-100 border-t border-gray-100 md:hidden">
+              {sortedParticipants.map((p) => (
+                <li key={p.pesertaId} className="space-y-3 px-5 py-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 text-base font-semibold text-gray-900">{p.nama}</p>
+                    <StatusChip status={p.status} />
+                  </div>
+                  <AnswerProgress answered={p.answeredCount} total={kuis.total_soal} />
+                  {(p.score !== null || p.tabViolations > 0) && (
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      {p.score !== null && <ScoreResult score={p.score} passed={p.statusKelulusan === "lulus"} />}
+                      {p.tabViolations > 0 && <TabSwitchBadge count={p.tabViolations} label="Pindah tab" />}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto border-t border-gray-100 md:block">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-gray-50 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  <tr>
+                    <th className="px-6 py-3">No</th>
+                    <th className="px-6 py-3">Nama siswa</th>
+                    <th className="px-6 py-3">Status</th>
+                    <th className="px-6 py-3">Progres soal</th>
+                    <th className="px-6 py-3">Pindah tab</th>
+                    <th className="px-6 py-3 text-right">Nilai</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {sortedParticipants.map((p, idx) => (
                     <tr key={p.pesertaId} className="transition-colors hover:bg-gray-50">
                       <td className="px-6 py-4">
                         {idx === 0 && p.score !== null ? (
@@ -299,69 +352,35 @@ export function TeacherMonitorClient({
                       </td>
                       <td className="px-6 py-4 font-medium text-gray-900">{p.nama}</td>
                       <td className="px-6 py-4">
-                        {p.status === "selesai" ? (
-                          <span className="inline-flex items-center rounded-full bg-success-subtle px-2.5 py-1 text-xs font-medium text-success-text">
-                            Selesai
-                          </span>
-                        ) : p.status === "mengerjakan" ? (
-                          <span className="inline-flex items-center rounded-full bg-warning-subtle px-2.5 py-1 text-xs font-medium text-warning-text">
-                            Mengerjakan
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700">
-                            Menunggu
-                          </span>
-                        )}
+                        <StatusChip status={p.status} />
                       </td>
                       <td className="px-6 py-4">
-                        <div className="flex w-44 items-center gap-3">
-                          <div className="h-1.5 flex-1 rounded-full bg-gray-100">
-                            <div
-                              className="h-1.5 rounded-full bg-primary transition-all duration-300"
-                              style={{ width: `${progressPct}%` }}
-                            />
-                          </div>
-                          <span className="w-12 text-right text-xs tabular-nums text-gray-500">
-                            {p.answeredCount}/{kuis.total_soal}
-                          </span>
+                        <div className="w-44">
+                          <AnswerProgress answered={p.answeredCount} total={kuis.total_soal} />
                         </div>
                       </td>
                       <td className="px-6 py-4">
                         {p.tabViolations > 0 ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-danger-subtle px-2.5 py-0.5 text-xs font-medium text-danger-text">
-                            <AlertTriangle className="h-3 w-3" />
-                            {p.tabViolations}x
-                          </span>
+                          <TabSwitchBadge count={p.tabViolations} />
                         ) : (
                           <span className="text-gray-300">-</span>
                         )}
                       </td>
                       <td className="px-6 py-4 text-right">
                         {p.score !== null ? (
-                          <div className="flex items-center justify-end gap-2">
-                            <span className="text-base font-bold tabular-nums text-gray-900">
-                              {Number.isInteger(p.score) ? p.score : Number(p.score.toFixed(1))}
-                            </span>
-                            {p.statusKelulusan === "lulus" ? (
-                              <span className="rounded-md bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-text">
-                                Lulus
-                              </span>
-                            ) : (
-                              <span className="rounded-md bg-danger-subtle px-2 py-0.5 text-xs font-semibold text-danger-text">
-                                Remedial
-                              </span>
-                            )}
+                          <div className="flex justify-end">
+                            <ScoreResult score={p.score} passed={p.statusKelulusan === "lulus"} />
                           </div>
                         ) : (
                           <span className="text-gray-300">-</span>
                         )}
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

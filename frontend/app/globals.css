@@ -219,9 +219,9 @@ body {
     border-color: var(--primary);
   }
 
-  .brand-dots {
+  .brand-sheets {
     background:
-      radial-gradient(circle, rgba(10, 133, 238, .16) 1.4px, transparent 1.4px) 0 0 / 26px 26px,
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'><defs><linearGradient id='a' x1='0' y1='0' x2='0' y2='1'><stop stop-color='%23e1f0fd'/><stop offset='.85' stop-color='%23eaf5fe'/></linearGradient><linearGradient id='b' x1='0' y1='0' x2='0' y2='1'><stop stop-color='%23d8ecfd'/><stop offset='.85' stop-color='%23eaf5fe'/></linearGradient><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop stop-color='%23cde6fc'/><stop offset='.85' stop-color='%23eaf5fe'/></linearGradient></defs><rect x='40' y='290' width='210' height='330' rx='26' transform='skewY(-30)' fill='url(%23a)'/><rect x='210' y='300' width='210' height='330' rx='26' transform='skewY(-30)' fill='url(%23b)'/><rect x='380' y='310' width='300' height='420' rx='26' transform='skewY(-30)' fill='url(%23c)'/></svg>") right center / auto max(100%, 15rem) no-repeat,
       var(--hero);
   }
 

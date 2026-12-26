@@ -2,11 +2,12 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { AlertTriangle, Download, Search, Users } from "lucide-react";
+import { Download, Search, Users } from "lucide-react";
 import { Tabs } from "@/components/ui/Tabs";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { QuestionFigure } from "@/components/quiz/QuestionFigure";
 import { ClassroomAnalysisTab } from "./ClassroomAnalysisTab";
+import { PassBadge, TabSwitchBadge } from "./StudentBadges";
 
 interface StudentResult {
   pesertaId: number;
@@ -160,13 +161,13 @@ export function TeacherResultClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="line-clamp-1 text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{initialKuis.judul}</h1>
+        <h1 className="line-clamp-3 text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[32px]">{initialKuis.judul}</h1>
         <p className="mt-2 text-base text-muted">
           Laporan hasil. {initialKuis.total_soal} soal, {initialKuis.durasi_menit} menit, KKM {initialKuis.kkm}.
         </p>
       </div>
 
-      <dl className="brand-dots grid grid-cols-2 gap-x-6 gap-y-5 rounded-xl border border-border p-5 sm:p-6 lg:grid-cols-4">
+      <dl className="brand-sheets grid grid-cols-2 gap-x-6 gap-y-5 rounded-xl border border-border p-5 sm:p-6 lg:grid-cols-4">
         {statItems.map((item) => (
           <div key={item.label}>
             <dt className="text-base text-muted">{item.label}</dt>
@@ -224,71 +225,85 @@ export function TeacherResultClient({
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-b-xl border-t border-border">
-                <table className="w-full text-left text-base">
-                  <thead className="border-b border-border bg-soft text-base font-semibold text-muted">
-                    <tr>
-                      <th className="px-6 py-3">Peringkat</th>
-                      <th className="px-6 py-3">Nama siswa</th>
-                      <th className="px-6 py-3">Nilai</th>
-                      <th className="px-6 py-3">Benar</th>
-                      <th className="px-6 py-3">Pindah tab</th>
-                      <th className="px-6 py-3 text-right">Selesai</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {filteredStudents.map((s) => {
-                      const rank = rankById.get(s.pesertaId) ?? 0;
-                      return (
-                        <tr key={s.pesertaId} className="transition-colors hover:bg-soft">
-                          <td className="px-6 py-4">
-                            {rank === 1 ? (
-                              <span className="tabular-nums text-muted">
-                                1
-                              </span>
-                            ) : (
-                              <span className="tabular-nums text-muted">{rank}</span>
-                            )}
-                          </td>
-                          <td className="px-6 py-4 font-medium text-foreground">{s.nama}</td>
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-2">
-                              <span className="w-10 text-base font-bold tabular-nums text-foreground">
-                                {formatScore(s.score)}
-                              </span>
-                              {s.statusKelulusan === "lulus" ? (
-                                <span className="rounded-md bg-success-subtle px-2 py-0.5 text-sm font-semibold text-success-text">
-                                  Lulus
+              <>
+                <ul className="divide-y divide-border border-t border-border md:hidden">
+                  {filteredStudents.map((s) => (
+                    <li key={s.pesertaId} className="flex gap-3 px-4 py-4">
+                      <span className="w-6 shrink-0 text-base tabular-nums text-muted">{rankById.get(s.pesertaId)}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="min-w-0 text-base font-semibold text-foreground">{s.nama}</p>
+                          <span className="shrink-0 text-lg font-bold leading-6 tabular-nums text-foreground">{formatScore(s.score)}</span>
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-base text-muted">
+                          <PassBadge passed={s.statusKelulusan === "lulus"} />
+                          <span className="tabular-nums">
+                            {s.benarCount} dari {initialKuis.total_soal} benar
+                          </span>
+                          {s.tabViolations > 0 && <TabSwitchBadge count={s.tabViolations} label="Pindah tab" />}
+                        </div>
+                        <p className="mt-2 text-sm text-muted">
+                          {s.submittedAt ? `Selesai ${formatWaktuWIB(s.submittedAt)}` : "Belum mengumpulkan"}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden overflow-x-auto rounded-b-xl border-t border-border md:block">
+                  <table className="w-full text-left text-base">
+                    <thead className="border-b border-border bg-soft text-base font-semibold text-muted">
+                      <tr>
+                        <th className="px-6 py-3">Peringkat</th>
+                        <th className="px-6 py-3">Nama siswa</th>
+                        <th className="px-6 py-3">Nilai</th>
+                        <th className="px-6 py-3">Benar</th>
+                        <th className="px-6 py-3">Pindah tab</th>
+                        <th className="px-6 py-3 text-right">Selesai</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {filteredStudents.map((s) => {
+                        const rank = rankById.get(s.pesertaId) ?? 0;
+                        return (
+                          <tr key={s.pesertaId} className="transition-colors hover:bg-soft">
+                            <td className="px-6 py-4">
+                              {rank === 1 ? (
+                                <span className="tabular-nums text-muted">
+                                  1
                                 </span>
                               ) : (
-                                <span className="rounded-md bg-danger-subtle px-2 py-0.5 text-sm font-semibold text-danger-text">
-                                  Remedial
-                                </span>
+                                <span className="tabular-nums text-muted">{rank}</span>
                               )}
-                            </div>
-                          </td>
-                          <td className="px-6 py-4 tabular-nums text-muted">
-                            {s.benarCount}/{initialKuis.total_soal}
-                          </td>
-                          <td className="px-6 py-4">
-                            {s.tabViolations > 0 ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-danger-subtle px-2.5 py-0.5 text-sm font-medium text-danger-text">
-                                <AlertTriangle className="h-3 w-3" />
-                                {s.tabViolations}x
-                              </span>
-                            ) : (
-                              <span className="text-muted">-</span>
-                            )}
-                          </td>
-                          <td className="whitespace-nowrap px-6 py-4 text-right text-muted">
-                            {formatWaktuWIB(s.submittedAt)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                            </td>
+                            <td className="px-6 py-4 font-medium text-foreground">{s.nama}</td>
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-2">
+                                <span className="w-10 text-base font-bold tabular-nums text-foreground">
+                                  {formatScore(s.score)}
+                                </span>
+                                <PassBadge passed={s.statusKelulusan === "lulus"} />
+                              </div>
+                            </td>
+                            <td className="px-6 py-4 tabular-nums text-muted">
+                              {s.benarCount}/{initialKuis.total_soal}
+                            </td>
+                            <td className="px-6 py-4">
+                              {s.tabViolations > 0 ? (
+                                <TabSwitchBadge count={s.tabViolations} />
+                              ) : (
+                                <span className="text-muted">-</span>
+                              )}
+                            </td>
+                            <td className="whitespace-nowrap px-6 py-4 text-right text-muted">
+                              {formatWaktuWIB(s.submittedAt)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}

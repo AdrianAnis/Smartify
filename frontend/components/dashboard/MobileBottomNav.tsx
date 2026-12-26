@@ -9,7 +9,7 @@ import { NavList } from "@/components/dashboard/NavList";
 import { MOBILE_BAR_ITEMS, MOBILE_MORE_GROUPS, isNavItemActive } from "@/lib/dashboard/nav-items";
 
 const itemClass =
-  "focus-ring flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-md px-1 text-base transition-colors";
+  "focus-ring flex min-h-16 flex-1 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-md px-1 text-sm transition-colors min-[360px]:text-base";
 
 export function MobileBottomNav() {
   const pathname = usePathname();

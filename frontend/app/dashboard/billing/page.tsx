@@ -165,7 +165,7 @@ export default function BillingPage() {
     <div>
       <section
         aria-labelledby="billing-title"
-        className="brand-dots rounded-xl border border-border px-6 py-7 sm:px-8 sm:py-9"
+        className="brand-sheets rounded-xl border border-border px-6 py-7 sm:px-8 sm:py-9"
       >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">

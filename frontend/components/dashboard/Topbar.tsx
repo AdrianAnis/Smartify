@@ -36,7 +36,7 @@ export function Topbar({ collapsed, onToggleCollapsed }: TopbarProps) {
         )}
       </button>
 
-      <Link href="/dashboard" className="focus-ring flex items-center rounded-md lg:hidden">
+      <Link href="/dashboard" className="focus-ring flex min-h-11 items-center rounded-md lg:hidden">
         <Image src="/logo_smartify.svg" alt="Smartify, ke Beranda" width={108} height={25} className="h-[25px] w-auto" />
       </Link>
 

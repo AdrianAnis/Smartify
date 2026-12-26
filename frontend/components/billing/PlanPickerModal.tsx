@@ -40,7 +40,7 @@ export function PlanPickerModal({ isOpen, onClose, currentPlanId }: PlanPickerMo
         aria-labelledby="plan-picker-title"
         className="relative max-h-[90dvh] w-full max-w-6xl overflow-y-auto rounded-xl border border-border bg-card"
       >
-        <div className="brand-dots flex items-start justify-between gap-4 border-b border-border px-5 py-6 sm:px-8">
+        <div className="brand-sheets flex items-start justify-between gap-4 border-b border-border px-5 py-6 sm:px-8">
           <div>
             <h2 id="plan-picker-title" className="text-2xl font-bold text-foreground md:text-[28px]">
               Pilih paket Smartify

@@ -66,7 +66,7 @@ export function AuthLayout({ children, formTitle, formDescription, footer, showc
   }
 
   return (
-    <main className="brand-dots relative flex min-h-dvh w-full justify-center overflow-y-auto px-4 py-10 sm:items-center sm:px-6 sm:py-16">
+    <main className="brand-sheets relative flex min-h-dvh w-full justify-center overflow-y-auto px-4 py-10 sm:items-center sm:px-6 sm:py-16">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,var(--hero)_0%,rgba(234,245,254,0)_40%,rgba(234,245,254,0)_60%,var(--hero)_100%)]"

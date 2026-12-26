@@ -181,7 +181,7 @@ function QuizInfo({ kuis }: { kuis: QuizDetail }) {
   ];
 
   return (
-    <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 xl:grid-cols-6 brand-dots rounded-xl border border-border p-5 sm:p-6">
+    <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 xl:grid-cols-6 brand-sheets rounded-xl border border-border p-5 sm:p-6">
       <div>
         <dt className="text-base text-muted">Status</dt>
         <dd className="mt-1">
@@ -339,7 +339,7 @@ export default function QuizDetailPage() {
       </div>
 
       {kuis.status === "draft" && soal.length > 0 && !editing && (
-        <div className="fixed inset-x-4 bottom-20 z-20 flex justify-end lg:inset-x-auto lg:bottom-6 lg:right-8">
+        <div className="fixed inset-x-0 bottom-[calc(4.5625rem+env(safe-area-inset-bottom))] z-20 flex justify-end border-t border-border bg-card px-4 py-3 sm:inset-x-auto sm:right-4 sm:border-0 sm:bg-transparent sm:px-0 lg:bottom-6 lg:right-8 lg:py-0">
           <button
             type="button"
             onClick={() => {

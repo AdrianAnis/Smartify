@@ -13,7 +13,7 @@ interface QuestionEditorProps {
 }
 
 const fieldClass =
-  "w-full rounded-md bg-input px-4 py-3 text-sm text-card-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
+  "w-full rounded-md bg-input px-4 py-3 text-base text-card-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
 
 export function QuestionEditor({
   quizId,
@@ -97,7 +97,7 @@ export function QuestionEditor({
             rows={3}
             maxLength={2000}
             required
-            className={`${fieldClass} resize-y bg-card`}
+            className={`${fieldClass} field-sizing-content min-h-24 resize-y bg-card`}
           />
         </div>
 
@@ -116,7 +116,7 @@ export function QuestionEditor({
                       checked ? "border-emerald-300 bg-emerald-50" : "border-gray-100 bg-card"
                     }`}
                   >
-                    <label className="flex cursor-pointer items-center gap-2 pl-1">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 pl-1">
                       <input
                         type="radio"
                         name={`${formId}-correct`}
@@ -133,21 +133,22 @@ export function QuestionEditor({
                         {String.fromCharCode(65 + i)}
                       </span>
                     </label>
-                    <input
-                      type="text"
+                    <textarea
+                      rows={1}
                       value={p.teks_pilihan}
+                      aria-label={`Teks pilihan ${String.fromCharCode(65 + i)}`}
                       maxLength={500}
                       required
                       onChange={(e) =>
                         setPilihan((prev) =>
                           prev.map((item) =>
                             item.public_id === p.public_id
-                              ? { ...item, teks_pilihan: e.target.value }
+                              ? { ...item, teks_pilihan: e.target.value.replace(/\n/g, " ") }
                               : item,
                           ),
                         )
                       }
-                      className="min-w-0 flex-1 rounded-md bg-input px-3 py-2 text-sm text-card-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="field-sizing-content min-w-0 flex-1 resize-none rounded-md bg-input px-3 py-2 text-base text-card-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                   </div>
                 );
@@ -205,7 +206,7 @@ export function QuestionEditor({
               <option key={t} value={t} />
             ))}
           </datalist>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 text-sm text-muted">
             Gunakan nama topik yang sama untuk soal sejenis agar analisis kelas akurat.
           </p>
         </div>
@@ -220,7 +221,7 @@ export function QuestionEditor({
             onChange={(e) => setPenjelasan(e.target.value)}
             rows={3}
             maxLength={2000}
-            className={`${fieldClass} resize-y bg-card`}
+            className={`${fieldClass} field-sizing-content min-h-24 resize-y bg-card`}
           />
         </div>
       </div>
@@ -230,14 +231,14 @@ export function QuestionEditor({
           type="button"
           onClick={onCancel}
           disabled={saving}
-          className="rounded-md border border-border bg-card px-5 py-2.5 text-sm font-medium text-card-foreground hover:bg-input disabled:opacity-50"
+          className="rounded-md border border-border bg-card min-h-11 px-5 py-2.5 text-base font-medium text-card-foreground hover:bg-input disabled:opacity-50"
         >
           Batal
         </button>
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
+          className="rounded-md bg-primary min-h-11 px-5 py-2.5 text-base font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
         >
           {saving ? "Menyimpan..." : "Simpan perubahan"}
         </button>

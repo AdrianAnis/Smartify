@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { QuizRow, QuizRowHeader } from "@/components/dashboard/QuizRow";
 import { HomeSkeleton } from "@/components/dashboard/DashboardSkeleton";
+import { screens } from "@/components/marketing/content/layar";
 import { LoadError } from "@/components/ui/LoadError";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useQuizList } from "@/lib/dashboard/use-quiz-list";
@@ -12,6 +13,11 @@ import { PLAN_BY_CODE } from "@/lib/subscription/plans";
 import { PAPER_CHECK_ENABLED } from "@/lib/paper/feature";
 
 const RECENT_LIMIT = 5;
+
+const HERO_PHONES = [
+  { src: screens.studentQuestion.src, position: "left-0 top-[4.5rem]" },
+  { src: screens.studentScore.src, position: "right-0 top-9" },
+];
 
 function UpgradeCard() {
   const pro = PLAN_BY_CODE.pro_monthly;
@@ -54,7 +60,7 @@ export default function HomePage() {
         {firstName ? `Halo, ${firstName}` : "Beranda"}
       </h1>
 
-      <section aria-labelledby="create-title" className="brand-dots flex items-center justify-between gap-6 rounded-xl border border-border p-6 sm:p-8">
+      <section aria-labelledby="create-title" className="brand-sheets flex items-center overflow-hidden justify-between gap-6 rounded-xl border border-border p-6 sm:p-8">
         <div>
           <h2 id="create-title" className="text-2xl font-bold text-foreground">
             Buat kuis baru
@@ -66,15 +72,18 @@ export default function HomePage() {
             Buat kuis baru
           </Link>
         </div>
-        <Image
-          src="/images/Analytics Dashboard Workflow Illustration.png"
-          alt=""
-          width={1774}
-          height={887}
-          sizes="440px"
-          priority
-          className="hidden h-auto w-[45%] max-w-[440px] shrink-0 md:block"
-        />
+        <div className="relative -my-6 hidden w-[340px] shrink-0 self-stretch sm:-my-8 md:block lg:w-[372px] xl:mr-6">
+          {HERO_PHONES.map(({ src, position }) => (
+            <Image
+              key={src.src}
+              src={src}
+              alt=""
+              sizes="180px"
+              priority
+              className={`absolute h-auto w-[160px] rounded-[26px] border-[5px] border-foreground bg-foreground lg:w-[176px] ${position}`}
+            />
+          ))}
+        </div>
       </section>
 
       {quizState.status === "error" && (

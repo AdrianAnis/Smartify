@@ -45,34 +45,34 @@ function QuestionItem({ soal, index, editable, onEdit, onDelete }: QuestionItemP
 
   return (
     <article className="rounded-xl border border-border bg-card p-5 sm:p-8 [&>:last-child]:mb-0">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-lg font-bold text-foreground">Soal {index + 1}.</h3>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <span className="rounded-full bg-primary-tint px-3 py-1 text-sm font-medium text-primary-strong">{soal.topik}</span>
-          <span className="rounded-full bg-input px-3 py-1 text-sm font-medium text-muted">
+      <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-3">
+        <h3 className="mr-auto text-lg font-bold text-foreground">Soal {index + 1}.</h3>
+        <div className="order-last flex w-full flex-wrap items-center gap-2 sm:order-none sm:w-auto sm:justify-end">
+          <span className="rounded-2xl bg-primary-tint px-3 py-1 text-sm font-medium text-primary-strong">{soal.topik}</span>
+          <span className="rounded-2xl bg-input px-3 py-1 text-sm font-medium text-muted">
             {QUESTION_TYPE_LABELS[soal.tipe_soal] ?? soal.tipe_soal}
           </span>
-          {editable && (
-            <>
-              <button
-                type="button"
-                onClick={onEdit}
-                aria-label={`Edit soal ${index + 1}`}
-                className="focus-ring flex h-11 w-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-input hover:text-foreground"
-              >
-                <Pencil className="h-5 w-5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                aria-label={`Hapus soal ${index + 1}`}
-                className="focus-ring flex h-11 w-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-danger-subtle hover:text-danger-strong"
-              >
-                <Trash2 className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </>
-          )}
         </div>
+        {editable && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-label={`Edit soal ${index + 1}`}
+              className="focus-ring flex h-11 w-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-input hover:text-foreground"
+            >
+              <Pencil className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onDelete}
+              aria-label={`Hapus soal ${index + 1}`}
+              className="focus-ring flex h-11 w-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-danger-subtle hover:text-danger-strong"
+            >
+              <Trash2 className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
 
       <p className="mb-6 whitespace-pre-line text-lg leading-relaxed text-foreground">{soal.teks_soal}</p>
