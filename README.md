@@ -34,6 +34,18 @@
 
 </div>
 
+Akun Demo
+---------
+
+Masuk di [smartifyedu.vercel.app](https://smartifyedu.vercel.app/auth/login) dengan salah satu akun ini:
+
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Guru (paket Pro) | `guru.testing@smartify.test` | `Smartify123` |
+| Siswa | `siswa.testing@smartify.test` | `Smartify123` |
+
+Akun ini dipakai bersama. Jangan memasukkan data pribadi.
+
 Masalah yang Diselesaikan
 -------------------------
 
