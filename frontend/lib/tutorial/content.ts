@@ -11,7 +11,7 @@ export interface TutorialFeature {
   notes: string[];
 }
 
-export const TUTORIAL_YOUTUBE_ID: string | null = null;
+export const TUTORIAL_YOUTUBE_ID: string | null = "vBiMyATgW14";
 
 export const TUTORIAL_FEATURES: TutorialFeature[] = [
   {

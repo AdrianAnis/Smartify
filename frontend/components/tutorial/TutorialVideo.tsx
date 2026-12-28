@@ -5,7 +5,7 @@ export function TutorialVideo({ youtubeId, title }: { youtubeId: string | null; 
     return (
       <div className="aspect-video overflow-hidden rounded-xl border border-border bg-foreground">
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
+          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`}
           title={`Video tutorial: ${title}`}
           loading="lazy"
           allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"
