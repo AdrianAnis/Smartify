@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { BackpackIcon, PresentationIcon, type LucideIcon } from "lucide-react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
 import { AuthAlert, AuthDivider, AuthField, AuthSubmitButton, AuthTextLink, PasswordField } from "@/components/auth/AuthFields";
@@ -12,14 +11,13 @@ import { TEACHER_HOME, studentOnboardingHref, type SelfServiceRole } from "@/lib
 
 interface RoleOption {
   title: string;
-  icon: LucideIcon;
   illustration: string;
   namaPlaceholder: string;
 }
 
 const ROLE_OPTIONS: Record<SelfServiceRole, RoleOption> = {
-  guru: { title: "Guru", icon: PresentationIcon, illustration: "/images/peran-guru.svg", namaPlaceholder: "Nama yang tampil untuk siswa" },
-  siswa: { title: "Siswa", icon: BackpackIcon, illustration: "/images/peran-siswa.svg", namaPlaceholder: "Nama yang tampil untuk guru" },
+  guru: { title: "Guru", illustration: "/images/peran-guru.svg", namaPlaceholder: "Nama yang tampil untuk siswa" },
+  siswa: { title: "Siswa", illustration: "/images/peran-siswa.svg", namaPlaceholder: "Nama yang tampil untuk guru" },
 };
 
 const PERAN: SelfServiceRole[] = ["guru", "siswa"];
@@ -114,11 +112,8 @@ export function RegisterForm({ redirectTo, initialPeran }: RegisterFormProps) {
           {error && <AuthAlert tone="error">{error}</AuthAlert>}
 
           <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-field-line bg-soft px-4 py-3 short:mb-3">
-            <span className="flex min-w-0 items-center gap-3">
-              <pilihan.icon className="h-6 w-6 shrink-0 text-primary-strong" strokeWidth={1.75} aria-hidden="true" />
-              <span className="text-sm text-foreground">
-                Daftar sebagai <span className="font-semibold">{pilihan.title}</span>
-              </span>
+            <span className="min-w-0 text-sm text-foreground">
+              Daftar sebagai <span className="font-semibold">{pilihan.title}</span>
             </span>
             <button
               type="button"
