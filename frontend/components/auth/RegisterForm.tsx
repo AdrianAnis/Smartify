@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { BackpackIcon, PresentationIcon, type LucideIcon } from "lucide-react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
@@ -12,12 +13,13 @@ import { TEACHER_HOME, studentOnboardingHref, type SelfServiceRole } from "@/lib
 interface RoleOption {
   title: string;
   icon: LucideIcon;
+  illustration: string;
   namaPlaceholder: string;
 }
 
 const ROLE_OPTIONS: Record<SelfServiceRole, RoleOption> = {
-  guru: { title: "Guru", icon: PresentationIcon, namaPlaceholder: "Nama yang tampil untuk siswa" },
-  siswa: { title: "Siswa", icon: BackpackIcon, namaPlaceholder: "Nama yang tampil untuk guru" },
+  guru: { title: "Guru", icon: PresentationIcon, illustration: "/images/peran-guru.svg", namaPlaceholder: "Nama yang tampil untuk siswa" },
+  siswa: { title: "Siswa", icon: BackpackIcon, illustration: "/images/peran-siswa.svg", namaPlaceholder: "Nama yang tampil untuk guru" },
 };
 
 const PERAN: SelfServiceRole[] = ["guru", "siswa"];
@@ -92,16 +94,16 @@ export function RegisterForm({ redirectTo, initialPeran }: RegisterFormProps) {
           <legend className="mb-3 text-sm font-semibold text-foreground">Daftar sebagai</legend>
           <div className="grid grid-cols-2 gap-3">
             {PERAN.map((value) => {
-              const { icon: Icon, title } = ROLE_OPTIONS[value];
+              const { illustration, title } = ROLE_OPTIONS[value];
               return (
                 <button
                   key={value}
                   type="button"
                   onClick={() => setPeran(value)}
-                  className="focus-ring flex flex-col items-center rounded-md border border-field-line bg-card px-4 py-6 text-center transition-colors hover:border-primary hover:bg-primary-tint active:bg-primary-tint"
+                  className="focus-ring flex flex-col items-center rounded-md border border-field-line bg-card px-2 pb-5 pt-3 text-center transition-colors hover:border-primary hover:bg-primary-tint active:bg-primary-tint"
                 >
-                  <Icon className="h-9 w-9 text-primary-strong" strokeWidth={1.75} aria-hidden="true" />
-                  <span className="mt-3 text-base font-semibold text-foreground">{title}</span>
+                  <Image src={illustration} alt="" width={320} height={240} loading="eager" className="h-auto w-full max-w-56" />
+                  <span className="mt-2 text-base font-semibold text-foreground">{title}</span>
                 </button>
               );
             })}
